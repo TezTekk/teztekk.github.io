@@ -281,3 +281,389 @@
             padding: 15px;
             box-shadow: 0 15px 35px rgba(0,0,0,0.7);
         }
+
+        .tft-screen {
+            background: #111;
+            border: 1px solid var(--accent-red);
+            height: 110px;
+            margin-bottom: 15px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .tft-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .keys-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .key-unit {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .mech-switch {
+            height: 45px;
+            background: #222;
+            border: 1px solid #444;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: var(--text-white);
+        }
+
+        .mini-oled {
+            height: 28px;
+            background: #000;
+            border: 1px solid var(--accent-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            color: var(--accent-red);
+            font-family: monospace;
+        }
+
+        .rgb-strip {
+            height: 6px;
+            background: var(--accent-red);
+            border-radius: 3px;
+            box-shadow: 0 0 12px var(--accent-red);
+        }
+
+        .project-details {
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .badge-list {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .tech-badge {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            color: var(--text-gray);
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .project-details h3 {
+            font-size: 1.7rem;
+            margin-bottom: 1rem;
+        }
+
+        .project-details p {
+            color: var(--text-gray);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .spec-list {
+            list-style: none;
+            margin-bottom: 2rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+
+        .spec-list li {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        .spec-list li strong {
+            color: var(--text-white);
+        }
+
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .dl-btn {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            color: var(--text-white);
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .dl-btn:hover {
+            border-color: var(--accent-red);
+            background-color: var(--accent-red);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-red);
+        }
+
+        .card-number {
+            color: var(--accent-red);
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.8rem;
+        }
+
+        .card h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .card p {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-color);
+            background-color: #050505;
+            padding: 3rem 2rem;
+            margin-top: 2rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .social-links a {
+            color: var(--text-white);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-bottom: 2px solid var(--accent-red);
+            padding-bottom: 2px;
+        }
+
+        .copyright {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 850px) {
+            .hero, .featured-project {
+                grid-template-columns: 1fr;
+            }
+            .project-visual {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .hero h1 {
+                font-size: 2.3rem;
+            }
+            .download-grid {
+                grid-template-columns: 1fr;
+            }
+            nav ul {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar"></div>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">TEZ<span>TEKK</span> <span class="logo-badge">LAB</span></a>
+            <nav>
+                <ul>
+                    <li><a href="#projeler">Projeler & İndir</a></li>
+                    <li><a href="#uzmanlik">Otomasyon</a></li>
+                    <li><a href="#iletisim">İletişim</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="hero">
+        <div>
+            <div class="hero-tag">Endüstriyel Otomasyon & Gömülü Sistemler</div>
+            <h1>Donanım ve Yazılımı <span>Tek Merkezde</span> Birleştir.</h1>
+            <p>Özgün ESP32/Arduino donanım tasarımları, C# masaüstü kontrol arayüzleri ve endüstriyel otomasyon (SCADA, VFD, Modbus) teknik içerikleri. Tüm proje dosyalarını doğrudan incele ve indir.</p>
+            <div class="btn-group">
+                <a href="#projeler" class="btn btn-primary">Projeleri İncele</a>
+                <a href="https://github.com/TezTekk" target="_blank" class="btn btn-outline">GitHub Profili</a>
+            </div>
+        </div>
+
+        <div class="status-terminal">
+            <div class="terminal-header">
+                <span><span class="status-dot"></span>SYSTEM_STATUS: ONLINE</span>
+                <span>@TezTekk</span>
+            </div>
+            <div class="terminal-line"><span class="key">> HEDEF:</span> Donanım + Masaüstü Yazılım</div>
+            <div class="terminal-line"><span class="key">> AKTİF PROJE:</span> Ekranlı Makro Kontrolcü</div>
+            <div class="terminal-line"><span class="key">> MİMARİ:</span> ESP32 + C# WinForms (.exe)</div>
+            <div class="terminal-line"><span class="key">> ENDÜSTRİ:</span> SCADA / VFD / RS485 / HMI</div>
+            <div class="terminal-line"><span class="key">> DEPO:</span> Açık Kaynak Kod & .STL</div>
+        </div>
+    </div>
+
+    <section id="projeler">
+        <div class="section-header">
+            <h2 class="section-title">Öne Çıkan <span>Proje</span></h2>
+            <span style="color: var(--text-gray); font-size: 0.9rem;">Sürüm v1.0 // Açık Kaynak</span>
+        </div>
+
+        <div class="featured-project">
+            <div class="project-visual">
+                <div class="device-mockup">
+                    <div class="tft-screen">
+                        <div class="tft-row">
+                            <span style="color: var(--accent-red); font-weight: bold;">TEZTEKK DECK</span>
+                            <span>2.8" TFT</span>
+                        </div>
+                        <div class="tft-row" style="color: #aaa;">
+                            <span>CPU: 42°C</span>
+                            <span>GPU: 48°C</span>
+                        </div>
+                        <div style="color: #fff; font-size: 0.7rem; border-top: 1px solid #222; padding-top: 4px;">
+                            PROFİL: MÜHENDİSLİK & CAD
+                        </div>
+                    </div>
+
+                    <div class="keys-row">
+                        <div class="key-unit">
+                            <div class="mech-switch">TUŞ 1</div>
+                            <div class="mini-oled">[EXE 1]</div>
+                        </div>
+                        <div class="key-unit">
+                            <div class="mech-switch">TUŞ 2</div>
+                            <div class="mini-oled">[EXE 2]</div>
+                        </div>
+                        <div class="key-unit">
+                            <div class="mech-switch">TUŞ 3</div>
+                            <div class="mini-oled">[EXE 3]</div>
+                        </div>
+                    </div>
+
+                    <div class="rgb-strip"></div>
+                </div>
+                <span style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-gray);">Hibrit TFT + Tuş Altı Mini OLED Mimarisi</span>
+            </div>
+
+            <div class="project-details">
+                <div>
+                    <div class="badge-list">
+                        <span class="tech-badge">ESP32</span>
+                        <span class="tech-badge">C# .NET</span>
+                        <span class="tech-badge">3D Baskı</span>
+                        <span class="tech-badge">USB Serial</span>
+                    </div>
+                    <h3>Özel Ekranlı Makro Kontrolcü (Custom Stream Deck)</h3>
+                    <p>Üstte anlık sistem izleme sağlayan 2.8" TFT ekran, ortada 3 mekanik klavye anahtarı ve her tuşun hemen altında atanan uygulamanın logosunu gösteren bağımsız mini ekranlara sahip özgün kontrol ünitesi.</p>
+
+                    <ul class="spec-list">
+                        <li><strong>Masaüstü Yazılımı:</strong> C# ile geliştirilen arayüzden .exe seçimi ve otomatik ikon aktarımı.</li>
+                        <li><strong>Donanım Katmanı:</strong> ESP32, 3x 0.96" OLED (TCA9548A), Rotary Enkoder ve WS2812B LED.</li>
+                        <li><strong>Kasa Tasarımı:</strong> Modüler arka kapaklı özel 3D yazıcı muhafaza dosyaları.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <p style="font-size: 0.8rem; font-weight: bold; text-transform: uppercase; color: var(--text-white); margin-bottom: 0.6rem;">Proje Dosyaları (GitHub Releases):</p>
+                    <div class="download-grid">
+                        <a href="https://github.com/TezTekk/teztekk.github.io/releases" target="_blank" class="dl-btn">⬇ C# Uygulama (.EXE)</a>
+                        <a href="https://github.com/TezTekk/teztekk.github.io" target="_blank" class="dl-btn">⬇ ESP32 Kodu (.INO)</a>
+                        <a href="https://github.com/TezTekk/teztekk.github.io" target="_blank" class="dl-btn">⬇ 3D Kasa (.STL)</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="uzmanlik" style="padding-top: 1rem;">
+        <div class="section-header">
+            <h2 class="section-title">Teknik <span>Odak Alanları</span></h2>
+            <span style="color: var(--text-gray); font-size: 0.9rem;">@TezTekk İçerik Serisi</span>
+        </div>
+
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-number">01 // OTOMASYON</div>
+                <h4>SCADA & HMI Sistemleri</h4>
+                <p>Endüstriyel tesislerde veri toplama, ISA-101 standartlarında operatör paneli tasarımı, alarm yönetimi ve proses izleme mimarileri.</p>
+            </div>
+            <div class="card">
+                <div class="card-number">02 // GÜÇ & SÜRÜCÜ</div>
+                <h4>VFD & Motor Kontrol</h4>
+                <p>Frekans konvertörleri, yumuşak kalkış rampaları, enerji verimliliği ve endüstriyel haberleşme protokolleri (Modbus RTU / RS485).</p>
+            </div>
+            <div class="card">
+                <div class="card-number">03 // MEKATRONİK</div>
+                <h4>Gömülü Donanım & C#</h4>
+                <p>ESP32 ve Arduino tabanlı özel kontrol kartları, sensör entegrasyonu ve donanımla haberleşen özel Windows masaüstü yazılımları.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer id="iletisim">
+        <div class="footer-container">
+            <div>
+                <a href="#" class="logo" style="font-size: 1.4rem;">TEZ<span>TEKK</span></a>
+                <p class="copyright" style="margin-top: 0.4rem;">© 2026 TezTekk. Endüstriyel Otomasyon & Özgün Donanım Projeleri.</p>
+            </div>
+            <div class="social-links">
+                <a href="https://instagram.com/TezTekk" target="_blank">Instagram (@TezTekk)</a>
+                <a href="https://github.com/TezTekk" target="_blank">GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
