@@ -21,6 +21,7 @@
             padding: 0;
             box-sizing: border-box;
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
         }
 
         body {
@@ -82,14 +83,14 @@
         nav ul {
             list-style: none;
             display: flex;
-            gap: 2rem;
+            gap: 1.8rem;
         }
 
         nav a {
             color: var(--text-gray);
             text-decoration: none;
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             text-transform: uppercase;
             letter-spacing: 1px;
             transition: color 0.2s;
@@ -231,6 +232,7 @@
             max-width: 1200px;
             margin: 0 auto;
             padding: 4.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .section-header {
@@ -253,6 +255,70 @@
             color: var(--accent-red);
         }
 
+        /* Hakkımda & Vizyon Grid */
+        .about-vision-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .av-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 2.5rem;
+            position: relative;
+        }
+
+        .av-box.vision-box {
+            border-left: 4px solid var(--accent-red);
+        }
+
+        .av-tag {
+            color: var(--accent-red);
+            font-family: monospace;
+            font-size: 0.85rem;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+            display: block;
+        }
+
+        .av-box h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .av-box p {
+            color: var(--text-gray);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .av-highlights {
+            list-style: none;
+            margin-top: 1.2rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+
+        .av-highlights li {
+            font-size: 0.9rem;
+            color: var(--text-white);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .av-highlights li::before {
+            content: "■";
+            color: var(--accent-red);
+            font-size: 0.7rem;
+        }
+
+        /* Öne Çıkan Proje */
         .featured-project {
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
@@ -458,10 +524,8 @@
         }
 
         footer {
-            border-top: 1px solid var(--border-color);
             background-color: #050505;
             padding: 3rem 2rem;
-            margin-top: 2rem;
         }
 
         .footer-container {
@@ -494,7 +558,7 @@
         }
 
         @media (max-width: 850px) {
-            .hero, .featured-project {
+            .hero, .featured-project, .about-vision-grid {
                 grid-template-columns: 1fr;
             }
             .project-visual {
@@ -522,6 +586,7 @@
             <a href="#" class="logo">TEZ<span>TEKK</span> <span class="logo-badge">LAB</span></a>
             <nav>
                 <ul>
+                    <li><a href="#hakkimda">Hakkımda & Vizyon</a></li>
                     <li><a href="#projeler">Projeler & İndir</a></li>
                     <li><a href="#uzmanlik">Otomasyon</a></li>
                     <li><a href="#iletisim">İletişim</a></li>
@@ -537,7 +602,7 @@
             <p>Özgün ESP32/Arduino donanım tasarımları, C# masaüstü kontrol arayüzleri ve endüstriyel otomasyon (SCADA, VFD, Modbus) teknik içerikleri. Tüm proje dosyalarını doğrudan incele ve indir.</p>
             <div class="btn-group">
                 <a href="#projeler" class="btn btn-primary">Projeleri İncele</a>
-                <a href="https://github.com/TezTekk" target="_blank" class="btn btn-outline">GitHub Profili</a>
+                <a href="#hakkimda" class="btn btn-outline">Hakkımda & Vizyon</a>
             </div>
         </div>
 
@@ -554,6 +619,43 @@
         </div>
     </div>
 
+    <!-- Hakkımda ve Vizyon Bölümü -->
+    <section id="hakkimda">
+        <div class="section-header">
+            <h2 class="section-title">Hakkımda & <span>Vizyon</span></h2>
+            <span style="color: var(--text-gray); font-size: 0.9rem;">Kimlik // @TezTekk</span>
+        </div>
+
+        <div class="about-vision-grid">
+            <!-- Hakkımda Kutusu -->
+            <div class="av-box">
+                <span class="av-tag">01 // HAKKIMDA</span>
+                <h3>Mühendislik Pratiği ve Özgün Üretim</h3>
+                <p><strong>TezTekk</strong>, endüstriyel otomasyon disiplinini gömülü sistemler ve masaüstü yazılım geliştirme ile birleştiren bağımsız bir teknoloji ve mühendislik girişimidir.</p>
+                <p>Teorik şemaların ötesine geçerek; devre tasarımından 3D mekanik kasaya, mikrodenetleyici yazılımından C# arayüzlerine kadar uçtan uca çalışan, tamamen özgün donanım ve kontrol çözümleri üretiyorum.</p>
+                <ul class="av-highlights">
+                    <li>Endüstriyel Otomasyon & Kontrol Sistemleri (PLC, SCADA, HMI)</li>
+                    <li>ESP32 & Arduino Tabanlı Prototipleme ve Donanım Geliştirme</li>
+                    <li>Donanımla Haberleşen C# Masaüstü Kontrol Arayüzleri</li>
+                </ul>
+            </div>
+
+            <!-- Vizyon Kutusu -->
+            <div class="av-box vision-box">
+                <span class="av-tag">02 // VİZYON</span>
+                <h3>Açık Kaynak, Erişilebilir ve Endüstriyel Standart</h3>
+                <p>Amacım, karmaşık otomasyon ve mekatronik sistemlerini anlaşılır, uygulanabilir ve herkesin kendi masasında test edebileceği açık kaynaklı projelere dönüştürmektir.</p>
+                <p>Geliştirilen her cihazın ve yazılımın yalnızca bir konsept olarak kalmayıp; kaynak kodları (.ino), çalıştırılabilir uygulamaları (.exe) ve üretim dosyalarıyla (.stl) topluluğa doğrudan değer katan bir mühendislik arşivine dönüşmesini hedefliyorum.</p>
+                <ul class="av-highlights">
+                    <li>Sıfırdan Üretilebilir, Tekrarlanabilir Açık Kaynak Projeler</li>
+                    <li>Saha Gerçekleriyle Örtüşen Net Teknik Dokümantasyon</li>
+                    <li>Donanım, Yazılım ve Mekanik Tasarımın Bütünleşik Gelişimi</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Öne Çıkan Proje Bölümü -->
     <section id="projeler">
         <div class="section-header">
             <h2 class="section-title">Öne Çıkan <span>Proje</span></h2>
@@ -627,7 +729,8 @@
         </div>
     </section>
 
-    <section id="uzmanlik" style="padding-top: 1rem;">
+    <!-- Teknik İçerik & Uzmanlık Alanları -->
+    <section id="uzmanlik" style="border-bottom: none;">
         <div class="section-header">
             <h2 class="section-title">Teknik <span>Odak Alanları</span></h2>
             <span style="color: var(--text-gray); font-size: 0.9rem;">@TezTekk İçerik Serisi</span>
