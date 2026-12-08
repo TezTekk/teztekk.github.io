@@ -38,7 +38,7 @@
         }
 
         header {
-            background-color: rgba(10, 10, 10, 0.95);
+            background-color: rgba(10, 10, 10, 0.96);
             border-bottom: 1px solid var(--border-color);
             position: sticky;
             top: 0;
@@ -84,9 +84,10 @@
             list-style: none;
             display: flex;
             gap: 1.8rem;
+            align-items: center;
         }
 
-        nav a {
+        nav a, .dropbtn {
             color: var(--text-gray);
             text-decoration: none;
             font-weight: 600;
@@ -94,10 +95,66 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             transition: color 0.2s;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        nav a:hover {
+        nav a:hover, .dropbtn:hover {
             color: var(--accent-red);
+        }
+
+        /* Otomasyon Açılır Menü (Dropdown) */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 140%;
+            right: 0;
+            min-width: 250px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-top: 3px solid var(--accent-red);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85);
+            z-index: 200;
+            flex-direction: column;
+        }
+
+        .dropdown-menu.show {
+            display: flex;
+        }
+
+        .dropdown-menu a {
+            padding: 0.95rem 1.2rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-white);
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s, padding-left 0.2s;
+        }
+
+        .dropdown-menu a:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-menu a:hover {
+            background-color: var(--bg-panel);
+            color: var(--accent-red);
+            padding-left: 1.5rem;
+        }
+
+        .dropdown-menu a span.cat-code {
+            color: var(--accent-red);
+            font-family: monospace;
+            font-size: 0.75rem;
         }
 
         .hero {
@@ -266,7 +323,6 @@
             background-color: var(--bg-card);
             border: 1px solid var(--border-color);
             padding: 2.5rem;
-            position: relative;
         }
 
         .av-box.vision-box {
@@ -335,7 +391,6 @@
             justify-content: center;
             align-items: center;
             border-right: 1px solid var(--border-color);
-            position: relative;
         }
 
         .device-mockup {
@@ -486,9 +541,10 @@
             background-color: var(--accent-red);
         }
 
+        /* 3 Kategori Kartı */
         .cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 1.5rem;
         }
 
@@ -497,30 +553,53 @@
             border: 1px solid var(--border-color);
             padding: 2rem;
             transition: transform 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: inherit;
         }
 
         .card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-5px);
             border-color: var(--accent-red);
         }
 
         .card-number {
             color: var(--accent-red);
             font-family: monospace;
-            font-size: 1.1rem;
+            font-size: 1rem;
             font-weight: bold;
             margin-bottom: 0.8rem;
         }
 
         .card h4 {
-            font-size: 1.2rem;
+            font-size: 1.35rem;
             margin-bottom: 0.8rem;
             text-transform: uppercase;
         }
 
         .card p {
             color: var(--text-gray);
-            font-size: 0.9rem;
+            font-size: 0.92rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-link {
+            color: var(--text-white);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+
+        .card:hover .card-link {
+            color: var(--accent-red);
         }
 
         footer {
@@ -572,7 +651,7 @@
                 grid-template-columns: 1fr;
             }
             nav ul {
-                display: none;
+                gap: 1rem;
             }
         }
     </style>
@@ -583,12 +662,28 @@
 
     <header>
         <div class="nav-container">
-            <a href="#" class="logo">TEZ<span>TEKK</span> <span class="logo-badge">LAB</span></a>
+            <a href="index.html" class="logo">TEZ<span>TEKK</span> <span class="logo-badge">LAB</span></a>
             <nav>
                 <ul>
                     <li><a href="#hakkimda">Hakkımda & Vizyon</a></li>
-                    <li><a href="#projeler">Projeler & İndir</a></li>
-                    <li><a href="#uzmanlik">Otomasyon</a></li>
+                    <li><a href="#projeler">Projeler</a></li>
+                    <li class="dropdown">
+                        <button class="dropbtn" id="otomasyonBtn">Otomasyon ▾</button>
+                        <div class="dropdown-menu" id="otomasyonMenu">
+                            <a href="elektrik-elektronik.html">
+                                <span>Elektrik & Elektronik</span>
+                                <span class="cat-code">01 →</span>
+                            </a>
+                            <a href="yazilim.html">
+                                <span>Yazılım</span>
+                                <span class="cat-code">02 →</span>
+                            </a>
+                            <a href="mekanik.html">
+                                <span>Mekanik</span>
+                                <span class="cat-code">03 →</span>
+                            </a>
+                        </div>
+                    </li>
                     <li><a href="#iletisim">İletişim</a></li>
                 </ul>
             </nav>
@@ -599,9 +694,9 @@
         <div>
             <div class="hero-tag">Endüstriyel Otomasyon & Gömülü Sistemler</div>
             <h1>Donanım ve Yazılımı <span>Tek Merkezde</span> Birleştir.</h1>
-            <p>Özgün ESP32/Arduino donanım tasarımları, C# masaüstü kontrol arayüzleri ve endüstriyel otomasyon (SCADA, VFD, Modbus) teknik içerikleri. Tüm proje dosyalarını doğrudan incele ve indir.</p>
+            <p>Özgün ESP32/Arduino donanım tasarımları, C# masaüstü kontrol arayüzleri ve endüstriyel otomasyon (SCADA, VFD, Modbus) simülasyonları. Kategori seçerek interaktif simülasyonları incele.</p>
             <div class="btn-group">
-                <a href="#projeler" class="btn btn-primary">Projeleri İncele</a>
+                <a href="#otomasyon-kategoriler" class="btn btn-primary">Simülasyonları İncele</a>
                 <a href="#hakkimda" class="btn btn-outline">Hakkımda & Vizyon</a>
             </div>
         </div>
@@ -614,8 +709,8 @@
             <div class="terminal-line"><span class="key">> HEDEF:</span> Donanım + Masaüstü Yazılım</div>
             <div class="terminal-line"><span class="key">> AKTİF PROJE:</span> Ekranlı Makro Kontrolcü</div>
             <div class="terminal-line"><span class="key">> MİMARİ:</span> ESP32 + C# WinForms (.exe)</div>
-            <div class="terminal-line"><span class="key">> ENDÜSTRİ:</span> SCADA / VFD / RS485 / HMI</div>
-            <div class="terminal-line"><span class="key">> DEPO:</span> Açık Kaynak Kod & .STL</div>
+            <div class="terminal-line"><span class="key">> MODÜLLER:</span> Elektrik | Yazılım | Mekanik</div>
+            <div class="terminal-line"><span class="key">> DEPO:</span> Açık Kaynak Kod & Simülasyon</div>
         </div>
     </div>
 
@@ -627,7 +722,6 @@
         </div>
 
         <div class="about-vision-grid">
-            <!-- Hakkımda Kutusu -->
             <div class="av-box">
                 <span class="av-tag">01 // HAKKIMDA</span>
                 <h3>Mühendislik Pratiği ve Özgün Üretim</h3>
@@ -640,16 +734,15 @@
                 </ul>
             </div>
 
-            <!-- Vizyon Kutusu -->
             <div class="av-box vision-box">
                 <span class="av-tag">02 // VİZYON</span>
                 <h3>Açık Kaynak, Erişilebilir ve Endüstriyel Standart</h3>
                 <p>Amacım, karmaşık otomasyon ve mekatronik sistemlerini anlaşılır, uygulanabilir ve herkesin kendi masasında test edebileceği açık kaynaklı projelere dönüştürmektir.</p>
-                <p>Geliştirilen her cihazın ve yazılımın yalnızca bir konsept olarak kalmayıp; kaynak kodları (.ino), çalıştırılabilir uygulamaları (.exe) ve üretim dosyalarıyla (.stl) topluluğa doğrudan değer katan bir mühendislik arşivine dönüşmesini hedefliyorum.</p>
+                <p>Geliştirilen her cihazın ve yazılımın yalnızca bir konsept olarak kalmayıp; simülasyonları, kaynak kodları (.ino), çalıştırılabilir uygulamaları (.exe) ve üretim dosyalarıyla (.stl) topluluğa doğrudan değer katan bir mühendislik arşivine dönüşmesini hedefliyorum.</p>
                 <ul class="av-highlights">
                     <li>Sıfırdan Üretilebilir, Tekrarlanabilir Açık Kaynak Projeler</li>
-                    <li>Saha Gerçekleriyle Örtüşen Net Teknik Dokümantasyon</li>
-                    <li>Donanım, Yazılım ve Mekanik Tasarımın Bütünleşik Gelişimi</li>
+                    <li>İnteraktif Simülasyonlarla Desteklenen Teknik Dokümantasyon</li>
+                    <li>Elektrik, Yazılım ve Mekanik Tasarımın Bütünleşik Gelişimi</li>
                 </ul>
             </div>
         </div>
@@ -729,36 +822,47 @@
         </div>
     </section>
 
-    <!-- Teknik İçerik & Uzmanlık Alanları -->
-    <section id="uzmanlik" style="border-bottom: none;">
+    <!-- Otomasyon Alt Kategorileri (3 Sayfa Girişi) -->
+    <section id="otomasyon-kategoriler" style="border-bottom: none;">
         <div class="section-header">
-            <h2 class="section-title">Teknik <span>Odak Alanları</span></h2>
-            <span style="color: var(--text-gray); font-size: 0.9rem;">@TezTekk İçerik Serisi</span>
+            <h2 class="section-title">Otomasyon <span>Simülasyon Merkezleri</span></h2>
+            <span style="color: var(--text-gray); font-size: 0.9rem;">Kategori Seçin</span>
         </div>
 
         <div class="cards-grid">
-            <div class="card">
-                <div class="card-number">01 // OTOMASYON</div>
-                <h4>SCADA & HMI Sistemleri</h4>
-                <p>Endüstriyel tesislerde veri toplama, ISA-101 standartlarında operatör paneli tasarımı, alarm yönetimi ve proses izleme mimarileri.</p>
-            </div>
-            <div class="card">
-                <div class="card-number">02 // GÜÇ & SÜRÜCÜ</div>
-                <h4>VFD & Motor Kontrol</h4>
-                <p>Frekans konvertörleri, yumuşak kalkış rampaları, enerji verimliliği ve endüstriyel haberleşme protokolleri (Modbus RTU / RS485).</p>
-            </div>
-            <div class="card">
-                <div class="card-number">03 // MEKATRONİK</div>
-                <h4>Gömülü Donanım & C#</h4>
-                <p>ESP32 ve Arduino tabanlı özel kontrol kartları, sensör entegrasyonu ve donanımla haberleşen özel Windows masaüstü yazılımları.</p>
-            </div>
+            <a href="elektrik-elektronik.html" class="card">
+                <div>
+                    <div class="card-number">01 // ELEKTRİK & ELEKTRONİK</div>
+                    <h4>Güç, Sensör & Emniyet Devreleri</h4>
+                    <p>VFD sürücü simülasyonları, çift kanallı Acil Stop emniyet röleleri, endüktif/kapasitif sensör devreleri ve pano bağlantı şemaları.</p>
+                </div>
+                <span class="card-link">Simülasyonları Aç →</span>
+            </a>
+
+            <a href="yazilim.html" class="card">
+                <div>
+                    <div class="card-number">02 // YAZILIM</div>
+                    <h4>SCADA, HMI & Haberleşme</h4>
+                    <p>Mini SCADA sıcaklık izleme arayüzleri, HMI reçete yönetimi, Modbus RTU / RS485 haberleşme protokolleri ve Arduino/C# kontrol kodları.</p>
+                </div>
+                <span class="card-link">Simülasyonları Aç →</span>
+            </a>
+
+            <a href="mekanik.html" class="card">
+                <div>
+                    <div class="card-number">03 // MEKANİK</div>
+                    <h4>Pnömatik, Hareket & 3D Tasarım</h4>
+                    <p>5/2 selenoid valf ve piston çevrimleri, Step/Servo eksen konumlandırma, ZPA akıllı konveyör hatları ve 3D yazıcı kasa tasarımları.</p>
+                </div>
+                <span class="card-link">Simülasyonları Aç →</span>
+            </a>
         </div>
     </section>
 
     <footer id="iletisim">
         <div class="footer-container">
             <div>
-                <a href="#" class="logo" style="font-size: 1.4rem;">TEZ<span>TEKK</span></a>
+                <a href="index.html" class="logo" style="font-size: 1.4rem;">TEZ<span>TEKK</span></a>
                 <p class="copyright" style="margin-top: 0.4rem;">© 2026 TezTekk. Endüstriyel Otomasyon & Özgün Donanım Projeleri.</p>
             </div>
             <div class="social-links">
@@ -767,6 +871,20 @@
             </div>
         </div>
     </footer>
+
+    <script>
+        const btn = document.getElementById('otomasyonBtn');
+        const menu = document.getElementById('otomasyonMenu');
+
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            menu.classList.toggle('show');
+        });
+
+        document.addEventListener('click', function() {
+            menu.classList.remove('show');
+        });
+    </script>
 
 </body>
 </html>
