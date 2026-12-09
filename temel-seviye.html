@@ -155,7 +155,7 @@
         .logic-legend { display: flex; gap: 14px; font-size: 0.78rem; color: #cfd8dc; }
         .leg-hi { color: #ff5252; font-weight: bold; }
         .leg-lo { color: #448aff; font-weight: bold; }
-        #proteusCanvas { width: 100%; height: 460px; display: block; background: #f5f2eb; }
+        #proteusCanvas { width: 100%; height: 480px; display: block; background: #f5f2eb; }
 
         footer { border-top: 1px solid var(--border-color); background: #050505; padding: 2rem; text-align: center; color: var(--text-gray); font-size: 0.85rem; }
 
@@ -259,7 +259,7 @@
                 espPins: ["GPIO 2 -> R1 (220Ω)", "R1 -> LED Anot (+)", "LED Katot (-) -> GND"],
                 boardParts: [
                     { type: "resistor", col1: 6, row1: "d", col2: 11, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "Akım sınırlama direnci (Kırmızı-Kırmızı-Kahverengi)" },
-                    { type: "led", col: 11, row: "e", color: "red", id: "led1", name: "D1: Kırmızı LED", info: "Anot: 11e | Katot: 12e (GND)" }
+                    { type: "led", col1: 11, row: "e", color: "red", id: "led1", name: "D1: Kırmızı LED", info: "Anot: 11e | Katot: 12e (GND)" }
                 ],
                 wiresArduino: [
                     { mcuPin: "D13", bbCol: 6, bbRow: "e", color: "#e60000", lane: 1 },
@@ -319,11 +319,11 @@ void loop() {
                 espPins: ["Kırmızı: GPIO 25 -> R1", "Sarı: GPIO 26 -> R2", "Yeşil: GPIO 27 -> R3", "Ortak GND"],
                 boardParts: [
                     { type: "resistor", col1: 5, row1: "d", col2: 9, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "Kırmızı LED koruması" },
-                    { type: "led", col: 9, row: "e", color: "red", id: "ledR", name: "D1: Kırmızı LED", info: "DUR fazı" },
+                    { type: "led", col1: 9, row: "e", color: "red", id: "ledR", name: "D1: Kırmızı LED", info: "DUR fazı" },
                     { type: "resistor", col1: 12, row1: "d", col2: 16, row2: "d", ohms: "220Ω", name: "R2: 220Ω Direnç", info: "Sarı LED koruması" },
-                    { type: "led", col: 16, row: "e", color: "yellow", id: "ledY", name: "D2: Sarı LED", info: "HAZIRLAN fazı" },
+                    { type: "led", col1: 16, row: "e", color: "yellow", id: "ledY", name: "D2: Sarı LED", info: "HAZIRLAN fazı" },
                     { type: "resistor", col1: 19, row1: "d", col2: 23, row2: "d", ohms: "220Ω", name: "R3: 220Ω Direnç", info: "Yeşil LED koruması" },
-                    { type: "led", col: 23, row: "e", color: "green", id: "ledG", name: "D3: Yeşil LED", info: "GEÇ fazı" }
+                    { type: "led", col1: 23, row: "e", color: "green", id: "ledG", name: "D3: Yeşil LED", info: "GEÇ fazı" }
                 ],
                 wiresArduino: [
                     { mcuPin: "D10", bbCol: 5, bbRow: "e", color: "#e60000", lane: 1 },
@@ -389,7 +389,7 @@ void loop() {
                 boardParts: [
                     { type: "button", col: 7, id: "btn1", name: "SW1: Tactile Push Buton", info: "Tıklayarak basın (D2 <-> GND)" },
                     { type: "resistor", col1: 14, row1: "d", col2: 19, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "LED koruma direnci" },
-                    { type: "led", col: 19, row: "e", color: "green", id: "btnLed", name: "D1: Yeşil LED", info: "Butona basıldığında yanar" }
+                    { type: "led", col1: 19, row: "e", color: "green", id: "btnLed", name: "D1: Yeşil LED", info: "Butona basıldığında yanar" }
                 ],
                 wiresArduino: [
                     { mcuPin: "D2", bbCol: 6, bbRow: "c", color: "#2979ff", lane: 1 },
@@ -448,7 +448,7 @@ void loop() {
                 boardParts: [
                     { type: "pot", col: 7, id: "pot1", name: "RV1: 10kΩ Potansiyometre", info: "Sürükleyerek çevirin (0V - 5V)" },
                     { type: "resistor", col1: 14, row1: "d", col2: 19, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "LED koruma direnci" },
-                    { type: "led", col: 19, row: "e", color: "blue", id: "potLed", name: "D1: Mavi Seviye LED'i", info: "Potansiyometre değerine göre parlar" }
+                    { type: "led", col1: 19, row: "e", color: "blue", id: "potLed", name: "D1: Mavi Seviye LED'i", info: "Potansiyometre değerine göre parlar" }
                 ],
                 wiresArduino: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
@@ -514,7 +514,7 @@ void loop() {
                 boardParts: [
                     { type: "pot", col: 7, id: "potPwm", name: "RV1: PWM Dimmer Potansiyometresi", info: "Sürükleyerek Duty Cycle (%0-%100) değiştirin" },
                     { type: "resistor", col1: 14, row1: "d", col2: 19, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "LED koruma direnci" },
-                    { type: "led", col: 19, row: "e", color: "yellow", id: "pwmLed", name: "D1: Sarı PWM LED'i", info: "Parlaklık Duty Cycle ile değişir" }
+                    { type: "led", col1: 19, row: "e", color: "yellow", id: "pwmLed", name: "D1: Sarı PWM LED'i", info: "Parlaklık Duty Cycle ile değişir" }
                 ],
                 wiresArduino: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
@@ -573,7 +573,7 @@ void loop() {
                     { type: "ldr", col: 6, id: "ldr1", name: "LDR1: Fotodirenç Sensörü", info: "Sürükleyerek ışık şiddetini (Lux) değiştirin" },
                     { type: "resistor", col1: 7, row1: "g", col2: 7, row2: "j", ohms: "10kΩ", name: "R1: 10kΩ Gerilim Bölücü", info: "A0 ile GND arasında referans direnç" },
                     { type: "resistor", col1: 14, row1: "d", col2: 19, row2: "d", ohms: "220Ω", name: "R2: 220Ω Direnç", info: "LED koruma direnci" },
-                    { type: "led", col: 19, row: "e", color: "yellow", id: "ldrLed", name: "D1: Sokak Lambası LED'i", info: "Karanlıkta otomatik yanar" }
+                    { type: "led", col1: 19, row: "e", color: "yellow", id: "ldrLed", name: "D1: Sokak Lambası LED'i", info: "Karanlıkta otomatik yanar" }
                 ],
                 wiresArduino: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
@@ -804,7 +804,7 @@ void loop() {
                 boardParts: [
                     { type: "hcsr04", col: 7, id: "us1", name: "US1: HC-SR04 Ultrasonik Sensör", info: "Sürükleyerek mesafeyi (cm) değiştirin" },
                     { type: "resistor", col1: 15, row1: "d", col2: 20, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "LED koruma direnci" },
-                    { type: "led", col: 20, row: "e", color: "red", id: "usLed", name: "D1: Yakınlık Alarm LED'i", info: "Mesafe < 20cm olunca yanar" }
+                    { type: "led", col1: 20, row: "e", color: "red", id: "usLed", name: "D1: Yakınlık Alarm LED'i", info: "Mesafe < 20cm olunca yanar" }
                 ],
                 wiresArduino: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
@@ -877,7 +877,7 @@ void loop() {
                     { type: "dht", col: 6, id: "dht1", name: "U2: DHT11 Sıcaklık & Nem Sensörü", info: "Sürükleyerek sıcaklığı (°C) değiştirin" },
                     { type: "resistor", col1: 7, row1: "a", col2: 7, row2: "c", ohms: "10kΩ", name: "R1: 10kΩ Pull-up Direnci", info: "DATA hattını +5V seviyesine çeker" },
                     { type: "resistor", col1: 14, row1: "d", col2: 19, row2: "d", ohms: "220Ω", name: "R2: 220Ω Direnç", info: "LED koruma direnci" },
-                    { type: "led", col: 19, row: "e", color: "red", id: "dhtLed", name: "D1: Yüksek Sıcaklık LED'i", info: "Sıcaklık > 30°C ise yanar" }
+                    { type: "led", col1: 19, row: "e", color: "red", id: "dhtLed", name: "D1: Yüksek Sıcaklık LED'i", info: "Sıcaklık > 30°C ise yanar" }
                 ],
                 wiresArduino: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
@@ -943,7 +943,7 @@ void loop() {
                 espPins: ["USB UART (TX/RX): 115200 Baud", "Komut LED: GPIO 2 -> R1 (220Ω) -> LED -> GND"],
                 boardParts: [
                     { type: "resistor", col1: 9, row1: "d", col2: 14, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "LED koruma direnci" },
-                    { type: "led", col: 14, row: "e", color: "green", id: "uartLed", name: "D1: UART Komut LED'i", info: "'1' komutu ile yanar, '0' ile söner" }
+                    { type: "led", col1: 14, row: "e", color: "green", id: "uartLed", name: "D1: UART Komut LED'i", info: "'1' komutu ile yanar, '0' ile söner" }
                 ],
                 wiresArduino: [
                     { mcuPin: "D13", bbCol: 9, bbRow: "e", color: "#00c853", lane: 1 },
@@ -999,15 +999,15 @@ void loop() {
                 boardParts: [
                     { type: "pot", col: 5, id: "potVu", name: "RV1: Seviye Potansiyometresi", info: "Sürükleyerek VU seviyesini artırın" },
                     { type: "resistor", col1: 10, row1: "d", col2: 12, row2: "d", ohms: "220Ω", name: "R1: 220Ω", info: "LED 1 direnci" },
-                    { type: "led", col: 12, row: "e", color: "green", id: "vu1", name: "LED 1 (%20)", info: "1. Kademe" },
+                    { type: "led", col1: 12, row: "e", color: "green", id: "vu1", name: "LED 1 (%20)", info: "1. Kademe" },
                     { type: "resistor", col1: 14, row1: "d", col2: 16, row2: "d", ohms: "220Ω", name: "R2: 220Ω", info: "LED 2 direnci" },
-                    { type: "led", col: 16, row: "e", color: "green", id: "vu2", name: "LED 2 (%40)", info: "2. Kademe" },
+                    { type: "led", col1: 16, row: "e", color: "green", id: "vu2", name: "LED 2 (%40)", info: "2. Kademe" },
                     { type: "resistor", col1: 18, row1: "d", col2: 20, row2: "d", ohms: "220Ω", name: "R3: 220Ω", info: "LED 3 direnci" },
-                    { type: "led", col: 20, row: "e", color: "yellow", id: "vu3", name: "LED 3 (%60)", info: "3. Kademe" },
+                    { type: "led", col1: 20, row: "e", color: "yellow", id: "vu3", name: "LED 3 (%60)", info: "3. Kademe" },
                     { type: "resistor", col1: 22, row1: "d", col2: 24, row2: "d", ohms: "220Ω", name: "R4: 220Ω", info: "LED 4 direnci" },
-                    { type: "led", col: 24, row: "e", color: "yellow", id: "vu4", name: "LED 4 (%80)", info: "4. Kademe" },
+                    { type: "led", col1: 24, row: "e", color: "yellow", id: "vu4", name: "LED 4 (%80)", info: "4. Kademe" },
                     { type: "resistor", col1: 26, row1: "d", col2: 28, row2: "d", ohms: "220Ω", name: "R5: 220Ω", info: "LED 5 direnci" },
-                    { type: "led", col: 28, row: "e", color: "red", id: "vu5", name: "LED 5 (%100)", info: "5. Kademe (Maksimum)" }
+                    { type: "led", col1: 28, row: "e", color: "red", id: "vu5", name: "LED 5 (%100)", info: "5. Kademe (Maksimum)" }
                 ],
                 wiresArduino: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
@@ -1085,9 +1085,9 @@ void loop() {
                 boardParts: [
                     { type: "button", col: 6, id: "btnEstop", name: "SW1: ACİL STOP (E-STOP) Butonu", info: "Tıklayarak donanım kesmesini tetikleyin" },
                     { type: "resistor", col1: 12, row1: "d", col2: 16, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "Yeşil LED direnci" },
-                    { type: "led", col: 16, row: "e", color: "green", id: "esRun", name: "D1: Sistem Çalışıyor (RUN)", info: "Normal operasyonda yanar" },
+                    { type: "led", col1: 16, row: "e", color: "green", id: "esRun", name: "D1: Sistem Çalışıyor (RUN)", info: "Normal operasyonda yanar" },
                     { type: "resistor", col1: 19, row1: "d", col2: 23, row2: "d", ohms: "220Ω", name: "R2: 220Ω Direnç", info: "Kırmızı LED direnci" },
-                    { type: "led", col: 23, row: "e", color: "red", id: "esStop", name: "D2: Acil Kilit (E-STOP)", info: "Kesme tetiklendiğinde yanar" }
+                    { type: "led", col1: 23, row: "e", color: "red", id: "esStop", name: "D2: Acil Kilit (E-STOP)", info: "Kesme tetiklendiğinde yanar" }
                 ],
                 wiresArduino: [
                     { mcuPin: "D2", bbCol: 5, bbRow: "c", color: "#e60000", lane: 1 },
@@ -1160,9 +1160,9 @@ void loop() {
                     { type: "hcsr04", col: 6, id: "pkUs", name: "US1: Araç Algılama Sensörü", info: "Sürükleyerek aracı yaklaştırın (< 15cm)" },
                     { type: "servo", col: 14, id: "pkSrv", name: "M1: Bariyer Servo Motoru", info: "Araç gelince 90° kalkar" },
                     { type: "resistor", col1: 19, row1: "d", col2: 22, row2: "d", ohms: "220Ω", name: "R1: 220Ω", info: "Kırmızı LED direnci" },
-                    { type: "led", col: 22, row: "e", color: "red", id: "pkRed", name: "D1: Kırmızı LED (DUR)", info: "Bariyer kapalıyken yanar" },
+                    { type: "led", col1: 22, row: "e", color: "red", id: "pkRed", name: "D1: Kırmızı LED (DUR)", info: "Bariyer kapalıyken yanar" },
                     { type: "resistor", col1: 25, row1: "d", col2: 28, row2: "d", ohms: "220Ω", name: "R2: 220Ω", info: "Yeşil LED direnci" },
-                    { type: "led", col: 28, row: "e", color: "green", id: "pkGrn", name: "D2: Yeşil LED (GEÇ)", info: "Bariyer açıldığında yanar" }
+                    { type: "led", col1: 28, row: "e", color: "green", id: "pkGrn", name: "D2: Yeşil LED (GEÇ)", info: "Bariyer açıldığında yanar" }
                 ],
                 wiresArduino: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
@@ -2345,11 +2345,20 @@ void loop() {
             pctx.fillStyle = "#00008b"; pctx.font = "bold 10.5px Consolas, monospace"; pctx.textAlign = "center";
             pctx.fillText(label, x + 11, y - 18);
         }
+        function drawProteusButton(pctx, x, y, pressed, label) {
+            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+            pctx.beginPath(); pctx.moveTo(x - 16, y); pctx.lineTo(x + 16, y); pctx.stroke();
+            const capY = pressed ? y - 4 : y - 11;
+            pctx.beginPath(); pctx.moveTo(x, y - 4); pctx.lineTo(x, capY); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 10, capY); pctx.lineTo(x + 10, capY); pctx.stroke();
+            pctx.fillStyle = "#00008b"; pctx.font = "bold 10.5px Consolas, monospace"; pctx.textAlign = "left";
+            pctx.fillText(label, x + 22, y + 4);
+        }
 
         function renderProteusSchematic() {
             const pCanvas = document.getElementById('proteusCanvas');
             if (!pCanvas) return;
-            if (pCanvas.width !== pCanvas.parentElement.clientWidth) { pCanvas.width = pCanvas.parentElement.clientWidth; pCanvas.height = 460; }
+            if (pCanvas.width !== pCanvas.parentElement.clientWidth) { pCanvas.width = pCanvas.parentElement.clientWidth; pCanvas.height = 480; }
             const pctx = pCanvas.getContext('2d');
             const w = pCanvas.width, h = pCanvas.height;
 
@@ -2367,7 +2376,7 @@ void loop() {
 
             const isEsp = currentMcu === 'esp32';
             const vccLbl = isEsp ? "+3.3V" : "+5V";
-            const mcuX = 65, mcuY = 65, mcuW = 210, mcuH = 310;
+            const mcuX = 65, mcuY = 65, mcuW = 210, mcuH = 325;
             pctx.fillStyle = "#fffde7"; pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2.5;
             pctx.fillRect(mcuX, mcuY, mcuW, mcuH); pctx.strokeRect(mcuX, mcuY, mcuW, mcuH);
             pctx.fillStyle = "#8b0000"; pctx.font = "bold 13px Consolas, monospace";
@@ -2412,10 +2421,9 @@ void loop() {
             else if (activeId === 3) {
                 const pxIn = drawMcuPin(145, isEsp ? "GPIO4 (IN_PU)" : "D2 (IN_PU)", !simState.btnPressed);
                 pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
-                pctx.beginPath(); pctx.moveTo(pxIn, 145); pctx.lineTo(sx + 140, 145); pctx.lineTo(sx + 140, 185); pctx.stroke();
-                pctx.beginPath(); pctx.moveTo(sx + 125, 185); pctx.lineTo(sx + 155, 185); pctx.stroke();
-                pctx.beginPath(); pctx.moveTo(sx + 140, simState.btnPressed ? 185 : 172); pctx.lineTo(sx + 140, 205); pctx.stroke();
-                pctx.fillStyle = "#00008b"; pctx.font = "bold 10.5px Consolas, monospace"; pctx.fillText("SW1 (PUSH)", sx + 185, 190);
+                pctx.beginPath(); pctx.moveTo(pxIn, 145); pctx.lineTo(sx + 140, 145); pctx.lineTo(sx + 140, 175); pctx.stroke();
+                drawProteusButton(pctx, sx + 140, 185, simState.btnPressed, "SW1 (PUSH)");
+                pctx.beginPath(); pctx.moveTo(sx + 140, 185); pctx.lineTo(sx + 140, 205); pctx.stroke();
                 drawProteusGround(pctx, sx + 140, 205);
 
                 const pxOut = drawMcuPin(290, isEsp ? "GPIO2 (OUT)" : "D13 (OUT)", simState.btnPressed);
@@ -2431,7 +2439,8 @@ void loop() {
                 drawProteusVcc(pctx, potX, 105, vccLbl);
                 drawProteusResistor(pctx, potX, 105, potX, 195, "RV1", "10k");
                 drawProteusGround(pctx, potX, 195);
-                pctx.strokeStyle = "#00008b"; pctx.beginPath(); pctx.moveTo(pxAdc, 150); pctx.lineTo(potX - 10, 150); pctx.stroke();
+                pctx.strokeStyle = "#00008b"; pctx.beginPath(); pctx.moveTo(pxAdc, 150); pctx.lineTo(potX - 6, 150); pctx.stroke();
+                drawJunctionDot(pctx, potX, 150);
 
                 const pxPwm = drawMcuPin(290, isEsp ? "GPIO2 (PWM)" : "D9 (PWM)", val > 100);
                 drawProteusResistor(pctx, pxPwm, 290, sx + 170, 290, "R1", "220R");
@@ -2458,29 +2467,42 @@ void loop() {
             }
             else if (activeId === 7) {
                 const chs = [
-                    [130, isEsp ? "GPIO25 (R)" : "D9 (R)", simState.rgbR > 0, "red", "R1", "LED-R"],
-                    [210, isEsp ? "GPIO26 (G)" : "D10 (G)", simState.rgbG > 0, "green", "R2", "LED-G"],
-                    [290, isEsp ? "GPIO27 (B)" : "D11 (B)", simState.rgbB > 0, "blue", "R3", "LED-B"]
+                    [130, isEsp ? "GPIO25 (R)" : "D9 (R)", simState.rgbR > 0, "red", "R1", "R-ANOT"],
+                    [210, isEsp ? "GPIO26 (G)" : "D10 (G)", simState.rgbG > 0, "green", "R2", "G-ANOT"],
+                    [290, isEsp ? "GPIO27 (B)" : "D11 (B)", simState.rgbB > 0, "blue", "R3", "B-ANOT"]
                 ];
                 chs.forEach(([y, lbl, on, col, rName, dName]) => {
                     const px = drawMcuPin(y, lbl, on);
-                    drawProteusResistor(pctx, px, y, sx + 170, y, rName, "220R");
-                    drawProteusLed(pctx, sx + 170, y, col, on ? 1 : 0, dName);
-                    pctx.strokeStyle = "#00008b"; pctx.beginPath(); pctx.moveTo(sx + 192, y); pctx.lineTo(sx + 250, y); pctx.stroke();
+                    drawProteusResistor(pctx, px, y, sx + 160, y, rName, "220R");
+                    drawProteusLed(pctx, sx + 160, y, col, on ? 1 : 0, dName);
+                    pctx.strokeStyle = "#00008b"; pctx.beginPath(); pctx.moveTo(sx + 182, y); pctx.lineTo(sx + 225, y); pctx.stroke();
                 });
-                pctx.beginPath(); pctx.moveTo(sx + 250, 130); pctx.lineTo(sx + 250, 330); pctx.stroke();
-                drawJunctionDot(pctx, sx + 250, 210); drawJunctionDot(pctx, sx + 250, 290);
-                drawProteusGround(pctx, sx + 250, 330);
+                pctx.strokeStyle = "#8b0000"; pctx.fillStyle = "#fffde7";
+                pctx.fillRect(sx + 225, 115, 90, 195); pctx.strokeRect(sx + 225, 115, 90, 195);
+                pctx.fillStyle = `rgb(${simState.rgbR},${simState.rgbG},${simState.rgbB})`;
+                pctx.fillRect(sx + 242, 165, 56, 56); pctx.strokeRect(sx + 242, 165, 56, 56);
+                pctx.fillStyle = "#00008b"; pctx.font = "bold 10.5px Consolas, monospace"; pctx.textAlign = "center";
+                pctx.fillText("LED1: RGB", sx + 270, 138);
+                pctx.fillText("ORTAK KATOT", sx + 270, 245);
+                pctx.strokeStyle = "#00008b"; pctx.beginPath(); pctx.moveTo(sx + 270, 310); pctx.lineTo(sx + 270, 330); pctx.stroke();
+                drawProteusGround(pctx, sx + 270, 330);
             }
             else if (activeId === 8) {
-                const px = drawMcuPin(190, isEsp ? "GPIO19 (TONE)" : "D8 (TONE)", simState.buzzerOn);
+                const pxBtn = drawMcuPin(135, isEsp ? "GPIO4 (IN_PU)" : "D2 (IN_PU)", !simState.buzzerOn);
                 pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
-                pctx.beginPath(); pctx.moveTo(px, 190); pctx.lineTo(sx + 150, 190); pctx.stroke();
-                pctx.fillStyle = "#fffde7"; pctx.strokeStyle = "#8b0000"; pctx.fillRect(sx + 150, 168, 64, 44); pctx.strokeRect(sx + 150, 168, 64, 44);
+                pctx.beginPath(); pctx.moveTo(pxBtn, 135); pctx.lineTo(sx + 140, 135); pctx.lineTo(sx + 140, 165); pctx.stroke();
+                drawProteusButton(pctx, sx + 140, 175, simState.buzzerOn, "SW1 (TETIK)");
+                pctx.beginPath(); pctx.moveTo(sx + 140, 175); pctx.lineTo(sx + 140, 195); pctx.stroke();
+                drawProteusGround(pctx, sx + 140, 195);
+
+                const px = drawMcuPin(275, isEsp ? "GPIO19 (TONE)" : "D8 (TONE)", simState.buzzerOn);
+                pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+                pctx.beginPath(); pctx.moveTo(px, 275); pctx.lineTo(sx + 150, 275); pctx.stroke();
+                pctx.fillStyle = "#fffde7"; pctx.strokeStyle = "#8b0000"; pctx.fillRect(sx + 150, 253, 64, 44); pctx.strokeRect(sx + 150, 253, 64, 44);
                 pctx.fillStyle = "#00008b"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center";
-                pctx.fillText("BZ1", sx + 182, 188); pctx.fillText("BUZZER", sx + 182, 203);
-                pctx.beginPath(); pctx.moveTo(sx + 214, 190); pctx.lineTo(sx + 255, 190); pctx.lineTo(sx + 255, 240); pctx.stroke();
-                drawProteusGround(pctx, sx + 255, 240);
+                pctx.fillText("BZ1", sx + 182, 273); pctx.fillText("BUZZER", sx + 182, 288);
+                pctx.beginPath(); pctx.moveTo(sx + 214, 275); pctx.lineTo(sx + 255, 275); pctx.lineTo(sx + 255, 315); pctx.stroke();
+                drawProteusGround(pctx, sx + 255, 315);
             }
             else if (activeId === 9) {
                 const px = drawMcuPin(190, isEsp ? "GPIO13 (PWM)" : "D9 (PWM)", true);
@@ -2493,9 +2515,9 @@ void loop() {
                 drawProteusVcc(pctx, sx + 205, 145, "+5V");
                 drawProteusGround(pctx, sx + 205, 235);
             }
-            else if (activeId === 10 || activeId === 15) {
-                const cm = activeId === 10 ? simState.distCm : simState.parkDist;
-                const trig = activeId === 10 ? (cm < 20) : (cm < 15);
+            else if (activeId === 10) {
+                const cm = simState.distCm;
+                const trig = cm < 20;
                 const px1 = drawMcuPin(135, isEsp ? "GPIO5 (TRIG)" : "D9 (TRIG)", true);
                 const px2 = drawMcuPin(175, isEsp ? "GPIO18 (ECHO)" : "D10 (ECHO)", trig);
                 pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
@@ -2505,10 +2527,12 @@ void loop() {
                 pctx.fillStyle = "#00008b"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center";
                 pctx.fillText("US1: HC-SR04", sx + 215, 145);
                 pctx.fillStyle = "#008000"; pctx.fillText(`MESAFE: ${cm} cm`, sx + 215, 172);
+                drawProteusVcc(pctx, sx + 180, 115, "+5V");
+                drawProteusGround(pctx, sx + 250, 195);
 
                 const pxOut = drawMcuPin(285, isEsp ? "GPIO2 (OUT)" : "D13 (OUT)", trig);
                 drawProteusResistor(pctx, pxOut, 285, sx + 170, 285, "R1", "220R");
-                drawProteusLed(pctx, sx + 170, 285, activeId === 10 ? "red" : "green", trig ? 1 : 0, "D1 (DURUM)");
+                drawProteusLed(pctx, sx + 170, 285, "red", trig ? 1 : 0, "D1 (YAKIN)");
                 pctx.beginPath(); pctx.moveTo(sx + 192, 285); pctx.lineTo(sx + 235, 285); pctx.lineTo(sx + 235, 325); pctx.stroke();
                 drawProteusGround(pctx, sx + 235, 325);
             }
@@ -2525,6 +2549,7 @@ void loop() {
                 pctx.fillStyle = "#00008b"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center";
                 pctx.fillText("U2: DHT11", sx + 240, 152);
                 pctx.fillStyle = "#008000"; pctx.fillText(`${simState.dhtTemp}C | %48`, sx + 240, 178);
+                drawProteusGround(pctx, sx + 240, 200);
 
                 const pxOut = drawMcuPin(295, isEsp ? "GPIO2 (OUT)" : "D13 (OUT)", hot);
                 drawProteusResistor(pctx, pxOut, 295, sx + 170, 295, "R2", "220R");
@@ -2533,8 +2558,16 @@ void loop() {
                 drawProteusGround(pctx, sx + 235, 335);
             }
             else if (activeId === 13) {
+                const pxPot = drawMcuPin(90, isEsp ? "GPIO34 (ADC)" : "A0 (ADC)", simState.vuLevel >= 3);
+                const potX = sx + 160;
+                drawProteusVcc(pctx, potX, 75, vccLbl);
+                drawProteusResistor(pctx, potX, 75, potX, 125, "RV1", "10k");
+                pctx.strokeStyle = "#00008b"; pctx.beginPath(); pctx.moveTo(pxPot, 90); pctx.lineTo(potX, 90); pctx.stroke();
+                drawJunctionDot(pctx, potX, 90);
+                drawProteusGround(pctx, potX, 125);
+
                 for (let i = 0; i < 5; i++) {
-                    const y = 110 + i * 52;
+                    const y = 155 + i * 44;
                     const on = i < simState.vuLevel;
                     const px = drawMcuPin(y, isEsp ? `CH${i+1}` : `D${4+i}`, on);
                     drawProteusResistor(pctx, px, y, sx + 170, y, `R${i+1}`, "220R");
@@ -2542,23 +2575,69 @@ void loop() {
                     pctx.strokeStyle = "#00008b"; pctx.beginPath(); pctx.moveTo(sx + 192, y); pctx.lineTo(sx + 250, y); pctx.stroke();
                     if (i > 0) drawJunctionDot(pctx, sx + 250, y);
                 }
-                pctx.beginPath(); pctx.moveTo(sx + 250, 110); pctx.lineTo(sx + 250, 355); pctx.stroke();
+                pctx.beginPath(); pctx.moveTo(sx + 250, 155); pctx.lineTo(sx + 250, 355); pctx.stroke();
                 drawProteusGround(pctx, sx + 250, 355);
             }
             else if (activeId === 14) {
-                const pxRun = drawMcuPin(160, isEsp ? "GPIO2 (RUN)" : "D12 (RUN)", !simState.eStop);
-                drawProteusResistor(pctx, pxRun, 160, sx + 170, 160, "R1", "220R");
-                drawProteusLed(pctx, sx + 170, 160, "green", simState.eStop ? 0 : 1, "D1 (RUN)");
+                const pxBtn = drawMcuPin(105, isEsp ? "GPIO4 (ISR)" : "D2 (INT0)", !simState.eStop);
+                pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+                pctx.beginPath(); pctx.moveTo(pxBtn, 105); pctx.lineTo(sx + 140, 105); pctx.lineTo(sx + 140, 125); pctx.stroke();
+                drawProteusButton(pctx, sx + 140, 135, simState.eStop, "SW1 (E-STOP)");
+                pctx.beginPath(); pctx.moveTo(sx + 140, 135); pctx.lineTo(sx + 140, 155); pctx.stroke();
+                drawProteusGround(pctx, sx + 140, 155);
 
-                const pxStop = drawMcuPin(275, isEsp ? "GPIO15 (STOP)" : "D13 (STOP)", simState.eStop);
-                drawProteusResistor(pctx, pxStop, 275, sx + 170, 275, "R2", "220R");
-                drawProteusLed(pctx, sx + 170, 275, "red", simState.eStop ? 1 : 0, "D2 (E-STOP)");
+                const pxRun = drawMcuPin(210, isEsp ? "GPIO2 (RUN)" : "D12 (RUN)", !simState.eStop);
+                drawProteusResistor(pctx, pxRun, 210, sx + 170, 210, "R1", "220R");
+                drawProteusLed(pctx, sx + 170, 210, "green", simState.eStop ? 0 : 1, "D1 (RUN)");
+
+                const pxStop = drawMcuPin(295, isEsp ? "GPIO15 (STOP)" : "D13 (STOP)", simState.eStop);
+                drawProteusResistor(pctx, pxStop, 295, sx + 170, 295, "R2", "220R");
+                drawProteusLed(pctx, sx + 170, 295, "red", simState.eStop ? 1 : 0, "D2 (E-STOP)");
 
                 pctx.strokeStyle = "#00008b";
-                pctx.beginPath(); pctx.moveTo(sx + 192, 160); pctx.lineTo(sx + 245, 160); pctx.lineTo(sx + 245, 325);
-                pctx.moveTo(sx + 192, 275); pctx.lineTo(sx + 245, 275); pctx.stroke();
-                drawJunctionDot(pctx, sx + 245, 275);
-                drawProteusGround(pctx, sx + 245, 325);
+                pctx.beginPath(); pctx.moveTo(sx + 192, 210); pctx.lineTo(sx + 245, 210); pctx.lineTo(sx + 245, 335);
+                pctx.moveTo(sx + 192, 295); pctx.lineTo(sx + 245, 295); pctx.stroke();
+                drawJunctionDot(pctx, sx + 245, 295);
+                drawProteusGround(pctx, sx + 245, 335);
+            }
+            else if (activeId === 15) {
+                const cm = simState.parkDist;
+                const open = cm < 15;
+                const pxTrig = drawMcuPin(95, isEsp ? "GPIO5 (TRIG)" : "D9 (TRIG)", true);
+                const pxEcho = drawMcuPin(130, isEsp ? "GPIO18 (ECHO)" : "D10 (ECHO)", open);
+                pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+                pctx.beginPath(); pctx.moveTo(pxTrig, 95); pctx.lineTo(sx + 135, 95); pctx.stroke();
+                pctx.beginPath(); pctx.moveTo(pxEcho, 130); pctx.lineTo(sx + 135, 130); pctx.stroke();
+                pctx.fillStyle = "#fffde7"; pctx.strokeStyle = "#8b0000";
+                pctx.fillRect(sx + 135, 80, 145, 68); pctx.strokeRect(sx + 135, 80, 145, 68);
+                pctx.fillStyle = "#00008b"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center";
+                pctx.fillText("US1: HC-SR04", sx + 207, 105);
+                pctx.fillStyle = "#008000"; pctx.fillText(`ARAC: ${cm} cm`, sx + 207, 130);
+                drawProteusGround(pctx, sx + 207, 148);
+
+                const pxSrv = drawMcuPin(195, isEsp ? "GPIO13 (SRV)" : "D6 (SRV)", open);
+                pctx.strokeStyle = "#00008b"; pctx.beginPath(); pctx.moveTo(pxSrv, 195); pctx.lineTo(sx + 135, 195); pctx.stroke();
+                pctx.fillStyle = "#fffde7"; pctx.strokeStyle = "#8b0000";
+                pctx.fillRect(sx + 135, 168, 145, 55); pctx.strokeRect(sx + 135, 168, 145, 55);
+                pctx.fillStyle = "#00008b"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center";
+                pctx.fillText("M1: BARIYER SERVO", sx + 207, 190);
+                pctx.fillStyle = open ? "#008000" : "#b71c1c";
+                pctx.fillText(open ? "ACIK (90 DEG)" : "KAPALI (0 DEG)", sx + 207, 210);
+                drawProteusGround(pctx, sx + 207, 223);
+
+                const pxRed = drawMcuPin(275, isEsp ? "GPIO2 (DUR)" : "D12 (DUR)", !open);
+                drawProteusResistor(pctx, pxRed, 275, sx + 170, 275, "R1", "220R");
+                drawProteusLed(pctx, sx + 170, 275, "red", !open ? 1 : 0, "D1 (DUR)");
+
+                const pxGrn = drawMcuPin(345, isEsp ? "GPIO4 (GEC)" : "D13 (GEC)", open);
+                drawProteusResistor(pctx, pxGrn, 345, sx + 170, 345, "R2", "220R");
+                drawProteusLed(pctx, sx + 170, 345, "green", open ? 1 : 0, "D2 (GEC)");
+
+                pctx.strokeStyle = "#00008b";
+                pctx.beginPath(); pctx.moveTo(sx + 192, 275); pctx.lineTo(sx + 245, 275); pctx.lineTo(sx + 245, 370);
+                pctx.moveTo(sx + 192, 345); pctx.lineTo(sx + 245, 345); pctx.stroke();
+                drawJunctionDot(pctx, sx + 245, 345);
+                drawProteusGround(pctx, sx + 245, 370);
             }
         }
 
