@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TezTekk | Orta Seviye (12 Endüstriyel Proje + 360° Zoom Lab)</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --bg-panel: #1c1c1c;
+            --text-white: #f5f5f5;
+            --text-gray: #a3a3a3;
+            --accent-red: #e60000;
+            --accent-green: #00c853;
+            --border-color: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-white); line-height: 1.6; overflow-x: hidden; }
+        .top-bar { height: 4px; background-color: var(--accent-red); width: 100%; }
+
+        /* Üst Menü */
+        header { background-color: rgba(10, 10, 10, 0.96); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: 2px; color: var(--text-white); text-decoration: none; }
+        .logo span { color: var(--accent-red); }
+        .level-nav { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+        .nav-pill { color: var(--text-gray); text-decoration: none; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--border-color); padding: 0.45rem 0.9rem; border-radius: 3px; text-transform: uppercase; transition: 0.2s; }
+        .nav-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
+        .nav-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
+
+        /* Tek Proje Seçim Çubuğu */
+        .selector-bar { max-width: 1200px; margin: 1.5rem auto 1.2rem; padding: 0 2rem; }
+        .selector-box { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-red); padding: 1rem 1.4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .selector-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .selector-label { font-family: monospace; font-size: 0.8rem; color: var(--accent-red); font-weight: bold; }
+        .proj-dropdown { background: #0d0d0d; color: var(--text-white); border: 1px solid #383838; padding: 0.55rem 1rem; font-size: 0.92rem; font-weight: 700; border-radius: 3px; min-width: 330px; cursor: pointer; }
+        .proj-dropdown:focus { outline: none; border-color: var(--accent-red); }
+        .step-nav { display: flex; gap: 6px; }
+        .step-btn { background: #1c1c1c; border: 1px solid #333; color: var(--text-white); padding: 0.5rem 0.9rem; font-size: 0.78rem; font-weight: 700; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; }
+        .step-btn:hover { border-color: var(--accent-red); color: var(--accent-red); }
+
+        /* Numara Hapları (01 - 12) */
+        .num-strip { max-width: 1200px; margin: 0 auto 1.4rem; padding: 0 2rem; display: flex; gap: 6px; flex-wrap: wrap; }
+        .num-pill { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-gray); padding: 4px 11px; font-size: 0.76rem; font-family: monospace; font-weight: bold; cursor: pointer; border-radius: 3px; transition: 0.2s; }
+        .num-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
+        .num-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
+
+        /* 360 Derece Ana Simülasyon Sahnesi */
+        .board360-section { max-width: 1200px; margin: 0 auto 1.8rem; padding: 0 2rem; }
+        .board360-box { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); border-radius: 4px; overflow: hidden; }
+        .board360-top { padding: 0.85rem 1.4rem; background: #111; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .board360-title { font-family: monospace; font-size: 0.84rem; }
+        .board360-title strong { color: var(--accent-red); }
+        .zoom-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .zoom-btn { background: #1d1d1d; border: 1px solid #3a3a3a; color: var(--text-white); padding: 5px 11px; font-size: 0.78rem; font-weight: bold; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; }
+        .zoom-btn:hover { background: var(--accent-red); border-color: var(--accent-red); }
+        #boardCanvas { width: 100%; height: 410px; display: block; cursor: grab; background: radial-gradient(circle at center, #151515 0%, #070707 100%); }
+        #boardCanvas:active { cursor: grabbing; }
+        .board360-bottom { padding: 0.65rem 1.4rem; background: #0e0e0e; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.76rem; color: var(--text-gray); font-family: monospace; }
+
+        /* Seçili Tek Proje Detay Kartı */
+        .single-project-area { max-width: 1200px; margin: 0 auto 4rem; padding: 0 2rem; }
+        .project-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-red); }
+        .card-header { padding: 1.3rem 1.8rem; background: #111; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .proj-num { font-family: monospace; font-size: 0.78rem; color: var(--accent-red); font-weight: bold; display: block; }
+        .card-header h1 { font-size: 1.45rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Sağ Üst Arduino / ESP32 Seçici */
+        .mcu-switcher { display: flex; align-items: center; gap: 6px; background: #090909; border: 1px solid #2d2d2d; padding: 4px; border-radius: 4px; }
+        .mcu-btn { background: transparent; border: none; color: var(--text-gray); padding: 7px 14px; font-size: 0.8rem; font-weight: 800; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; text-transform: uppercase; }
+        .mcu-btn.active { background: var(--accent-red); color: var(--text-white); }
+
+        .card-body { display: grid; grid-template-columns: 1.1fr 0.9fr; }
+        .sim-side { padding: 1.8rem; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; }
+        .sim-desc { color: var(--text-gray); font-size: 0.92rem; }
+
+        .pin-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+        .pin-badge { background: #1a1a1a; border: 1px solid #333; padding: 4px 9px; font-size: 0.76rem; font-family: monospace; color: var(--text-white); border-radius: 3px; }
+        .pin-badge span { color: var(--accent-red); font-weight: bold; }
+
+        /* İnteraktif Simülasyon Kutusu */
+        .sim-panel { background: #0b0b0b; border: 1px solid #292929; padding: 1.25rem; border-radius: 4px; font-family: monospace; }
+        .sim-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 0.85rem; }
+        .sim-row:last-child { margin-bottom: 0; }
+
+        .led-bulb { width: 22px; height: 22px; border-radius: 50%; background: #262626; border: 2px solid #444; transition: 0.15s; display: inline-block; }
+        .led-bulb.on-red { background: #ff1a1a; border-color: #ff8080; box-shadow: 0 0 16px #ff1a1a; }
+        .led-bulb.on-yellow { background: #ffd600; border-color: #fff59d; box-shadow: 0 0 16px #ffd600; }
+        .led-bulb.on-green { background: #00e676; border-color: #b9f6ca; box-shadow: 0 0 16px #00e676; }
+        .led-bulb.on-blue { background: #2979ff; border-color: #82b1ff; box-shadow: 0 0 16px #2979ff; }
+
+        .lcd-box { background: #0d2b18; border: 2px solid #1e4d2b; color: #39ff14; padding: 8px 12px; font-family: 'Consolas', monospace; font-size: 0.82rem; border-radius: 3px; width: 100%; letter-spacing: 0.5px; }
+
+        .sim-btn { background: var(--bg-panel); border: 1px solid #444; color: var(--text-white); padding: 6px 12px; font-size: 0.78rem; font-weight: bold; cursor: pointer; text-transform: uppercase; border-radius: 3px; }
+        .sim-btn:hover { border-color: var(--accent-red); }
+        .sim-btn.active-btn { background: var(--accent-red); border-color: var(--accent-red); }
+
+        .serial-mini { background: #050505; border: 1px solid #202020; padding: 0.65rem; font-size: 0.76rem; color: #00e676; margin-top: 0.7rem; min-height: 42px; }
+        .serial-mini.warn { color: #ff5252; }
+
+        /* Sağ Kod Alanı */
+        .code-side { padding: 1.5rem; background: #0e0e0e; display: flex; flex-direction: column; justify-content: space-between; }
+        .code-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; font-family: monospace; font-size: 0.78rem; color: var(--text-gray); }
+        .copy-btn { background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-white); padding: 4px 10px; font-size: 0.74rem; cursor: pointer; border-radius: 3px; }
+        .copy-btn:hover { background: var(--accent-red); border-color: var(--accent-red); }
+        pre { background: #060606; border: 1px solid #1f1f1f; padding: 0.95rem; font-family: 'Consolas', monospace; font-size: 0.78rem; color: #dcdcdc; overflow-x: auto; max-height: 300px; line-height: 1.45; }
+
+        footer { border-top: 1px solid var(--border-color); background: #050505; padding: 2rem; text-align: center; color: var(--text-gray); font-size: 0.85rem; }
+
+        @media (max-width: 850px) {
+            .card-body { grid-template-columns: 1fr; }
+            .sim-side { border-right: none; border-bottom: 1px solid var(--border-color); }
+            .proj-dropdown { min-width: 220px; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar"></div>
+
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo">TEZ<span>TEKK</span></a>
+            <div class="level-nav">
+                <a href="index.html" class="nav-pill">← Ana Sayfa</a>
+                <a href="temel-seviye.html" class="nav-pill">01 // Temel</a>
+                <a href="orta-seviye.html" class="nav-pill active">02 // Orta (12 Proje)</a>
+                <a href="ileri-seviye.html" class="nav-pill">03 // İleri</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Proje Seçim Alanı (Sadece Seçilen Proje Gösterilir) -->
+    <div class="selector-bar">
+        <div class="selector-box">
+            <div class="selector-left">
+                <span class="selector-label">ORTA SEVİYE PROJE (1-12):</span>
+                <select id="projectSelect" class="proj-dropdown" onchange="loadProject(this.value)"></select>
+            </div>
+            <div class="step-nav">
+                <button class="step-btn" onclick="changeStep(-1)">← Önceki Proje</button>
+                <button class="step-btn" onclick="changeStep(1)">Sonraki Proje →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hızlı Numara Geçişi -->
+    <div class="num-strip" id="numStrip"></div>
+
+    <!-- 360 Derece Ana Simülasyon + Yakınlaştırma / Uzaklaştırma -->
+    <div class="board360-section">
+        <div class="board360-box">
+            <div class="board360-top">
+                <div class="board360-title">
+                    <strong>[360° ENDÜSTRİYEL DEVRE LAB]</strong> <span id="simHeaderTitle">Proje 01</span> — Kart: <span id="simHeaderMcu" style="color:#00e676;">Arduino Uno</span>
+                </div>
+                <div class="zoom-controls">
+                    <button class="zoom-btn" onclick="adjustZoom(0.15)">+ Yakınlaştır</button>
+                    <button class="zoom-btn" onclick="adjustZoom(-0.15)">- Uzaklaştır</button>
+                    <button class="zoom-btn" onclick="resetCamera()">⟲ Açıyı Sıfırla</button>
+                </div>
+            </div>
+            <canvas id="boardCanvas"></canvas>
+            <div class="board360-bottom">
+                <span>🖱️ Sürükle: 360° Çevir | Tekerlek veya Butonlar: Yakınlaştır / Uzaklaştır</span>
+                <span id="boardTelemetry">AÇI: 35° | EĞİM: 28° | ZOOM: %105</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- YALNIZCA SEÇİLİ PROJENİN KARTI BURADA RENDER EDİLİR -->
+    <div class="single-project-area" id="singleProjectContainer"></div>
+
+    <footer>
+        © 2026 TezTekk // Orta Seviye Endüstriyel Otomasyon & 360° Breadboard Laboratuvarı
+    </footer>
+
+    <script>
+        /* =========================================================================
+           12 ADET ORTA SEVİYE ENDÜSTRİYEL OTOMASYON PROJESİ (ARDUINO UNO + ESP32)
+           ========================================================================= */
+        const projectsData = [
+            {
+                id: 1,
+                num: "ORTA SEVİYE 01 // GÜÇ ELEKTRONİĞİ & SÜRÜCÜ",
+                title: "L298N Motor Sürücü ile Mini VFD Hız & Yön Kontrolü",
+                desc: "Endüstriyel Frekans Konvertörlerinin (VFD) mantığını simüle eder: Potansiyometre ile motor devrini (PWM frekans oranı), yön anahtarları ile ileri/geri dönüş yönünü kontrol ederiz.",
+                arduinoPins: ["Pot: A0", "ENA (PWM): D9", "IN1: D8", "IN2: D7"],
+                espPins: ["Pot: GPIO 34", "ENA (PWM): GPIO 25", "IN1: GPIO 26", "IN2: GPIO 27"],
+                wiresArduino: [{ label: "A0 -> Pot", color: "#ffd600" }, { label: "D9 -> ENA", color: "#e60000" }, { label: "D8/D7 -> IN1/2", color: "#2979ff" }],
+                wiresEsp: [{ label: "GPIO34 -> Pot", color: "#ffd600" }, { label: "GPIO25 -> ENA", color: "#e60000" }, { label: "GPIO26/27 -> IN1/2", color: "#2979ff" }],
+                components: [{ color: "#e60000", x: -35, label: "L298N SÜRÜCÜ" }, { color: "#78909c", x: 45, label: "DC MOTOR" }],
+                arduinoCode: `// Orta Seviye 01: L298N Mini VFD (Arduino Uno)
+const int potPin = A0, enaPin = 9, in1 = 8, in2 = 7;
+
+void setup() {
+  pinMode(enaPin, OUTPUT); pinMode(in1, OUTPUT); pinMode(in2, OUTPUT);
+  digitalWrite(in1, HIGH); digitalWrite(in2, LOW); // Ileri Yon
+}
+
+void loop() {
+  int pwm = map(analogRead(potPin), 0, 1023, 0, 255);
+  analogWrite(enaPin, pwm); // Motor hizini ayarla
+}`,
+                espCode: `// Orta Seviye 01: L298N Mini VFD (ESP32)
+const int potPin = 34, enaPin = 25, in1 = 26, in2 = 27;
+
+void setup() {
+  pinMode(enaPin, OUTPUT); pinMode(in1, OUTPUT); pinMode(in2, OUTPUT);
+  digitalWrite(in1, HIGH); digitalWrite(in2, LOW); // Ileri Yon
+}
+
+void loop() {
+  int pwm = map(analogRead(potPin), 0, 4095, 0, 255);
+  analogWrite(enaPin, pwm); // Motor hizini ayarla
+}`
+            },
+            {
+                id: 2,
+                num: "ORTA SEVİYE 02 // YÜKSEK GÜÇ ANAHTARLAMA",
+                title: "Endüstriyel Röle Modülü ile 220V Yük & Kontaktör Kontrolü",
+                desc: "Mikrodenetleyicinin 5V/3.3V lojik sinyaliyle optokuplörlü röle modülünü tetikleyerek yüksek güçlü pompa, fan veya kontaktör bobinini güvenli şekilde izole ederek süreriz.",
+                arduinoPins: ["Röle IN: D4", "Start/Stop: D2", "VCC: 5V", "GND: GND"],
+                espPins: ["Röle IN: GPIO 16", "Start/Stop: GPIO 4", "VCC: 5V (VIN)", "GND: GND"],
+                wiresArduino: [{ label: "D4 -> Röle IN", color: "#e60000" }, { label: "D2 -> Buton", color: "#00e676" }],
+                wiresEsp: [{ label: "GPIO16 -> Röle IN", color: "#e60000" }, { label: "GPIO4 -> Buton", color: "#00e676" }],
+                components: [{ color: "#2979ff", x: 0, label: "5V RÖLE MODÜLÜ" }],
+                arduinoCode: `// Orta Seviye 02: Role ile Guc Kontrolu (Arduino Uno)
+const int rolePin = 4, butonPin = 2;
+bool aktif = false;
+
+void setup() {
+  pinMode(rolePin, OUTPUT);
+  pinMode(butonPin, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(butonPin) == LOW) {
+    aktif = !aktif;
+    digitalWrite(rolePin, aktif ? HIGH : LOW);
+    delay(250);
+  }
+}`,
+                espCode: `// Orta Seviye 02: Role ile Guc Kontrolu (ESP32)
+const int rolePin = 16, butonPin = 4;
+bool aktif = false;
+
+void setup() {
+  pinMode(rolePin, OUTPUT);
+  pinMode(butonPin, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(butonPin) == LOW) {
+    aktif = !aktif;
+    digitalWrite(rolePin, aktif ? HIGH : LOW);
+    delay(250);
+  }
+}`
+            },
+            {
+                id: 3,
+                num: "ORTA SEVİYE 03 // KONVEYÖR & SENSÖR SAYICI",
+                title: "Endüstriyel Konveyör Parça Sayıcı ve Parti (Batch) Ayırıcı",
+                desc: "Üretim bandından geçen ürünleri yükselen/düşen kenar algılama (Edge Detection) ile tek tek sayar; hedef parti adedine (10 adet) ulaşıldığında kutu doldu sinyali verir.",
+                arduinoPins: ["Parça Sensörü: D2", "Reset: D3", "Hedef LED: D12"],
+                espPins: ["Parça Sensörü: GPIO 4", "Reset: GPIO 5", "Hedef LED: GPIO 2"],
+                wiresArduino: [{ label: "D2 -> Sensör", color: "#00e676" }, { label: "D12 -> Doluluk LED", color: "#e60000" }],
+                wiresEsp: [{ label: "GPIO4 -> Sensör", color: "#00e676" }, { label: "GPIO2 -> Doluluk LED", color: "#e60000" }],
+                components: [{ color: "#ffd600", x: -40, label: "OPTİK SENSÖR" }, { color: "#ff1a1a", x: 45, label: "KUTU DOLU" }],
+                arduinoCode: `// Orta Seviye 03: Konveyor Parca Sayici (Arduino Uno)
+int sayac = 0, hedef = 10;
+bool onceki = HIGH;
+
+void setup() {
+  pinMode(2, INPUT_PULLUP); pinMode(12, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  bool simdiki = digitalRead(2);
+  if (onceki == HIGH && simdiki == LOW) {
+    sayac++;
+    Serial.print("Sayilan Parca: "); Serial.println(sayac);
+    if (sayac >= hedef) digitalWrite(12, HIGH);
+    delay(80);
+  }
+  onceki = simdiki;
+}`,
+                espCode: `// Orta Seviye 03: Konveyor Parca Sayici (ESP32)
+int sayac = 0, hedef = 10;
+bool onceki = HIGH;
+
+void setup() {
+  pinMode(4, INPUT_PULLUP); pinMode(2, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  bool simdiki = digitalRead(4);
+  if (onceki == HIGH && simdiki == LOW) {
+    sayac++;
+    Serial.print("Sayilan Parca: "); Serial.println(sayac);
+    if (sayac >= hedef) digitalWrite(2, HIGH);
+    delay(80);
+  }
+  onceki = simdiki;
+}`
+            },
+            {
+                id: 4,
+                num: "ORTA SEVİYE 04 // HASSAS EKSEN KONUMLANDIRMA",
+                title: "Step Motor (A4988) STEP/DIR Kontrolü & Homing Referansı",
+                desc: "CNC ve kartezyen robotlarda kullanılan STEP (darbe) ve DIR (yön) sinyalleriyle ekseni hedef adıma götürür ve HOME limit anahtarı ile sıfır noktası kalibrasyonu yapar.",
+                arduinoPins: ["STEP: D3", "DIR: D4", "HOME Switch: D5"],
+                espPins: ["STEP: GPIO 18", "DIR: GPIO 19", "HOME Switch: GPIO 21"],
+                wiresArduino: [{ label: "D3 -> STEP", color: "#e60000" }, { label: "D4 -> DIR", color: "#2979ff" }, { label: "D5 -> HOME", color: "#00e676" }],
+                wiresEsp: [{ label: "GPIO18 -> STEP", color: "#e60000" }, { label: "GPIO19 -> DIR", color: "#2979ff" }, { label: "GPIO21 -> HOME", color: "#00e676" }],
+                components: [{ color: "#e60000", x: -40, label: "A4988" }, { color: "#78909c", x: 40, label: "NEMA 17" }],
+                arduinoCode: `// Orta Seviye 04: Step Motor Eksen Kontrolu (Arduino Uno)
+const int stepPin = 3, dirPin = 4, homePin = 5;
+
+void setup() {
+  pinMode(stepPin, OUTPUT); pinMode(dirPin, OUTPUT);
+  pinMode(homePin, INPUT_PULLUP);
+}
+
+void hareketEt(int adim, bool yon) {
+  digitalWrite(dirPin, yon);
+  for (int i = 0; i < adim; i++) {
+    digitalWrite(stepPin, HIGH); delayMicroseconds(800);
+    digitalWrite(stepPin, LOW);  delayMicroseconds(800);
+  }
+}
+
+void loop() {
+  hareketEt(200, HIGH); delay(1000); // 1 Tam Tur Ileri
+  hareketEt(200, LOW);  delay(1000); // 1 Tam Tur Geri
+}`,
+                espCode: `// Orta Seviye 04: Step Motor Eksen Kontrolu (ESP32)
+const int stepPin = 18, dirPin = 19, homePin = 21;
+
+void setup() {
+  pinMode(stepPin, OUTPUT); pinMode(dirPin, OUTPUT);
+  pinMode(homePin, INPUT_PULLUP);
+}
+
+void hareketEt(int adim, bool yon) {
+  digitalWrite(dirPin, yon);
+  for (int i = 0; i < adim; i++) {
+    digitalWrite(stepPin, HIGH); delayMicroseconds(800);
+    digitalWrite(stepPin, LOW);  delayMicroseconds(800);
+  }
+}
+
+void loop() {
+  hareketEt(200, HIGH); delay(1000); // 1 Tam Tur Ileri
+  hareketEt(200, LOW);  delay(1000); // 1 Tam Tur Geri
+}`
+            },
+            {
+                id: 5,
+                num: "ORTA SEVİYE 05 // OPERATÖR PANELİ (HMI)",
+                title: "I2C 16x2 LCD Ekran ile Mini HMI & Reçete Seçici",
+                desc: "Operatör panellerindeki gibi çoklu ürün reçetesi (Reçete A: Hızlı / Reçete B: Hassas) seçimi yapıp makine çalışma süresini ve anlık durumunu LCD ekranda gösterir.",
+                arduinoPins: ["LCD SDA: A4", "LCD SCL: A5", "Reçete Buton: D2", "Start: D3"],
+                espPins: ["LCD SDA: GPIO 21", "LCD SCL: GPIO 22", "Reçete Buton: GPIO 4", "Start: GPIO 5"],
+                wiresArduino: [{ label: "A4/A5 -> I2C LCD", color: "#00e676" }, { label: "D2/D3 -> Butonlar", color: "#2979ff" }],
+                wiresEsp: [{ label: "GPIO21/22 -> I2C LCD", color: "#00e676" }, { label: "GPIO4/5 -> Butonlar", color: "#2979ff" }],
+                components: [{ color: "#00c853", x: 0, label: "16x2 I2C HMI" }],
+                arduinoCode: `// Orta Seviye 05: Mini HMI Recete Paneli (Arduino Uno)
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+int recete = 1;
+
+void setup() {
+  lcd.init(); lcd.backlight();
+  pinMode(2, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) { recete = (recete == 1) ? 2 : 1; delay(250); }
+  lcd.setCursor(0,0); lcd.print("TEZTEKK HMI v1.0");
+  lcd.setCursor(0,1);
+  lcd.print(recete == 1 ? "RECETE A: 5sn " : "RECETE B: 10sn");
+}`,
+                espCode: `// Orta Seviye 05: Mini HMI Recete Paneli (ESP32)
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+int recete = 1;
+
+void setup() {
+  lcd.init(); lcd.backlight();
+  pinMode(4, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(4) == LOW) { recete = (recete == 1) ? 2 : 1; delay(250); }
+  lcd.setCursor(0,0); lcd.print("TEZTEKK HMI v1.0");
+  lcd.setCursor(0,1);
+  lcd.print(recete == 1 ? "RECETE A: 5sn " : "RECETE B: 10sn");
+}`
+            },
+            {
+                id: 6,
+                num: "ORTA SEVİYE 06 // İŞ GÜVENLİĞİ & EMNİYET",
+                title: "Çift Kanallı Emniyet Rölesi & Manuel Reset Simülasyonu",
+                desc: "Endüstriyel Safety Relay (Pilz PNOZ) mantığıyla Acil Stop butonunun iki kanalını (CH-A & CH-B) eş zamanlı izler; arıza giderilse dahi Manuel Reset basılmadan sisteme güç vermez.",
+                arduinoPins: ["Kanal A: D2", "Kanal B: D3", "Manuel Reset: D4", "Emniyet Çıkışı: D8"],
+                espPins: ["Kanal A: GPIO 16", "Kanal B: GPIO 17", "Manuel Reset: GPIO 18", "Emniyet Çıkışı: GPIO 2"],
+                wiresArduino: [{ label: "D2/D3 -> E-Stop CH-A/B", color: "#e60000" }, { label: "D4 -> Reset", color: "#ffd600" }],
+                wiresEsp: [{ label: "GPIO16/17 -> E-Stop", color: "#e60000" }, { label: "GPIO18 -> Reset", color: "#ffd600" }],
+                components: [{ color: "#ffd600", x: -35, label: "SAFETY RELAY" }, { color: "#ff1a1a", x: 45, label: "E-STOP" }],
+                arduinoCode: `// Orta Seviye 06: Cift Kanalli Emniyet Rolesi (Arduino Uno)
+const int chA = 2, chB = 3, rstBtn = 4, outPin = 8;
+bool guvenli = false;
+
+void setup() {
+  pinMode(chA, INPUT_PULLUP); pinMode(chB, INPUT_PULLUP);
+  pinMode(rstBtn, INPUT_PULLUP); pinMode(outPin, OUTPUT);
+}
+
+void loop() {
+  bool ok = (digitalRead(chA) == HIGH && digitalRead(chB) == HIGH);
+  if (!ok) guvenli = false;
+  else if (!guvenli && digitalRead(rstBtn) == LOW) guvenli = true;
+  digitalWrite(outPin, guvenli ? HIGH : LOW);
+}`,
+                espCode: `// Orta Seviye 06: Cift Kanalli Emniyet Rolesi (ESP32)
+const int chA = 16, chB = 17, rstBtn = 18, outPin = 2;
+bool guvenli = false;
+
+void setup() {
+  pinMode(chA, INPUT_PULLUP); pinMode(chB, INPUT_PULLUP);
+  pinMode(rstBtn, INPUT_PULLUP); pinMode(outPin, OUTPUT);
+}
+
+void loop() {
+  bool ok = (digitalRead(chA) == HIGH && digitalRead(chB) == HIGH);
+  if (!ok) guvenli = false;
+  else if (!guvenli && digitalRead(rstBtn) == LOW) guvenli = true;
+  digitalWrite(outPin, guvenli ? HIGH : LOW);
+}`
+            },
+            {
+                id: 7,
+                num: "ORTA SEVİYE 07 // AKILLI LOJİSTİK HATTI",
+                title: "Çift Bölgeli ZPA (Sıfır Basınçlı Birikme) Konveyör Kontrolü",
+                desc: "Paketleme hatlarındaki ürünlerin birbirine çarpmadan sıraya girmesi için Bölge 2 doluyken Bölge 1 sensörüne gelen ürünü otomatik durduran ZPA algoritmasıdır.",
+                arduinoPins: ["Bölge 1 Sensör: D2", "Bölge 2 Sensör: D3", "Bant 1: D8", "Bant 2: D9"],
+                espPins: ["Bölge 1 Sensör: GPIO 4", "Bölge 2 Sensör: GPIO 5", "Bant 1: GPIO 18", "Bant 2: GPIO 19"],
+                wiresArduino: [{ label: "D2/D3 -> IR Sensörler", color: "#2979ff" }, { label: "D8/D9 -> Bant Motorlar", color: "#00e676" }],
+                wiresEsp: [{ label: "GPIO4/5 -> IR Sensörler", color: "#2979ff" }, { label: "GPIO18/19 -> Bantlar", color: "#00e676" }],
+                components: [{ color: "#2979ff", x: -45, label: "ZONE 1" }, { color: "#00e676", x: 45, label: "ZONE 2" }],
+                arduinoCode: `// Orta Seviye 07: ZPA Akilli Konveyor (Arduino Uno)
+void setup() {
+  pinMode(2, INPUT_PULLUP); pinMode(3, INPUT_PULLUP);
+  pinMode(8, OUTPUT); pinMode(9, OUTPUT);
+}
+
+void loop() {
+  bool z1Dolu = (digitalRead(2) == LOW);
+  bool z2Dolu = (digitalRead(3) == LOW);
+  digitalWrite(9, z2Dolu ? LOW : HIGH);            // Bolge 2 doluysa dur
+  digitalWrite(8, (z1Dolu && z2Dolu) ? LOW : HIGH); // Carpismayi onle
+}`,
+                espCode: `// Orta Seviye 07: ZPA Akilli Konveyor (ESP32)
+void setup() {
+  pinMode(4, INPUT_PULLUP); pinMode(5, INPUT_PULLUP);
+  pinMode(18, OUTPUT); pinMode(19, OUTPUT);
+}
+
+void loop() {
+  bool z1Dolu = (digitalRead(4) == LOW);
+  bool z2Dolu = (digitalRead(5) == LOW);
+  digitalWrite(19, z2Dolu ? LOW : HIGH);            // Bolge 2 doluysa dur
+  digitalWrite(18, (z1Dolu && z2Dolu) ? LOW : HIGH); // Carpismayi onle
+}`
+            },
+            {
+                id: 8,
+                num: "ORTA SEVİYE 08 // OPTİK ALAN EMNİYETİ",
+                title: "İki Kademeli Lazer Alan Koruma (Uyarı & Tehlike Bölgesi)",
+                desc: "AGV robotlarındaki Lazer Tarayıcı mantığıyla 25-50 cm arası Uyarı Bölgesinde motor hızını %50'ye düşürür; 25 cm altında Tehlike Bölgesinde sistemi tam durdurur.",
+                arduinoPins: ["Sensör Sinyal: A0", "Sarı Uyarı: D4", "Kırmızı Tehlike: D5", "Motor PWM: D9"],
+                espPins: ["Sensör Sinyal: GPIO 34", "Sarı Uyarı: GPIO 16", "Kırmızı Tehlike: GPIO 17", "Motor PWM: GPIO 25"],
+                wiresArduino: [{ label: "A0 -> Mesafe", color: "#ffd600" }, { label: "D9 -> Motor PWM", color: "#e60000" }],
+                wiresEsp: [{ label: "GPIO34 -> Mesafe", color: "#ffd600" }, { label: "GPIO25 -> Motor PWM", color: "#e60000" }],
+                components: [{ color: "#e60000", x: -40, label: "TOF LAZER" }, { color: "#ffd600", x: 40, label: "AGV MOTOR" }],
+                arduinoCode: `// Orta Seviye 08: Kademeli Alan Koruma (Arduino Uno)
+void setup() {
+  pinMode(4, OUTPUT); pinMode(5, OUTPUT); pinMode(9, OUTPUT);
+}
+
+void loop() {
+  int cm = map(analogRead(A0), 0, 1023, 5, 80);
+  if (cm < 25) { digitalWrite(5,HIGH); digitalWrite(4,LOW); analogWrite(9,0); }
+  else if (cm < 50) { digitalWrite(5,LOW); digitalWrite(4,HIGH); analogWrite(9,128); }
+  else { digitalWrite(5,LOW); digitalWrite(4,LOW); analogWrite(9,255); }
+}`,
+                espCode: `// Orta Seviye 08: Kademeli Alan Koruma (ESP32)
+void setup() {
+  pinMode(16, OUTPUT); pinMode(17, OUTPUT); pinMode(25, OUTPUT);
+}
+
+void loop() {
+  int cm = map(analogRead(34), 0, 4095, 5, 80);
+  if (cm < 25) { digitalWrite(17,HIGH); digitalWrite(16,LOW); analogWrite(25,0); }
+  else if (cm < 50) { digitalWrite(17,LOW); digitalWrite(16,HIGH); analogWrite(25,128); }
+  else { digitalWrite(17,LOW); digitalWrite(16,LOW); analogWrite(25,255); }
+}`
+            },
+            {
+                id: 9,
+                num: "ORTA SEVİYE 09 // KESME (INTERRUPT) & ENKODER",
+                title: "Rotary Enkoder ile Motor Devir (RPM) ve Konum Ölçümü",
+                desc: "Donanım kesmeleri (attachInterrupt) kullanarak mil üzerindeki enkoder darbelerini kaçırmadan sayar ve anlık dönüş yönü ile tur sayısını hesaplar.",
+                arduinoPins: ["CLK (INT0): D2", "DT: D3", "SW Buton: D4"],
+                espPins: ["CLK (INT): GPIO 18", "DT: GPIO 19", "SW Buton: GPIO 21"],
+                wiresArduino: [{ label: "D2 -> CLK (INT)", color: "#e60000" }, { label: "D3 -> DT", color: "#2979ff" }],
+                wiresEsp: [{ label: "GPIO18 -> CLK", color: "#e60000" }, { label: "GPIO19 -> DT", color: "#2979ff" }],
+                components: [{ color: "#2979ff", x: 0, label: "KY-040 ENKODER" }],
+                arduinoCode: `// Orta Seviye 09: Enkoder Konum Okuma (Arduino Uno)
+volatile long pozisyon = 0;
+
+void enkoderISR() {
+  if (digitalRead(3) == HIGH) pozisyon++;
+  else pozisyon--;
+}
+
+void setup() {
+  pinMode(2, INPUT_PULLUP); pinMode(3, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(2), enkoderISR, RISING);
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.print("Enkoder Darbe: "); Serial.println(pozisyon);
+  delay(200);
+}`,
+                espCode: `// Orta Seviye 09: Enkoder Konum Okuma (ESP32)
+volatile long pozisyon = 0;
+
+void IRAM_ATTR enkoderISR() {
+  if (digitalRead(19) == HIGH) pozisyon++;
+  else pozisyon--;
+}
+
+void setup() {
+  pinMode(18, INPUT_PULLUP); pinMode(19, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(18), enkoderISR, RISING);
+  Serial.begin(115200);
+}
+
+void loop() {
+  Serial.print("Enkoder Darbe: "); Serial.println(pozisyon);
+  delay(200);
+}`
+            },
+            {
+                id: 10,
+                num: "ORTA SEVİYE 10 // ENDÜSTRİYEL SENSÖR STANDARTLARI",
+                title: "PNP / NPN Endüktif Sensör Arayüzü & Sinyal Filtreleme",
+                desc: "Sahadaki metal algılama sensörlerinde oluşan mekanik titreşim parazitlerini (chattering) yazılımsal Debounce zamanlayıcısı ile filtreleyerek kararlı okuma sağlar.",
+                arduinoPins: ["Sensör Giriş: D2", "Filtreli Çıkış LED: D13"],
+                espPins: ["Sensör Giriş: GPIO 4", "Filtreli Çıkış LED: GPIO 2"],
+                wiresArduino: [{ label: "D2 -> PNP/NPN Sinyal", color: "#00e676" }, { label: "D13 -> PLC Giriş", color: "#e60000" }],
+                wiresEsp: [{ label: "GPIO4 -> PNP/NPN", color: "#00e676" }, { label: "GPIO2 -> PLC Giriş", color: "#e60000" }],
+                components: [{ color: "#ffd600", x: 0, label: "M12 ENDÜKTİF" }],
+                arduinoCode: `// Orta Seviye 10: Debounce Filtreli Sensor (Arduino Uno)
+unsigned long sonZaman = 0;
+bool kararliDurum = HIGH;
+
+void setup() { pinMode(2, INPUT_PULLUP); pinMode(13, OUTPUT); }
+
+void loop() {
+  bool okunan = digitalRead(2);
+  if (okunan != kararliDurum) {
+    if (millis() - sonZaman > 50) { // 50ms TON Filtresi
+      kararliDurum = okunan;
+      digitalWrite(13, kararliDurum == LOW ? HIGH : LOW);
+    }
+  } else sonZaman = millis();
+}`,
+                espCode: `// Orta Seviye 10: Debounce Filtreli Sensor (ESP32)
+unsigned long sonZaman = 0;
+bool kararliDurum = HIGH;
+
+void setup() { pinMode(4, INPUT_PULLUP); pinMode(2, OUTPUT); }
+
+void loop() {
+  bool okunan = digitalRead(4);
+  if (okunan != kararliDurum) {
+    if (millis() - sonZaman > 50) { // 50ms TON Filtresi
+      kararliDurum = okunan;
+      digitalWrite(2, kararliDurum == LOW ? HIGH : LOW);
+    }
+  } else sonZaman = millis();
+}`
+            },
+            {
+                id: 11,
+                num: "ORTA SEVİYE 11 // PNÖMATİK & VALF OTOMASYONU",
+                title: "5/2 Selenoid Valf & Pnömatik Piston Sıralı Döngü Kontrolü",
+                desc: "Basınçlı hava sistemlerinde ileri/geri kurs sonu manyetik switchlerini okuyarak silindirin tam strok tamamladığını doğrular ve sıralı presleme çevrimi yürütür.",
+                arduinoPins: ["Valf Bobini: D6", "Geri Switch: D2", "İleri Switch: D3", "Start: D4"],
+                espPins: ["Valf Bobini: GPIO 16", "Geri Switch: GPIO 4", "İleri Switch: GPIO 5", "Start: GPIO 18"],
+                wiresArduino: [{ label: "D6 -> 5/2 Valf", color: "#e60000" }, { label: "D2/D3 -> Reed Switch", color: "#2979ff" }],
+                wiresEsp: [{ label: "GPIO16 -> 5/2 Valf", color: "#e60000" }, { label: "GPIO4/5 -> Reed", color: "#2979ff" }],
+                components: [{ color: "#2979ff", x: -35, label: "5/2 VALF" }, { color: "#78909c", x: 40, label: "SİLİNDİR" }],
+                arduinoCode: `// Orta Seviye 11: Pnomatik Silindir Dongusu (Arduino Uno)
+void setup() {
+  pinMode(6, OUTPUT); pinMode(4, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(4) == LOW) {
+    digitalWrite(6, HIGH); // Piston Ileri
+    delay(1200);
+    digitalWrite(6, LOW);  // Piston Geri
+    delay(800);
+  }
+}`,
+                espCode: `// Orta Seviye 11: Pnomatik Silindir Dongusu (ESP32)
+void setup() {
+  pinMode(16, OUTPUT); pinMode(18, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(18) == LOW) {
+    digitalWrite(16, HIGH); // Piston Ileri
+    delay(1200);
+    digitalWrite(16, LOW);  // Piston Geri
+    delay(800);
+  }
+}`
+            },
+            {
+                id: 12,
+                num: "ORTA SEVİYE 12 // ORTA SEVİYE FİNAL PROJESİ",
+                title: "EEPROM Kalıcı Hafızalı Üretim Sayacı & Arıza Teşhis Ünitesi",
+                desc: "Elektrik kesilse dahi toplam üretim adedini kalıcı hafızada (EEPROM/Preferences) saklayan, hat arızası oluştuğunda kodu raporlayıp reset bekleyen endüstriyel kontrol ünitesidir.",
+                arduinoPins: ["Üretim Sensör: D2", "Arıza Giriş: D3", "Reset: D4", "Durum LED: D13"],
+                espPins: ["Üretim Sensör: GPIO 4", "Arıza Giriş: GPIO 5", "Reset: GPIO 18", "Durum LED: GPIO 2"],
+                wiresArduino: [{ label: "D2 -> Sensör", color: "#00e676" }, { label: "D3 -> Arıza", color: "#e60000" }],
+                wiresEsp: [{ label: "GPIO4 -> Sensör", color: "#00e676" }, { label: "GPIO5 -> Arıza", color: "#e60000" }],
+                components: [{ color: "#00c853", x: -35, label: "EEPROM LOG" }, { color: "#ff1a1a", x: 45, label: "TEŞHİS" }],
+                arduinoCode: `// Orta Seviye 12: Kalici Hafizali Sayac (Arduino Uno)
+#include <EEPROM.h>
+int toplam = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(2, INPUT_PULLUP);
+  toplam = EEPROM.read(0); // Kesinti sonrasi geri yukle
+  Serial.print("Kayitli Uretim: "); Serial.println(toplam);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {
+    toplam++;
+    EEPROM.write(0, toplam);
+    Serial.print("Yeni Toplam: "); Serial.println(toplam);
+    delay(300);
+  }
+}`,
+                espCode: `// Orta Seviye 12: Kalici Hafizali Sayac (ESP32)
+#include <Preferences.h>
+Preferences prefs;
+int toplam = 0;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(4, INPUT_PULLUP);
+  prefs.begin("teztekk", false);
+  toplam = prefs.getInt("uretim", 0);
+  Serial.print("Kayitli Uretim: "); Serial.println(toplam);
+}
+
+void loop() {
+  if (digitalRead(4) == LOW) {
+    toplam++;
+    prefs.putInt("uretim", toplam);
+    Serial.print("Yeni Toplam: "); Serial.println(toplam);
+    delay(300);
+  }
+}`
+            }
+        ];
+
+        let activeId = 1;
+        let currentMcu = 'arduino';
+
+        const projectSelect = document.getElementById('projectSelect');
+        const numStrip = document.getElementById('numStrip');
+        const singleContainer = document.getElementById('singleProjectContainer');
+
+        projectsData.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${String(p.id).padStart(2,'0')} // ${p.title}`;
+            projectSelect.appendChild(opt);
+
+            const pill = document.createElement('button');
+            pill.className = 'num-pill';
+            pill.id = `pill-${p.id}`;
+            pill.textContent = String(p.id).padStart(2,'0');
+            pill.onclick = () => loadProject(p.id);
+            numStrip.appendChild(pill);
+        });
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function changeStep(delta) {
+            let next = activeId + delta;
+            if (next < 1) next = projectsData.length;
+            if (next > projectsData.length) next = 1;
+            loadProject(next);
+        }
+
+        function loadProject(id) {
+            activeId = parseInt(id);
+            projectSelect.value = activeId;
+
+            projectsData.forEach(p => {
+                document.getElementById(`pill-${p.id}`).classList.toggle('active', p.id === activeId);
+            });
+
+            const p = projectsData.find(x => x.id === activeId);
+            const isEsp = currentMcu === 'esp32';
+            const pins = isEsp ? p.espPins : p.arduinoPins;
+            const code = isEsp ? p.espCode : p.arduinoCode;
+
+            document.getElementById('simHeaderTitle').textContent = `Proje ${String(p.id).padStart(2,'0')}: ${p.title}`;
+            document.getElementById('simHeaderMcu').textContent = isEsp ? 'ESP32 DevKit' : 'Arduino Uno';
+
+            singleContainer.innerHTML = `
+                <div class="project-card">
+                    <div class="card-header">
+                        <div>
+                            <span class="proj-num">${p.num}</span>
+                            <h1>${p.title}</h1>
+                        </div>
+                        <div class="mcu-switcher">
+                            <button class="mcu-btn ${!isEsp ? 'active' : ''}" onclick="setMcu('arduino')">Arduino Uno</button>
+                            <button class="mcu-btn ${isEsp ? 'active' : ''}" onclick="setMcu('esp32')">ESP32</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="sim-side">
+                            <div>
+                                <p class="sim-desc">${p.desc}</p>
+                                <div style="margin-top:0.95rem; font-size:0.75rem; color:var(--text-gray); font-family:monospace; margin-bottom:0.4rem;">
+                                    DONANIM BAĞLANTILARI (<span style="color:var(--accent-red);">${isEsp ? 'ESP32' : 'ARDUINO UNO'}</span>):
+                                </div>
+                                <div class="pin-strip">
+                                    ${pins.map(pin => `<div class="pin-badge"><span>●</span> ${pin}</div>`).join('')}
+                                </div>
+                            </div>
+                            <div class="sim-panel">
+                                ${buildSimUI(p.id)}
+                            </div>
+                        </div>
+                        <div class="code-side">
+                            <div class="code-top">
+                                <span>Orta_${String(p.id).padStart(2,'0')}_${isEsp ? 'ESP32' : 'Arduino'}.ino</span>
+                                <button class="copy-btn" onclick="copyCurrentCode(this)">Kodu Kopyala</button>
+                            </div>
+                            <pre id="activeCodeBlock">${escapeHtml(code)}</pre>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setMcu(mcu) {
+            currentMcu = mcu;
+            loadProject(activeId);
+        }
+
+        function copyCurrentCode(btn) {
+            navigator.clipboard.writeText(document.getElementById('activeCodeBlock').textContent);
+            btn.textContent = 'Kopyalandı ✓';
+            setTimeout(() => btn.textContent = 'Kodu Kopyala', 1500);
+        }
+
+        /* =========================================================================
+           12 ORTA SEVİYE PROJE İÇİN İNTERAKTİF SİMÜLASYONLAR
+           ========================================================================= */
+        function buildSimUI(id) {
+            switch(id) {
+                case 1:
+                    return `<div class="sim-row"><span>VFD HIZ REFERANSI: <strong id="m1-rpm" style="color:var(--accent-green);">750 RPM (%50)</strong></span>
+                            <button class="sim-btn active-btn" id="m1-dir" onclick="m1FlipDir()">YÖN: İLERİ ↻</button></div>
+                            <input type="range" min="0" max="100" value="50" style="width:100%; accent-color:var(--accent-red);" oninput="m1Speed(this.value)">`;
+                case 2:
+                    return `<div class="sim-row"><span>KONTAKTÖR / RÖLE ÇIKIŞI: <strong id="m2-t" style="color:var(--text-gray);">ENERJİ KESİK (OFF)</strong></span>
+                            <div class="led-bulb" id="m2-l"></div></div>
+                            <div class="sim-row"><button class="sim-btn active-btn" onclick="m2Toggle()">⚡ Röleyi Tetikle (ON / OFF)</button></div>`;
+                case 3:
+                    return `<div class="sim-row"><span>SAYILAN PARÇA: <strong id="m3-c" style="color:var(--accent-green);">0 / 10</strong></span>
+                            <div class="led-bulb" id="m3-l"></div></div>
+                            <div class="sim-row"><button class="sim-btn" onclick="m3Pulse()">+1 Parça Geçir</button>
+                            <button class="sim-btn" onclick="m3Reset()">Partiyi Sıfırla</button></div>`;
+                case 4:
+                    return `<div class="sim-row"><span>EKSEN KONUMU: <strong id="m4-pos" style="color:var(--accent-green);">0 ADIM (0.0 mm)</strong></span></div>
+                            <div class="sim-row"><button class="sim-btn" onclick="m4Move(200)">+200 Adım İleri</button>
+                            <button class="sim-btn" onclick="m4Move(-200)">-200 Adım Geri</button>
+                            <button class="sim-btn active-btn" onclick="m4Home()">⌂ HOME (Sıfırla)</button></div>`;
+                case 5:
+                    return `<div class="lcd-box" id="m5-lcd">TEZTEKK HMI v1.0<br>RECETE A: DUSUK HIZ (5sn)</div>
+                            <div class="sim-row" style="margin-top:0.8rem;"><button class="sim-btn" onclick="m5Rec()">Reçete Değiştir (A/B)</button>
+                            <button class="sim-btn active-btn" onclick="m5Run()">▶ Çevrimi Başlat</button></div>`;
+                case 6:
+                    return `<div class="sim-row"><span>EMNİYET DURUMU: <strong id="m6-t" style="color:#ff5252;">KİLİTLİ (RESET BEKLİYOR)</strong></span>
+                            <div class="led-bulb" id="m6-l"></div></div>
+                            <div class="sim-row"><button class="sim-btn" onclick="m6Estop()">🛑 Acil Stop Bas</button>
+                            <button class="sim-btn active-btn" onclick="m6Reset()">🔄 Manuel Reset</button></div>`;
+                case 7:
+                    return `<div class="sim-row"><span>BÖLGE 1: <strong id="m7-z1" style="color:var(--accent-green);">AKTİF</strong> | BÖLGE 2: <strong id="m7-z2" style="color:var(--accent-green);">AKTİF</strong></span></div>
+                            <div class="sim-row"><button class="sim-btn" onclick="m7Sim(false)">Hat Boş (Normal Akış)</button>
+                            <button class="sim-btn active-btn" onclick="m7Sim(true)">Bölge 2 Dolu (ZPA Durdur)</button></div>`;
+                case 8:
+                    return `<div class="sim-row"><span>LAZER MESAFE: <strong id="m8-cm" style="color:var(--accent-green);">60 cm (TAM HIZ)</strong></span>
+                            <div style="display:flex; gap:8px;"><div class="led-bulb" id="m8-y"></div><div class="led-bulb" id="m8-r"></div></div></div>
+                            <input type="range" min="5" max="80" value="60" style="width:100%; accent-color:var(--accent-red);" oninput="m8Laser(this.value)">`;
+                case 9:
+                    return `<div class="sim-row"><span>ENKODER DARBE: <strong id="m9-p" style="color:var(--accent-green);">0</strong></span>
+                            <div><button class="sim-btn" onclick="m9Step(-15)">↺ Sola Çevir</button> <button class="sim-btn" onclick="m9Step(15)">↻ Sağa Çevir</button></div></div>`;
+                case 10:
+                    return `<div class="sim-row"><span>M12 ENDÜKTİF SENSÖR (50ms DEBOUNCE):</span><div class="led-bulb" id="m10-l"></div></div>
+                            <div class="sim-row"><button class="sim-btn" onmousedown="m10Metal(true)" onmouseup="m10Metal(false)">🔩 Metal Yaklaştır (Basılı Tut)</button></div>`;
+                case 11:
+                    return `<div class="sim-row"><span>PNÖMATİK SİLİNDİR: <strong id="m11-t" style="color:var(--text-gray);">GERİ KONUMDA (HOME)</strong></span>
+                            <button class="sim-btn active-btn" onclick="m11Cycle()">💨 5/2 Valf Tetikle (Presle)</button></div>`;
+                case 12:
+                    return `<div class="sim-row"><span>EEPROM KALICI ÜRETİM: <strong id="m12-v" style="color:var(--accent-green);">142 ADET</strong></span>
+                            <button class="sim-btn" onclick="m12Add()">+1 Üretim Kaydet</button>
+                            <button class="sim-btn active-btn" onclick="m12Reboot()">⚡ Güç Kes / Yeniden Başlat</button></div>
+                            <div class="serial-mini" id="m12-s">> EEPROM Adres 0x00 okundu: 142 adet kayitli.</div>`;
+            }
+        }
+
+        let dir1 = true;
+        function m1Speed(v) { document.getElementById('m1-rpm').textContent = `${Math.round(v*15)} RPM (%${v})`; }
+        function m1FlipDir() { dir1 = !dir1; document.getElementById('m1-dir').textContent = dir1 ? 'YÖN: İLERİ ↻' : 'YÖN: GERİ ↺'; }
+
+        let relay2 = false;
+        function m2Toggle() {
+            relay2 = !relay2;
+            document.getElementById('m2-l').classList.toggle('on-green', relay2);
+            const t = document.getElementById('m2-t');
+            t.textContent = relay2 ? 'ENERJİLİ (ON)' : 'ENERJİ KESİK (OFF)';
+            t.style.color = relay2 ? '#00e676' : '#a3a3a3';
+        }
+
+        let cnt3 = 0;
+        function m3Pulse() {
+            if (cnt3 < 10) cnt3++;
+            document.getElementById('m3-c').textContent = `${cnt3} / 10`;
+            document.getElementById('m3-l').classList.toggle('on-red', cnt3 >= 10);
+        }
+        function m3Reset() { cnt3 = 0; document.getElementById('m3-c').textContent = '0 / 10'; document.getElementById('m3-l').classList.remove('on-red'); }
+
+        let pos4 = 0;
+        function m4Move(d) { pos4 += d; document.getElementById('m4-pos').textContent = `${pos4} ADIM (${(pos4*0.05).toFixed(1)} mm)`; }
+        function m4Home() { pos4 = 0; document.getElementById('m4-pos').textContent = '0 ADIM (0.0 mm - HOME)'; }
+
+        let rec5 = 1;
+        function m5Rec() {
+            rec5 = rec5 === 1 ? 2 : 1;
+            document.getElementById('m5-lcd').innerHTML = rec5 === 1 ? 'TEZTEKK HMI v1.0<br>RECETE A: DUSUK HIZ (5sn)' : 'TEZTEKK HMI v1.0<br>RECETE B: YUKSEK HIZ (10sn)';
+        }
+        function m5Run() { document.getElementById('m5-lcd').innerHTML = `SISTEM CALISIYOR...<br>AKTIF RECETE: ${rec5 === 1 ? 'A' : 'B'} [RUN]`; }
+
+        function m6Estop() {
+            document.getElementById('m6-l').classList.remove('on-green');
+            const t = document.getElementById('m6-t'); t.textContent = 'ACİL STOP BASILI - GÜÇ KESİLDİ'; t.style.color = '#ff5252';
+        }
+        function m6Reset() {
+            document.getElementById('m6-l').classList.add('on-green');
+            const t = document.getElementById('m6-t'); t.textContent = 'EMNİYET DEVRESİ AKTİF (OK)'; t.style.color = '#00e676';
+        }
+
+        function m7Sim(full) {
+            document.getElementById('m7-z1').textContent = full ? 'DURDU (ZPA)' : 'AKTİF';
+            document.getElementById('m7-z1').style.color = full ? '#ff5252' : '#00e676';
+            document.getElementById('m7-z2').textContent = full ? 'DOLU (BEKLİYOR)' : 'AKTİF';
+            document.getElementById('m7-z2').style.color = full ? '#ffd600' : '#00e676';
+        }
+
+        function m8Laser(cm) {
+            const y = document.getElementById('m8-y'), r = document.getElementById('m8-r'), t = document.getElementById('m8-cm');
+            if (cm < 25) { r.classList.add('on-red'); y.classList.remove('on-yellow'); t.textContent = `${cm} cm (TEHLİKE - DURDU)`; t.style.color = '#ff5252'; }
+            else if (cm < 50) { r.classList.remove('on-red'); y.classList.add('on-yellow'); t.textContent = `${cm} cm (UYARI - %50 HIZ)`; t.style.color = '#ffd600'; }
+            else { r.classList.remove('on-red'); y.classList.remove('on-yellow'); t.textContent = `${cm} cm (TAM HIZ)`; t.style.color = '#00e676'; }
+        }
+
+        let enc9 = 0;
+        function m9Step(d) { enc9 += d; document.getElementById('m9-p').textContent = enc9; }
+        function m10Metal(on) { document.getElementById('m10-l').classList.toggle('on-yellow', on); }
+
+        function m11Cycle() {
+            const t = document.getElementById('m11-t');
+            t.textContent = 'İLERİ STROK (PRESLEME)...'; t.style.color = '#00e676';
+            setTimeout(() => { t.textContent = 'GERİ KONUMDA (HOME)'; t.style.color = '#a3a3a3'; }, 1100);
+        }
+
+        let eeprom12 = 142;
+        function m12Add() {
+            eeprom12++;
+            document.getElementById('m12-v').textContent = `${eeprom12} ADET`;
+            document.getElementById('m12-s').textContent = `> EEPROM.write(0, ${eeprom12}) basarili.`;
+        }
+        function m12Reboot() {
+            document.getElementById('m12-s').textContent = `> Sistem yeniden baslatildi -> Kalici Hafizadan Okunan: ${eeprom12} ADET`;
+        }
+
+        /* =========================================================================
+           360° DÖNEBİLEN & YAKINLAŞTIRILABİLEN BREADBOARD SAHNESİ
+           ========================================================================= */
+        const canvas = document.getElementById('boardCanvas');
+        const ctx = canvas.getContext('2d');
+        let rotY = 0.55, rotX = 0.48, zoom360 = 1.05;
+        let dragging = false, prevX = 0, prevY = 0;
+
+        function adjustZoom(delta) { zoom360 = Math.min(2.1, Math.max(0.55, zoom360 + delta)); }
+        function resetCamera() { rotY = 0.55; rotX = 0.48; zoom360 = 1.05; }
+
+        function fitCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = 410;
+        }
+        window.addEventListener('resize', fitCanvas);
+        fitCanvas();
+
+        function project3D(x, y, z) {
+            const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+            let x1 = x * cosY - z * sinY;
+            let z1 = x * sinY + z * cosY;
+
+            const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+            let y2 = y * cosX - z1 * sinX;
+            let z2 = y * sinX + z1 * cosX;
+
+            const fov = 560 * zoom360;
+            const scale = fov / (fov + z2 + 260);
+            return { x: canvas.width / 2 + x1 * scale, y: canvas.height / 2 + y2 * scale + 15, scale: scale };
+        }
+
+        function drawBox3D(cx, cy, cz, w, h, d, fillTop, fillSide, strokeCol) {
+            const hw = w/2, hh = h/2, hd = d/2;
+            const pts = [
+                project3D(cx-hw, cy-hh, cz-hd), project3D(cx+hw, cy-hh, cz-hd),
+                project3D(cx+hw, cy-hh, cz+hd), project3D(cx-hw, cy-hh, cz+hd),
+                project3D(cx-hw, cy+hh, cz-hd), project3D(cx+hw, cy+hh, cz-hd),
+                project3D(cx+hw, cy+hh, cz+hd), project3D(cx-hw, cy+hh, cz+hd)
+            ];
+            ctx.fillStyle = fillSide; ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.2;
+            [[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach(f => {
+                ctx.beginPath(); ctx.moveTo(pts[f[0]].x, pts[f[0]].y);
+                f.slice(1).forEach(i => ctx.lineTo(pts[i].x, pts[i].y));
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            });
+            ctx.fillStyle = fillTop;
+            ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+            [1,2,3].forEach(i => ctx.lineTo(pts[i].x, pts[i].y));
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+
+        function render360() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const proj = projectsData.find(x => x.id === activeId);
+            const isEsp = currentMcu === 'esp32';
+
+            ctx.strokeStyle = "#181818"; ctx.lineWidth = 1;
+            for (let g = -220; g <= 220; g += 44) {
+                const a = project3D(g, 22, -160), b = project3D(g, 22, 160);
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                const c = project3D(-220, 22, g), d = project3D(220, 22, g);
+                ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+            }
+
+            if (!isEsp) {
+                drawBox3D(-115, 10, 0, 130, 8, 95, "#102838", "#091822", "#2979ff");
+                drawBox3D(-172, 2, -22, 24, 14, 22, "#b0bec5", "#78909c", "#eceff1");
+                drawBox3D(-105, 4, 5, 52, 5, 14, "#111111", "#050505", "#444");
+                const lbl = project3D(-115, -4, 0);
+                ctx.fillStyle = "#ffffff"; ctx.font = `bold ${Math.round(11*lbl.scale)}px monospace`; ctx.textAlign = "center";
+                ctx.fillText("ARDUINO UNO", lbl.x, lbl.y);
+            } else {
+                drawBox3D(-115, 10, 0, 110, 8, 56, "#141414", "#080808", "#e60000");
+                drawBox3D(-135, 3, 0, 36, 6, 32, "#cfd8dc", "#90a4ae", "#ffffff");
+                const lbl = project3D(-105, -4, 0);
+                ctx.fillStyle = "#ff5252"; ctx.font = `bold ${Math.round(11*lbl.scale)}px monospace`; ctx.textAlign = "center";
+                ctx.fillText("ESP32 DEVKIT", lbl.x, lbl.y);
+            }
+
+            drawBox3D(85, 10, 0, 175, 10, 105, "#e8e8e8", "#bdbdbd", "#9e9e9e");
+            const r1 = project3D(5, 4, -44), r2 = project3D(165, 4, -44);
+            ctx.strokeStyle = "#e60000"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(r1.x, r1.y); ctx.lineTo(r2.x, r2.y); ctx.stroke();
+
+            const b1 = project3D(5, 4, 44), b2 = project3D(165, 4, 44);
+            ctx.strokeStyle = "#2979ff";
+            ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
+
+            ctx.fillStyle = "#222";
+            for (let bx = 18; bx <= 155; bx += 14) {
+                for (let bz = -28; bz <= 28; bz += 14) {
+                    if (Math.abs(bz) < 4) continue;
+                    const hp = project3D(bx, 4.5, bz);
+                    ctx.fillRect(hp.x - 1.5, hp.y - 1.5, 3, 3);
+                }
+            }
+
+            proj.components.forEach(comp => {
+                const cx = 85 + comp.x;
+                drawBox3D(cx, 0, 0, 34, 12, 28, comp.color || "#333", "#1a1a1a", "#ffffff");
+                const cLbl = project3D(cx, -16, 0);
+                ctx.fillStyle = "#ffffff"; ctx.font = `bold ${Math.round(10*cLbl.scale)}px monospace`; ctx.textAlign = "center";
+                ctx.fillText(comp.label, cLbl.x, cLbl.y);
+            });
+
+            const wires = isEsp ? proj.wiresEsp : proj.wiresArduino;
+            wires.forEach((w, idx) => {
+                const zOff = -24 + idx * 22;
+                const pStart = project3D(-65, 5, zOff);
+                const pMid   = project3D(10, -45 - idx * 8, zOff);
+                const pEnd   = project3D(65 + idx * 16, 4, zOff * 0.6);
+
+                ctx.strokeStyle = w.color; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(pStart.x, pStart.y);
+                ctx.quadraticCurveTo(pMid.x, pMid.y, pEnd.x, pEnd.y);
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px monospace";
+                ctx.fillText(w.label, pMid.x, pMid.y - 5);
+            });
+
+            const degY = ((Math.round(rotY * 180 / Math.PI) % 360) + 360) % 360;
+            const degX = Math.round(rotX * 180 / Math.PI);
+            const zPct = Math.round(zoom360 * 100);
+            document.getElementById('boardTelemetry').textContent = `AÇI: ${degY}° | EĞİM: ${degX}° | ZOOM: %${zPct}`;
+
+            requestAnimationFrame(render360);
+        }
+
+        canvas.addEventListener('mousedown', e => { dragging = true; prevX = e.clientX; prevY = e.clientY; });
+        window.addEventListener('mouseup', () => dragging = false);
+        window.addEventListener('mousemove', e => {
+            if (!dragging) return;
+            rotY += (e.clientX - prevX) * 0.012;
+            rotX = Math.min(1.15, Math.max(0.15, rotX + (e.clientY - prevY) * 0.008));
+            prevX = e.clientX; prevY = e.clientY;
+        });
+
+        canvas.addEventListener('touchstart', e => { dragging = true; prevX = e.touches[0].clientX; prevY = e.touches[0].clientY; });
+        canvas.addEventListener('touchend', () => dragging = false);
+        canvas.addEventListener('touchmove', e => {
+            if (!dragging) return;
+            rotY += (e.touches[0].clientX - prevX) * 0.014;
+            rotX = Math.min(1.15, Math.max(0.15, rotX + (e.touches[0].clientY - prevY) * 0.009));
+            prevX = e.touches[0].clientX; prevY = e.touches[0].clientY;
+        });
+
+        canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            adjustZoom(e.deltaY < 0 ? 0.08 : -0.08);
+        }, { passive: false });
+
+        loadProject(1);
+        render360();
+    </script>
+</body>
+</html>
