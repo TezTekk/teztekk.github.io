@@ -21,7 +21,7 @@
 
         /* Üst Menü */
         header { background-color: rgba(10, 10, 10, 0.96); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
-        .nav-container { max-width: 1260px; margin: 0 auto; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .nav-container { max-width: 1320px; margin: 0 auto; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
         .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: 2px; color: var(--text-white); text-decoration: none; }
         .logo span { color: var(--accent-red); }
         .level-nav { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
@@ -30,111 +30,113 @@
         .nav-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
 
         /* Proje Seçim Çubuğu */
-        .selector-bar { max-width: 1260px; margin: 1.4rem auto 1rem; padding: 0 2rem; }
+        .selector-bar { max-width: 1320px; margin: 1.4rem auto 1rem; padding: 0 2rem; }
         .selector-box { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-red); padding: 0.95rem 1.4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
         .selector-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .selector-label { font-family: monospace; font-size: 0.8rem; color: var(--accent-red); font-weight: bold; }
-        .proj-dropdown { background: #0d0d0d; color: var(--text-white); border: 1px solid #383838; padding: 0.55rem 1rem; font-size: 0.92rem; font-weight: 700; border-radius: 3px; min-width: 320px; cursor: pointer; }
+        .selector-label { font-family: monospace; font-size: 0.82rem; color: var(--accent-red); font-weight: bold; }
+        .proj-dropdown { background: #0d0d0d; color: var(--text-white); border: 1px solid #383838; padding: 0.6rem 1rem; font-size: 0.95rem; font-weight: 700; border-radius: 3px; min-width: 340px; cursor: pointer; }
         .proj-dropdown:focus { outline: none; border-color: var(--accent-red); }
-        .step-nav { display: flex; gap: 6px; }
-        .step-btn { background: #1c1c1c; border: 1px solid #333; color: var(--text-white); padding: 0.5rem 0.9rem; font-size: 0.78rem; font-weight: 700; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; }
+        .step-nav { display: flex; gap: 8px; }
+        .step-btn { background: #1c1c1c; border: 1px solid #333; color: var(--text-white); padding: 0.55rem 1rem; font-size: 0.8rem; font-weight: 700; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; }
         .step-btn:hover { border-color: var(--accent-red); color: var(--accent-red); }
 
         /* Numara Hapları (01 - 15) */
-        .num-strip { max-width: 1260px; margin: 0 auto 1.3rem; padding: 0 2rem; display: flex; gap: 5px; flex-wrap: wrap; }
-        .num-pill { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-gray); padding: 4px 10px; font-size: 0.76rem; font-family: monospace; font-weight: bold; cursor: pointer; border-radius: 3px; transition: 0.2s; }
+        .num-strip { max-width: 1320px; margin: 0 auto 1.3rem; padding: 0 2rem; display: flex; gap: 6px; flex-wrap: wrap; }
+        .num-pill { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-gray); padding: 5px 11px; font-size: 0.8rem; font-family: monospace; font-weight: bold; cursor: pointer; border-radius: 3px; transition: 0.2s; }
         .num-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
         .num-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
 
         /* 3B Breadboard & Devre Sahnesi */
-        .board-section { max-width: 1260px; margin: 0 auto 1.8rem; padding: 0 2rem; }
+        .board-section { max-width: 1320px; margin: 0 auto 1.8rem; padding: 0 2rem; }
         .board-box { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); border-radius: 4px; overflow: hidden; position: relative; }
-        .board-top { padding: 0.85rem 1.4rem; background: #111; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .board-title { font-family: monospace; font-size: 0.84rem; }
+        .board-top { padding: 0.9rem 1.5rem; background: #111; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .board-title { font-family: monospace; font-size: 0.88rem; }
         .board-title strong { color: var(--accent-red); }
         .zoom-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-        .zoom-btn { background: #1d1d1d; border: 1px solid #3a3a3a; color: var(--text-white); padding: 5px 11px; font-size: 0.78rem; font-weight: bold; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; }
+        .zoom-btn { background: #1d1d1d; border: 1px solid #3a3a3a; color: var(--text-white); padding: 6px 12px; font-size: 0.8rem; font-weight: bold; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; }
         .zoom-btn:hover { background: var(--accent-red); border-color: var(--accent-red); }
-        #circuitCanvas { width: 100%; height: 490px; display: block; cursor: grab; background: radial-gradient(circle at 50% 45%, #1d222b 0%, #111318 100%); }
+        #circuitCanvas { width: 100%; height: 500px; display: block; cursor: grab; background: radial-gradient(circle at 50% 45%, #1d222b 0%, #111318 100%); }
         #circuitCanvas:active { cursor: grabbing; }
-        .board-bottom { padding: 0.65rem 1.4rem; background: #0e0e0e; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.76rem; color: var(--text-gray); font-family: monospace; }
+        .board-bottom { padding: 0.7rem 1.5rem; background: #0e0e0e; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; color: var(--text-gray); font-family: monospace; }
 
         /* İmleç Yanı Canlı Parça Etiketi (3B Hover Tooltip) */
         .part-tooltip {
             position: fixed;
             pointer-events: none;
             z-index: 9999;
-            background: rgba(12, 14, 18, 0.95);
+            background: rgba(12, 14, 18, 0.96);
             border: 1px solid var(--accent-red);
             border-left: 4px solid var(--accent-red);
             color: #fff;
-            padding: 7px 11px;
+            padding: 8px 12px;
             border-radius: 4px;
             font-family: 'Consolas', monospace;
-            font-size: 0.76rem;
-            box-shadow: 0 8px 22px rgba(0,0,0,0.65);
+            font-size: 0.78rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.75);
             display: none;
-            max-width: 260px;
-            line-height: 1.35;
+            max-width: 280px;
+            line-height: 1.4;
         }
-        .part-tooltip .tt-title { font-weight: bold; color: #ff5252; font-size: 0.8rem; }
-        .part-tooltip .tt-sub { color: #cfd8dc; font-size: 0.72rem; margin-top: 2px; }
-        .part-tooltip .tt-hint { color: #00e676; font-size: 0.69rem; margin-top: 3px; }
+        .part-tooltip .tt-title { font-weight: bold; color: #ff5252; font-size: 0.84rem; }
+        .part-tooltip .tt-sub { color: #cfd8dc; font-size: 0.75rem; margin-top: 2px; }
+        .part-tooltip .tt-hint { color: #00e676; font-size: 0.72rem; margin-top: 4px; }
 
         /* Seçili Proje Kartı */
-        .single-project-area { max-width: 1260px; margin: 0 auto 4rem; padding: 0 2rem; }
+        .single-project-area { max-width: 1320px; margin: 0 auto 4rem; padding: 0 2rem; display: flex; flex-direction: column; gap: 1.8rem; }
         .project-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-red); }
-        .card-header { padding: 1.2rem 1.8rem; background: #111; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-        .proj-num { font-family: monospace; font-size: 0.78rem; color: var(--accent-red); font-weight: bold; display: block; }
-        .card-header h1 { font-size: 1.4rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .card-header { padding: 1.3rem 1.8rem; background: #111; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .proj-num { font-family: monospace; font-size: 0.8rem; color: var(--accent-red); font-weight: bold; display: block; }
+        .card-header h1 { font-size: 1.45rem; text-transform: uppercase; letter-spacing: 0.5px; }
 
         /* Sağ Üst Arduino / ESP32 Seçici */
         .mcu-switcher { display: flex; align-items: center; gap: 6px; background: #090909; border: 1px solid #2d2d2d; padding: 4px; border-radius: 4px; }
-        .mcu-btn { background: transparent; border: none; color: var(--text-gray); padding: 7px 14px; font-size: 0.8rem; font-weight: 800; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; text-transform: uppercase; }
+        .mcu-btn { background: transparent; border: none; color: var(--text-gray); padding: 8px 16px; font-size: 0.82rem; font-weight: 800; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; text-transform: uppercase; }
         .mcu-btn.active { background: var(--accent-red); color: var(--text-white); }
 
-        .card-body { display: grid; grid-template-columns: 1fr 1.05fr; }
-        .sim-side { padding: 1.7rem; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; }
-        .sim-desc { color: var(--text-gray); font-size: 0.92rem; }
+        /* Üst Grid: Sol Kontrol Paneli & Sağ Geniş Kod Bloğu */
+        .card-body { display: grid; grid-template-columns: 1fr 1.2fr; }
+        .sim-side { padding: 1.8rem; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; gap: 1.3rem; }
+        .sim-desc { color: var(--text-gray); font-size: 0.95rem; line-height: 1.65; }
 
-        .pin-strip { display: flex; gap: 6px; flex-wrap: wrap; }
-        .pin-badge { background: #1a1a1a; border: 1px solid #333; padding: 4px 9px; font-size: 0.75rem; font-family: monospace; color: var(--text-white); border-radius: 3px; }
+        .pin-strip { display: flex; gap: 7px; flex-wrap: wrap; }
+        .pin-badge { background: #1a1a1a; border: 1px solid #333; padding: 5px 10px; font-size: 0.78rem; font-family: monospace; color: var(--text-white); border-radius: 3px; }
         .pin-badge span { color: var(--accent-red); font-weight: bold; }
 
         /* İnteraktif Simülasyon Kontrol Kutusu */
-        .sim-panel { background: #0b0b0b; border: 1px solid #292929; padding: 1.2rem; border-radius: 4px; font-family: monospace; }
-        .sim-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 0.8rem; }
+        .sim-panel { background: #0b0b0b; border: 1px solid #292929; padding: 1.3rem; border-radius: 4px; font-family: monospace; }
+        .sim-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 0.9rem; }
         .sim-row:last-child { margin-bottom: 0; }
-        .sim-btn { background: var(--bg-panel); border: 1px solid #444; color: var(--text-white); padding: 6px 12px; font-size: 0.78rem; font-weight: bold; cursor: pointer; text-transform: uppercase; border-radius: 3px; }
+        .sim-btn { background: var(--bg-panel); border: 1px solid #444; color: var(--text-white); padding: 7px 14px; font-size: 0.8rem; font-weight: bold; cursor: pointer; text-transform: uppercase; border-radius: 3px; }
         .sim-btn:hover { border-color: var(--accent-red); }
         .sim-btn.active-btn { background: var(--accent-red); border-color: var(--accent-red); }
-        .serial-mini { background: #050505; border: 1px solid #202020; padding: 0.65rem; font-size: 0.76rem; color: #00e676; margin-top: 0.7rem; min-height: 40px; }
+        .serial-mini { background: #050505; border: 1px solid #202020; padding: 0.75rem; font-size: 0.8rem; color: #00e676; margin-top: 0.8rem; min-height: 44px; }
         .serial-mini.warn { color: #ff5252; }
 
-        /* Sağ Kod + Canlı Proteus Şematik Alanı */
-        .code-side { padding: 1.5rem; background: #0e0e0e; display: flex; flex-direction: column; gap: 1.1rem; }
-        .code-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-family: monospace; font-size: 0.78rem; color: var(--text-gray); }
-        .copy-btn { background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-white); padding: 4px 10px; font-size: 0.74rem; cursor: pointer; border-radius: 3px; }
+        /* Sağ Geniş ve Ferah Kod Alanı */
+        .code-side { padding: 1.8rem; background: #0d0d0d; display: flex; flex-direction: column; }
+        .code-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; font-family: monospace; font-size: 0.85rem; color: var(--text-gray); }
+        .copy-btn { background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-white); padding: 6px 14px; font-size: 0.78rem; font-weight: bold; cursor: pointer; border-radius: 3px; }
         .copy-btn:hover { background: var(--accent-red); border-color: var(--accent-red); }
-        pre { background: #060606; border: 1px solid #1f1f1f; padding: 0.9rem; font-family: 'Consolas', monospace; font-size: 0.76rem; color: #dcdcdc; overflow-x: auto; max-height: 215px; line-height: 1.42; }
+        pre { background: #060606; border: 1px solid #222; padding: 1.3rem 1.4rem; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88rem; color: #e2e8f0; overflow-x: auto; min-height: 330px; max-height: 460px; line-height: 1.65; border-radius: 4px; flex: 1; }
 
-        /* PROTEUS ISIS ŞEMATİK KUTUSU */
-        .proteus-box { background: #161616; border: 1px solid #333; border-top: 3px solid #1565c0; border-radius: 4px; overflow: hidden; }
-        .proteus-header { background: #10141c; padding: 0.55rem 0.9rem; border-bottom: 1px solid #293241; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-family: monospace; font-size: 0.75rem; }
-        .proteus-badge { display: inline-flex; align-items: center; gap: 6px; color: #64b5f6; font-weight: bold; }
-        .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #00e676; box-shadow: 0 0 8px #00e676; animation: pulseDot 1.2s infinite; }
+        /* GENİŞLETİLMİŞ TAM GENİŞLİKTE PROTEUS ISIS ŞEMATİK PANELİ */
+        .proteus-section { background: var(--bg-card); border: 1px solid #2d3748; border-top: 4px solid #1976d2; border-radius: 4px; overflow: hidden; }
+        .proteus-header { background: #101622; padding: 0.85rem 1.5rem; border-bottom: 1px solid #293241; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-family: monospace; font-size: 0.85rem; }
+        .proteus-badge { display: inline-flex; align-items: center; gap: 8px; color: #64b5f6; font-weight: bold; letter-spacing: 0.5px; }
+        .live-dot { width: 10px; height: 10px; border-radius: 50%; background: #00e676; box-shadow: 0 0 10px #00e676; animation: pulseDot 1.2s infinite; }
         @keyframes pulseDot { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
-        .logic-legend { display: flex; gap: 10px; font-size: 0.7rem; color: #b0bec5; }
+        .logic-legend { display: flex; gap: 14px; font-size: 0.78rem; color: #cfd8dc; }
         .leg-hi { color: #ff5252; font-weight: bold; }
         .leg-lo { color: #448aff; font-weight: bold; }
-        #proteusCanvas { width: 100%; height: 275px; display: block; background: #f5f2eb; }
+        #proteusCanvas { width: 100%; height: 430px; display: block; background: #f5f2eb; }
 
         footer { border-top: 1px solid var(--border-color); background: #050505; padding: 2rem; text-align: center; color: var(--text-gray); font-size: 0.85rem; }
 
-        @media (max-width: 900px) {
+        @media (max-width: 960px) {
             .card-body { grid-template-columns: 1fr; }
             .sim-side { border-right: none; border-bottom: 1px solid var(--border-color); }
             .proj-dropdown { min-width: 220px; width: 100%; }
+            pre { min-height: 240px; }
         }
     </style>
 </head>
@@ -199,7 +201,7 @@
         </div>
     </div>
 
-    <!-- YALNIZCA SEÇİLİ PROJENİN KARTI -->
+    <!-- SEÇİLİ PROJENİN KONTROL PANELİ, GENİŞ KOD ALANI VE BÜYÜK PROTEUS ŞEMASI -->
     <div class="single-project-area" id="singleProjectContainer"></div>
 
     <footer>
@@ -215,7 +217,7 @@
                 id: 1,
                 num: "PROJE 01 // EN TEMEL ADIM",
                 title: "Tek LED Yakıp Söndürme (Blink)",
-                desc: "3B sahne üzerindeki Kırmızı LED'in üzerine tıklayarak veya alttaki kontrol butonlarını kullanarak LED'i doğrudan yakıp söndürebilirsiniz. Yapılan değişiklik hem 3B devreyi hem kontrol panelini hem de Proteus şemasını eş zamanlı günceller.",
+                desc: "3B sahne üzerindeki Kırmızı LED'in üzerine tıklayarak veya alttaki kontrol butonlarını kullanarak LED'i doğrudan yakıp söndürebilirsiniz. Yapılan değişiklik hem 3B devreyi hem kontrol panelini hem de alttaki büyük Proteus şemasını eş zamanlı günceller.",
                 arduinoPins: ["D13 -> Breadboard e6", "220Ω Direnç: d6 - d10", "Kırmızı LED: Anot (+) e10, Katot (-) GND"],
                 espPins: ["GPIO 2 -> Breadboard e6", "220Ω Direnç: d6 - d10", "Kırmızı LED: Anot (+) e10, Katot (-) GND"],
                 boardParts: [
@@ -236,27 +238,27 @@
 const int ledPin = 13;
 
 void setup() {
-  pinMode(ledPin, OUTPUT);
+  pinMode(ledPin, OUTPUT); // D13 pinini cikis olarak ayarla
 }
 
 void loop() {
-  digitalWrite(ledPin, HIGH); // YAK
-  delay(1000);
-  digitalWrite(ledPin, LOW);  // SONDUR
-  delay(1000);
+  digitalWrite(ledPin, HIGH); // LED'i YAK (5V)
+  delay(1000);                // 1 saniye bekle
+  digitalWrite(ledPin, LOW);  // LED'i SONDUR (0V)
+  delay(1000);                // 1 saniye bekle
 }`,
                 espCode: `// Proje 01: Tek LED Yakip Sondurme (ESP32)
 const int ledPin = 2;
 
 void setup() {
-  pinMode(ledPin, OUTPUT);
+  pinMode(ledPin, OUTPUT); // GPIO 2 pinini cikis olarak ayarla
 }
 
 void loop() {
-  digitalWrite(ledPin, HIGH); // YAK (3.3V)
-  delay(1000);
-  digitalWrite(ledPin, LOW);  // SONDUR (0V)
-  delay(1000);
+  digitalWrite(ledPin, HIGH); // LED'i YAK (3.3V)
+  delay(1000);                // 1 saniye bekle
+  digitalWrite(ledPin, LOW);  // LED'i SONDUR (0V)
+  delay(1000);                // 1 saniye bekle
 }`
             },
             {
@@ -287,16 +289,40 @@ void loop() {
                     { bbFrom: [15, "botGND"], bbTo: [15, "c"], color: "#222222" }
                 ],
                 arduinoCode: `// Proje 02: Cift LED Flip-Flop (Arduino Uno)
-void setup() { pinMode(8, OUTPUT); pinMode(9, OUTPUT); }
+const int led1 = 8;
+const int led2 = 9;
+
+void setup() {
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+}
+
 void loop() {
-  digitalWrite(8, HIGH); digitalWrite(9, LOW);  delay(500);
-  digitalWrite(8, LOW);  digitalWrite(9, HIGH); delay(500);
+  digitalWrite(led1, HIGH);
+  digitalWrite(led2, LOW);
+  delay(500);
+
+  digitalWrite(led1, LOW);
+  digitalWrite(led2, HIGH);
+  delay(500);
 }`,
                 espCode: `// Proje 02: Cift LED Flip-Flop (ESP32)
-void setup() { pinMode(16, OUTPUT); pinMode(17, OUTPUT); }
+const int led1 = 16;
+const int led2 = 17;
+
+void setup() {
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+}
+
 void loop() {
-  digitalWrite(16, HIGH); digitalWrite(17, LOW);  delay(500);
-  digitalWrite(16, LOW);  digitalWrite(17, HIGH); delay(500);
+  digitalWrite(led1, HIGH);
+  digitalWrite(led2, LOW);
+  delay(500);
+
+  digitalWrite(led1, LOW);
+  digitalWrite(led2, HIGH);
+  delay(500);
 }`
             },
             {
@@ -326,11 +352,37 @@ void loop() {
                     { bbFrom: [16, "botGND"], bbTo: [16, "c"], color: "#222222" }
                 ],
                 arduinoCode: `// Proje 03: Push Buton ile LED (Arduino Uno)
-void setup() { pinMode(2, INPUT_PULLUP); pinMode(8, OUTPUT); }
-void loop() { digitalWrite(8, digitalRead(2) == LOW ? HIGH : LOW); }`,
+const int buttonPin = 2;
+const int ledPin = 8;
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {
+    digitalWrite(ledPin, HIGH);
+  } else {
+    digitalWrite(ledPin, LOW);
+  }
+}`,
                 espCode: `// Proje 03: Push Buton ile LED (ESP32)
-void setup() { pinMode(4, INPUT_PULLUP); pinMode(2, OUTPUT); }
-void loop() { digitalWrite(2, digitalRead(4) == LOW ? HIGH : LOW); }`
+const int buttonPin = 4;
+const int ledPin = 2;
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {
+    digitalWrite(ledPin, HIGH);
+  } else {
+    digitalWrite(ledPin, LOW);
+  }
+}`
             },
             {
                 id: 4,
@@ -359,13 +411,35 @@ void loop() { digitalWrite(2, digitalRead(4) == LOW ? HIGH : LOW); }`
                     { bbFrom: [16, "botGND"], bbTo: [16, "c"], color: "#222222" }
                 ],
                 arduinoCode: `// Proje 04: Kalici Buton Toggle (Arduino Uno)
-bool durum = false;
-void setup() { pinMode(2, INPUT_PULLUP); pinMode(13, OUTPUT); }
-void loop() { if (digitalRead(2) == LOW) { durum = !durum; digitalWrite(13, durum); delay(250); } }`,
+bool sistemAktif = false;
+
+void setup() {
+  pinMode(2, INPUT_PULLUP);
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {
+    sistemAktif = !sistemAktif;
+    digitalWrite(13, sistemAktif);
+    delay(250); // Ark onleme
+  }
+}`,
                 espCode: `// Proje 04: Kalici Buton Toggle (ESP32)
-bool durum = false;
-void setup() { pinMode(4, INPUT_PULLUP); pinMode(2, OUTPUT); }
-void loop() { if (digitalRead(4) == LOW) { durum = !durum; digitalWrite(2, durum); delay(250); } }`
+bool sistemAktif = false;
+
+void setup() {
+  pinMode(4, INPUT_PULLUP);
+  pinMode(2, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(4) == LOW) {
+    sistemAktif = !sistemAktif;
+    digitalWrite(2, sistemAktif);
+    delay(250); // Ark onleme
+  }
+}`
             },
             {
                 id: 5,
@@ -400,24 +474,40 @@ void loop() { if (digitalRead(4) == LOW) { durum = !durum; digitalWrite(2, durum
                     { bbFrom: [13, "botGND"], bbTo: [13, "c"], color: "#222222" },
                     { bbFrom: [20, "botGND"], bbTo: [20, "c"], color: "#222222" }
                 ],
-                arduinoCode: `// Proje 05: Trafik Isigi (Arduino Uno)
-void setup() { pinMode(4,OUTPUT); pinMode(5,OUTPUT); pinMode(6,OUTPUT); }
+                arduinoCode: `// Proje 05: Trafik Isigi Sirali Kontrol (Arduino Uno)
+void setup() {
+  pinMode(4, OUTPUT); // Kirmizi
+  pinMode(5, OUTPUT); // Sari
+  pinMode(6, OUTPUT); // Yesil
+}
+
 void loop() {
-  digitalWrite(4,HIGH); delay(3000); digitalWrite(5,HIGH); delay(1000);
-  digitalWrite(4,LOW); digitalWrite(5,LOW); digitalWrite(6,HIGH); delay(3000); digitalWrite(6,LOW);
+  digitalWrite(4, HIGH); delay(3000);
+  digitalWrite(5, HIGH); delay(1000);
+  digitalWrite(4, LOW);  digitalWrite(5, LOW);
+  digitalWrite(6, HIGH); delay(3000);
+  digitalWrite(6, LOW);
 }`,
-                espCode: `// Proje 05: Trafik Isigi (ESP32)
-void setup() { pinMode(16,OUTPUT); pinMode(17,OUTPUT); pinMode(18,OUTPUT); }
+                espCode: `// Proje 05: Trafik Isigi Sirali Kontrol (ESP32)
+void setup() {
+  pinMode(16, OUTPUT); // Kirmizi
+  pinMode(17, OUTPUT); // Sari
+  pinMode(18, OUTPUT); // Yesil
+}
+
 void loop() {
-  digitalWrite(16,HIGH); delay(3000); digitalWrite(17,HIGH); delay(1000);
-  digitalWrite(16,LOW); digitalWrite(17,LOW); digitalWrite(18,HIGH); delay(3000); digitalWrite(18,LOW);
+  digitalWrite(16, HIGH); delay(3000);
+  digitalWrite(17, HIGH); delay(1000);
+  digitalWrite(16, LOW);  digitalWrite(17, LOW);
+  digitalWrite(18, HIGH); delay(3000);
+  digitalWrite(18, LOW);
 }`
             },
             {
                 id: 6,
                 num: "PROJE 06 // DİZİLER VE DÖNGÜLER",
                 title: "Kara Şimşek (5 LED Yürüyen Işık)",
-                desc: "5 adet 3B LED dizisi sırayla sağa ve sola doğru tarama yapar; Proteus şemasındaki 5 diyot da eş zamanlı yanıp söner.",
+                desc: "5 adet 3B LED dizisi sırayla sağa ve sola doğru tarama yapar; alttaki büyük Proteus şemasındaki 5 diyot da eş zamanlı yanıp söner.",
                 arduinoPins: ["LED 1..5: D4, D5, D6, D7, D8", "Ortak Katotlar: Mavi GND Hattı"],
                 espPins: ["LED 1..5: GPIO 13, 12, 14, 27, 26", "Ortak Katotlar: Mavi GND Hattı"],
                 boardParts: [
@@ -443,19 +533,35 @@ void loop() {
                     { mcuPin: "GPIO26", bbCol: 21, bbRow: "d", color: "#e60000" },
                     { mcuPin: "GND", bbCol: 24, bbRow: "botGND", color: "#222222" }
                 ],
-                arduinoCode: `// Proje 06: Kara Simsek (Arduino Uno)
-int p[] = {4,5,6,7,8};
-void setup() { for(int i=0;i<5;i++) pinMode(p[i],OUTPUT); }
+                arduinoCode: `// Proje 06: Kara Simsek Yuruyen Isik (Arduino Uno)
+int pinler[] = {4, 5, 6, 7, 8};
+
+void setup() {
+  for (int i = 0; i < 5; i++) pinMode(pinler[i], OUTPUT);
+}
+
 void loop() {
-  for(int i=0;i<5;i++){ digitalWrite(p[i],HIGH); delay(100); digitalWrite(p[i],LOW); }
-  for(int i=3;i>0;i--){ digitalWrite(p[i],HIGH); delay(100); digitalWrite(p[i],LOW); }
+  for (int i = 0; i < 5; i++) {
+    digitalWrite(pinler[i], HIGH); delay(100); digitalWrite(pinler[i], LOW);
+  }
+  for (int i = 3; i > 0; i--) {
+    digitalWrite(pinler[i], HIGH); delay(100); digitalWrite(pinler[i], LOW);
+  }
 }`,
-                espCode: `// Proje 06: Kara Simsek (ESP32)
-int p[] = {13,12,14,27,26};
-void setup() { for(int i=0;i<5;i++) pinMode(p[i],OUTPUT); }
+                espCode: `// Proje 06: Kara Simsek Yuruyen Isik (ESP32)
+int pinler[] = {13, 12, 14, 27, 26};
+
+void setup() {
+  for (int i = 0; i < 5; i++) pinMode(pinler[i], OUTPUT);
+}
+
 void loop() {
-  for(int i=0;i<5;i++){ digitalWrite(p[i],HIGH); delay(100); digitalWrite(p[i],LOW); }
-  for(int i=3;i>0;i--){ digitalWrite(p[i],HIGH); delay(100); digitalWrite(p[i],LOW); }
+  for (int i = 0; i < 5; i++) {
+    digitalWrite(pinler[i], HIGH); delay(100); digitalWrite(pinler[i], LOW);
+  }
+  for (int i = 3; i > 0; i--) {
+    digitalWrite(pinler[i], HIGH); delay(100); digitalWrite(pinler[i], LOW);
+  }
 }`
             },
             {
@@ -480,16 +586,26 @@ void loop() {
                     { bbFrom: [11, "botGND"], bbTo: [11, "c"], color: "#222222" }
                 ],
                 arduinoCode: `// Proje 07: PWM Dimmer (Arduino Uno)
-void setup() { pinMode(9, OUTPUT); }
+const int pwmPin = 9;
+
+void setup() {
+  pinMode(pwmPin, OUTPUT);
+}
+
 void loop() {
-  for(int i=0;i<=255;i+=5){ analogWrite(9,i); delay(20); }
-  for(int i=255;i>=0;i-=5){ analogWrite(9,i); delay(20); }
+  for (int i = 0; i <= 255; i += 5) { analogWrite(pwmPin, i); delay(20); }
+  for (int i = 255; i >= 0; i -= 5) { analogWrite(pwmPin, i); delay(20); }
 }`,
                 espCode: `// Proje 07: PWM Dimmer (ESP32)
-void setup() { pinMode(2, OUTPUT); }
+const int pwmPin = 2;
+
+void setup() {
+  pinMode(pwmPin, OUTPUT);
+}
+
 void loop() {
-  for(int i=0;i<=255;i+=5){ analogWrite(2,i); delay(20); }
-  for(int i=255;i>=0;i-=5){ analogWrite(2,i); delay(20); }
+  for (int i = 0; i <= 255; i += 5) { analogWrite(pwmPin, i); delay(20); }
+  for (int i = 255; i >= 0; i -= 5) { analogWrite(pwmPin, i); delay(20); }
 }`
             },
             {
@@ -516,12 +632,30 @@ void loop() {
                     { bbFrom: [9, "topVCC"], bbTo: [9, "d"], color: "#e60000" },
                     { bbFrom: [11, "botGND"], bbTo: [11, "d"], color: "#222222" }
                 ],
-                arduinoCode: `// Proje 08: Potansiyometre ADC (Arduino Uno)
-void setup() { Serial.begin(9600); }
-void loop() { Serial.println(analogRead(A0) * (5.0 / 1023.0)); delay(200); }`,
-                espCode: `// Proje 08: Potansiyometre ADC (ESP32)
-void setup() { Serial.begin(115200); }
-void loop() { Serial.println(analogRead(34) * (3.3 / 4095.0)); delay(200); }`
+                arduinoCode: `// Proje 08: Potansiyometre ADC Okuma (Arduino Uno)
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int ham = analogRead(A0);
+  float voltaj = ham * (5.0 / 1023.0);
+  Serial.print("ADC: "); Serial.print(ham);
+  Serial.print(" | Voltaj: "); Serial.println(voltaj);
+  delay(200);
+}`,
+                espCode: `// Proje 08: Potansiyometre ADC Okuma (ESP32)
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int ham = analogRead(34);
+  float voltaj = ham * (3.3 / 4095.0);
+  Serial.print("ADC: "); Serial.print(ham);
+  Serial.print(" | Voltaj: "); Serial.println(voltaj);
+  delay(200);
+}`
             },
             {
                 id: 9,
@@ -554,11 +688,25 @@ void loop() { Serial.println(analogRead(34) * (3.3 / 4095.0)); delay(200); }`
                     { bbFrom: [19, "botGND"], bbTo: [19, "c"], color: "#222222" }
                 ],
                 arduinoCode: `// Proje 09: Pot ile LED Parlaklik (Arduino Uno)
-void setup() { pinMode(9, OUTPUT); }
-void loop() { analogWrite(9, map(analogRead(A0), 0, 1023, 0, 255)); }`,
+void setup() {
+  pinMode(9, OUTPUT);
+}
+
+void loop() {
+  int pot = analogRead(A0);
+  int parlaklik = map(pot, 0, 1023, 0, 255);
+  analogWrite(9, parlaklik);
+}`,
                 espCode: `// Proje 09: Pot ile LED Parlaklik (ESP32)
-void setup() { pinMode(2, OUTPUT); }
-void loop() { analogWrite(2, map(analogRead(34), 0, 4095, 0, 255)); }`
+void setup() {
+  pinMode(2, OUTPUT);
+}
+
+void loop() {
+  int pot = analogRead(34);
+  int parlaklik = map(pot, 0, 4095, 0, 255);
+  analogWrite(2, parlaklik);
+}`
             },
             {
                 id: 10,
@@ -585,11 +733,27 @@ void loop() { analogWrite(2, map(analogRead(34), 0, 4095, 0, 255)); }`
                     { bbFrom: [12, "botGND"], bbTo: [12, "d"], color: "#222222" }
                 ],
                 arduinoCode: `// Proje 10: RGB Andon Kulesi (Arduino Uno)
-void setup() { pinMode(9,OUTPUT); pinMode(10,OUTPUT); pinMode(11,OUTPUT); }
-void loop() { analogWrite(9,0); analogWrite(10,255); analogWrite(11,0); delay(2000); }`,
+void setup() {
+  pinMode(9, OUTPUT); pinMode(10, OUTPUT); pinMode(11, OUTPUT);
+}
+
+void loop() {
+  analogWrite(9, 0);   analogWrite(10, 255); analogWrite(11, 0); // Yesil
+  delay(2000);
+  analogWrite(9, 255); analogWrite(10, 0);   analogWrite(11, 0); // Kirmizi
+  delay(2000);
+}`,
                 espCode: `// Proje 10: RGB Andon Kulesi (ESP32)
-void setup() { pinMode(25,OUTPUT); pinMode(26,OUTPUT); pinMode(27,OUTPUT); }
-void loop() { analogWrite(25,0); analogWrite(26,255); analogWrite(27,0); delay(2000); }`
+void setup() {
+  pinMode(25, OUTPUT); pinMode(26, OUTPUT); pinMode(27, OUTPUT);
+}
+
+void loop() {
+  analogWrite(25, 0);   analogWrite(26, 255); analogWrite(27, 0); // Yesil
+  delay(2000);
+  analogWrite(25, 255); analogWrite(26, 0);   analogWrite(27, 0); // Kirmizi
+  delay(2000);
+}`
             },
             {
                 id: 11,
@@ -611,12 +775,32 @@ void loop() { analogWrite(25,0); analogWrite(26,255); analogWrite(27,0); delay(2
                     { mcuPin: "GND", bbCol: 14, bbRow: "botGND", color: "#222222" },
                     { bbFrom: [12, "botGND"], bbTo: [12, "e"], color: "#222222" }
                 ],
-                arduinoCode: `// Proje 11: Buzzer Uyari (Arduino Uno)
-void setup() { pinMode(7, OUTPUT); }
-void loop() { tone(7, 1000); delay(300); noTone(7); delay(700); }`,
-                espCode: `// Proje 11: Buzzer Uyari (ESP32)
-void setup() { pinMode(19, OUTPUT); }
-void loop() { tone(19, 1000); delay(300); noTone(19); delay(700); }`
+                arduinoCode: `// Proje 11: Buzzer Sesli Alarm (Arduino Uno)
+const int buzzerPin = 7;
+
+void setup() {
+  pinMode(buzzerPin, OUTPUT);
+}
+
+void loop() {
+  tone(buzzerPin, 1000); // 1000 Hz ikaz sesi
+  delay(300);
+  noTone(buzzerPin);
+  delay(700);
+}`,
+                espCode: `// Proje 11: Buzzer Sesli Alarm (ESP32)
+const int buzzerPin = 19;
+
+void setup() {
+  pinMode(buzzerPin, OUTPUT);
+}
+
+void loop() {
+  tone(buzzerPin, 1000); // 1000 Hz ikaz sesi
+  delay(300);
+  noTone(buzzerPin);
+  delay(700);
+}`
             },
             {
                 id: 12,
@@ -649,11 +833,31 @@ void loop() { tone(19, 1000); delay(300); noTone(19); delay(700); }`
                     { bbFrom: [19, "botGND"], bbTo: [19, "c"], color: "#222222" }
                 ],
                 arduinoCode: `// Proje 12: LDR Gece Lambasi (Arduino Uno)
-void setup() { pinMode(12, OUTPUT); }
-void loop() { digitalWrite(12, analogRead(A1) < 400 ? HIGH : LOW); }`,
+void setup() {
+  pinMode(12, OUTPUT);
+}
+
+void loop() {
+  int isik = analogRead(A1);
+  if (isik < 400) {
+    digitalWrite(12, HIGH); // Karanlikta lambayi yak
+  } else {
+    digitalWrite(12, LOW);
+  }
+}`,
                 espCode: `// Proje 12: LDR Gece Lambasi (ESP32)
-void setup() { pinMode(2, OUTPUT); }
-void loop() { digitalWrite(2, analogRead(35) < 1500 ? HIGH : LOW); }`
+void setup() {
+  pinMode(2, OUTPUT);
+}
+
+void loop() {
+  int isik = analogRead(35);
+  if (isik < 1500) {
+    digitalWrite(2, HIGH); // Karanlikta lambayi yak
+  } else {
+    digitalWrite(2, LOW);
+  }
+}`
             },
             {
                 id: 13,
@@ -679,14 +883,32 @@ void loop() { digitalWrite(2, analogRead(35) < 1500 ? HIGH : LOW); }`
                     { bbFrom: [14, "topVCC"], bbTo: [14, "e"], color: "#e60000" },
                     { bbFrom: [15, "botGND"], bbTo: [15, "e"], color: "#222222" }
                 ],
-                arduinoCode: `// Proje 13: Servo Motor (Arduino Uno)
+                arduinoCode: `// Proje 13: SG90 Servo Motor (Arduino Uno)
 #include <Servo.h>
-Servo s; void setup() { s.attach(9); }
-void loop() { s.write(0); delay(1000); s.write(90); delay(1000); s.write(180); delay(1000); }`,
-                espCode: `// Proje 13: Servo Motor (ESP32)
+Servo vanaServo;
+
+void setup() {
+  vanaServo.attach(9);
+}
+
+void loop() {
+  vanaServo.write(0);   delay(1000);
+  vanaServo.write(90);  delay(1000);
+  vanaServo.write(180); delay(1000);
+}`,
+                espCode: `// Proje 13: SG90 Servo Motor (ESP32)
 #include <ESP32Servo.h>
-Servo s; void setup() { s.attach(13); }
-void loop() { s.write(0); delay(1000); s.write(90); delay(1000); s.write(180); delay(1000); }`
+Servo vanaServo;
+
+void setup() {
+  vanaServo.attach(13);
+}
+
+void loop() {
+  vanaServo.write(0);   delay(1000);
+  vanaServo.write(90);  delay(1000);
+  vanaServo.write(180); delay(1000);
+}`
             },
             {
                 id: 14,
@@ -720,17 +942,31 @@ void loop() { s.write(0); delay(1000); s.write(90); delay(1000); s.write(180); d
                     { bbFrom: [9, "botGND"], bbTo: [9, "d"], color: "#222222" },
                     { bbFrom: [20, "botGND"], bbTo: [20, "c"], color: "#222222" }
                 ],
-                arduinoCode: `// Proje 14: HC-SR04 Mesafe (Arduino Uno)
-void setup() { pinMode(9,OUTPUT); pinMode(10,INPUT); pinMode(13,OUTPUT); }
+                arduinoCode: `// Proje 14: HC-SR04 Ultrasonik Mesafe (Arduino Uno)
+void setup() {
+  pinMode(9, OUTPUT); pinMode(10, INPUT); pinMode(13, OUTPUT);
+}
+
 void loop() {
-  digitalWrite(9,LOW); delayMicroseconds(2); digitalWrite(9,HIGH); delayMicroseconds(10); digitalWrite(9,LOW);
-  int cm = pulseIn(10,HIGH) * 0.034 / 2; digitalWrite(13, cm < 20 ? HIGH : LOW); delay(200);
+  digitalWrite(9, LOW);  delayMicroseconds(2);
+  digitalWrite(9, HIGH); delayMicroseconds(10);
+  digitalWrite(9, LOW);
+  int cm = pulseIn(10, HIGH) * 0.034 / 2;
+  digitalWrite(13, cm < 20 ? HIGH : LOW);
+  delay(200);
 }`,
-                espCode: `// Proje 14: HC-SR04 Mesafe (ESP32)
-void setup() { pinMode(5,OUTPUT); pinMode(18,INPUT); pinMode(2,OUTPUT); }
+                espCode: `// Proje 14: HC-SR04 Ultrasonik Mesafe (ESP32)
+void setup() {
+  pinMode(5, OUTPUT); pinMode(18, INPUT); pinMode(2, OUTPUT);
+}
+
 void loop() {
-  digitalWrite(5,LOW); delayMicroseconds(2); digitalWrite(5,HIGH); delayMicroseconds(10); digitalWrite(5,LOW);
-  int cm = pulseIn(18,HIGH) * 0.034 / 2; digitalWrite(2, cm < 20 ? HIGH : LOW); delay(200);
+  digitalWrite(5, LOW);  delayMicroseconds(2);
+  digitalWrite(5, HIGH); delayMicroseconds(10);
+  digitalWrite(5, LOW);
+  int cm = pulseIn(18, HIGH) * 0.034 / 2;
+  digitalWrite(2, cm < 20 ? HIGH : LOW);
+  delay(200);
 }`
             },
             {
@@ -766,13 +1002,33 @@ void loop() {
                 arduinoCode: `// Proje 15: Mini SCADA Sicaklik Alarmi (Arduino Uno)
 #include <DHT.h>
 DHT dht(2, DHT11);
-void setup() { Serial.begin(9600); dht.begin(); pinMode(13, OUTPUT); }
-void loop() { float t = dht.readTemperature(); digitalWrite(13, t > 30.0 ? HIGH : LOW); delay(2000); }`,
+
+void setup() {
+  Serial.begin(9600);
+  dht.begin();
+  pinMode(13, OUTPUT);
+}
+
+void loop() {
+  float t = dht.readTemperature();
+  digitalWrite(13, t > 30.0 ? HIGH : LOW);
+  delay(2000);
+}`,
                 espCode: `// Proje 15: Mini SCADA Sicaklik Alarmi (ESP32)
 #include <DHT.h>
 DHT dht(4, DHT11);
-void setup() { Serial.begin(115200); dht.begin(); pinMode(2, OUTPUT); }
-void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH : LOW); delay(2000); }`
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  pinMode(2, OUTPUT);
+}
+
+void loop() {
+  float t = dht.readTemperature();
+  digitalWrite(2, t > 30.0 ? HIGH : LOW);
+  delay(2000);
+}`
             }
         ];
 
@@ -879,7 +1135,7 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                         <div class="sim-side">
                             <div>
                                 <p class="sim-desc">${p.desc}</p>
-                                <div style="margin-top:0.95rem; font-size:0.75rem; color:var(--text-gray); font-family:monospace; margin-bottom:0.4rem;">
+                                <div style="margin-top:1rem; font-size:0.78rem; color:var(--text-gray); font-family:monospace; margin-bottom:0.45rem;">
                                     BREADBOARD DELİK & PİN BAĞLANTILARI (<span style="color:var(--accent-red);">${isEsp ? 'ESP32' : 'ARDUINO UNO'}</span>):
                                 </div>
                                 <div class="pin-strip">
@@ -891,28 +1147,26 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                             </div>
                         </div>
                         <div class="code-side">
-                            <div>
-                                <div class="code-top">
-                                    <span>Proje_${String(p.id).padStart(2,'0')}_${isEsp ? 'ESP32' : 'Arduino'}.ino</span>
-                                    <button class="copy-btn" onclick="copyCurrentCode(this)">Kodu Kopyala</button>
-                                </div>
-                                <pre id="activeCodeBlock">${escapeHtml(code)}</pre>
+                            <div class="code-top">
+                                <span>📄 Proje_${String(p.id).padStart(2,'0')}_${isEsp ? 'ESP32' : 'Arduino'}.ino</span>
+                                <button class="copy-btn" onclick="copyCurrentCode(this)">Kodu Kopyala</button>
                             </div>
-
-                            <!-- PROTEUS ISIS CANLI ELEKTRONİK ŞEMA -->
-                            <div class="proteus-box">
-                                <div class="proteus-header">
-                                    <div class="proteus-badge"><span class="live-dot"></span> PROTEUS ISIS CANLI ŞEMA (.DSN)</div>
-                                    <div class="logic-legend">
-                                        <span>LOJİK:</span>
-                                        <span class="leg-hi">■ HIGH (1)</span>
-                                        <span class="leg-lo">■ LOW (0)</span>
-                                    </div>
-                                </div>
-                                <canvas id="proteusCanvas"></canvas>
-                            </div>
+                            <pre id="activeCodeBlock">${escapeHtml(code)}</pre>
                         </div>
                     </div>
+                </div>
+
+                <!-- TAM GENİŞLİKTE BÜYÜTÜLMÜŞ PROTEUS ISIS CANLI ELEKTRONİK ŞEMA -->
+                <div class="proteus-section">
+                    <div class="proteus-header">
+                        <div class="proteus-badge"><span class="live-dot"></span> PROTEUS ISIS CANLI ŞEMATİK DEVRE (.DSN) — PROJE ${String(p.id).padStart(2,'0')}</div>
+                        <div class="logic-legend">
+                            <span>CANLI LOJİK SEVİYELERİ:</span>
+                            <span class="leg-hi">■ HIGH (1 / +V)</span>
+                            <span class="leg-lo">■ LOW (0 / GND)</span>
+                        </div>
+                    </div>
+                    <canvas id="proteusCanvas"></canvas>
                 </div>
             `;
 
@@ -1135,6 +1389,25 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
         }
 
         /* =========================================================================
+           YARDIMCI ÇİZİM FONKSİYONU (HATA ÖNLEYİCİ TAM TANIM)
+           ========================================================================= */
+        function drawRoundRect(c, x, y, w, h, r, fill, stroke, lw = 1) {
+            c.beginPath();
+            c.moveTo(x + r, y);
+            c.lineTo(x + w - r, y);
+            c.quadraticCurveTo(x + w, y, x + w, y + r);
+            c.lineTo(x + w, y + h - r);
+            c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            c.lineTo(x + r, y + h);
+            c.quadraticCurveTo(x, y + h, x, y + h - r);
+            c.lineTo(x, y + r);
+            c.quadraticCurveTo(x, y, x + r, y);
+            c.closePath();
+            if (fill) { c.fillStyle = fill; c.fill(); }
+            if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+        }
+
+        /* =========================================================================
            1. MOTOR: 3 BOYUTLU İZOMETRİK BREADBOARD & BİLEŞEN ÇİZİMİ
            ========================================================================= */
         const canvas = document.getElementById('circuitCanvas');
@@ -1153,12 +1426,11 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
 
         function fitCanvas() {
             canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = 490;
+            canvas.height = 500;
         }
         window.addEventListener('resize', fitCanvas);
         fitCanvas();
 
-        // 3B Eğik İzometrik Perspektif Dönüşümü (Her parça 3 boyutlu hacim kazanır)
         function iso(wx, wy, wz = 0) {
             const skewX = (wy - 230) * -0.22;
             const tiltY = 0.86;
@@ -1168,7 +1440,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             };
         }
 
-        // 3B Kutu (Prizma) Çizici
         function draw3DBox(wx, wy, ww, wh, wz, topCol, frontCol, sideCol, strokeCol = "#111") {
             const p1 = iso(wx, wy, wz);
             const p2 = iso(wx + ww, wy, wz);
@@ -1179,7 +1450,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             const b3 = iso(wx + ww, wy + wh, 0);
             const b4 = iso(wx, wy + wh, 0);
 
-            // Ön Yüz (Derinlik)
             ctx.beginPath();
             ctx.moveTo(p4.x, p4.y); ctx.lineTo(p3.x, p3.y);
             ctx.lineTo(b3.x, b3.y); ctx.lineTo(b4.x, b4.y);
@@ -1187,7 +1457,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             ctx.fillStyle = frontCol; ctx.fill();
             if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1; ctx.stroke(); }
 
-            // Sağ Yan Yüz (Derinlik)
             ctx.beginPath();
             ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y);
             ctx.lineTo(b2.x, b2.y); ctx.lineTo(b3.x, b3.y);
@@ -1195,7 +1464,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             ctx.fillStyle = sideCol; ctx.fill();
             if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1; ctx.stroke(); }
 
-            // Üst Yüz
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
             ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
@@ -1215,7 +1483,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             return iso(BB.wx + 28 + (col - 1) * BB.pitch, BB.wy + rowMap[row], z);
         }
 
-        // Arduino Uno Dünya Koordinatlı Pin Haritası
         const ardWorldPins = {
             D13: { wx: 185, wy: 108 }, D12: { wx: 198, wy: 108 }, D11: { wx: 211, wy: 108 },
             D10: { wx: 224, wy: 108 }, D9:  { wx: 237, wy: 108 }, D8:  { wx: 250, wy: 108 },
@@ -1225,7 +1492,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             A0:  { wx: 285, wy: 312 }, A1:  { wx: 300, wy: 312 }
         };
 
-        // ESP32 Dünya Koordinatlı Pin Haritası
         const espWorldPins = {
             GPIO2:  { wx: 318, wy: 132 }, GPIO4:  { wx: 302, wy: 132 }, GPIO5:  { wx: 270, wy: 132 },
             GPIO16: { wx: 286, wy: 132 }, GPIO17: { wx: 286, wy: 132 }, GPIO18: { wx: 254, wy: 132 },
@@ -1235,13 +1501,10 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             "3V3":  { wx: 142, wy: 292 }, GND:    { wx: 334, wy: 132 }, "5V":   { wx: 334, wy: 292 }
         };
 
-        // 1. 3B ARDUINO UNO R3 ÇİZİMİ (ÜZERİNDE NET PİN YAZILARIYLA)
         function drawArduinoUno3D() {
             const wx = 85, wy = 98, ww = 285, wh = 225;
-            // 3B Mavi/Turkuaz PCB Gövdesi
             draw3DBox(wx, wy, ww, wh, 8, "#007387", "#004d5c", "#003b47", "#0097a7");
 
-            // Hitbox kaydı
             const tl = iso(wx, wy, 8), br = iso(wx + ww, wy + wh, 0);
             hitboxes.push({
                 x: Math.min(tl.x, br.x), y: tl.y - 10, w: Math.abs(br.x - tl.x) + 30, h: Math.abs(br.y - tl.y) + 15,
@@ -1250,27 +1513,21 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 hint: "Mikrodenetleyici Geliştirme Kartı"
             });
 
-            // 3B Metal USB-B Soketi
             draw3DBox(wx - 22, wy + 26, 52, 54, 22, "#eceff1", "#b0bec5", "#78909c", "#546e7a");
-            // 3B DC Güç Jakı
             draw3DBox(wx - 16, wy + 146, 46, 46, 18, "#263238", "#111", "#000", "#37474f");
-            // 3B Reset Butonu
             draw3DBox(wx + 12, wy + 8, 22, 22, 12, "#e0e0e0", "#9e9e9e", "#757575", "#424242");
             const rst = iso(wx + 23, wy + 19, 13);
             ctx.beginPath(); ctx.arc(rst.x, rst.y, 5, 0, Math.PI*2); ctx.fillStyle = "#e60000"; ctx.fill();
 
-            // 3B ATmega328P Entegresi
             draw3DBox(wx + 115, wy + 124, 132, 34, 13, "#212121", "#111", "#000", "#424242");
             const chipTxt = iso(wx + 181, wy + 143, 13.5);
             ctx.fillStyle = "#b0bec5"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center";
             ctx.fillText("ATMEGA328P-PU", chipTxt.x, chipTxt.y);
 
-            // Kart Başlığı
             const logoPos = iso(wx + 155, wy + 72, 8.5);
             ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px monospace"; ctx.textAlign = "center";
             ctx.fillText("ARDUINO UNO R3", logoPos.x, logoPos.y);
 
-            // 3B Üst Dijital Pin Header Bloğu ve Pin İsimleri
             draw3DBox(wx + 92, wy + 3, 178, 16, 16, "#181818", "#0d0d0d", "#000", "#333");
             const topLabels = [
                 ["D13", 185], ["D12", 198], ["D11", 211], ["D10", 224], ["D9", 237], ["D8", 250],
@@ -1286,7 +1543,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 ctx.fillText(lbl, tp.x, tp.y);
             });
 
-            // 3B Alt Güç & Analog Pin Header Bloğu ve Pin İsimleri
             draw3DBox(wx + 115, wy + 206, 155, 16, 16, "#181818", "#0d0d0d", "#000", "#333");
             const botLabels = [
                 ["5V", 218], ["GND", 233], ["VIN", 248],
@@ -1302,10 +1558,8 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             });
         }
 
-        // 2. 3B ESP32 DEVKIT V1 ÇİZİMİ (ÜZERİNDE NET PİN YAZILARIYLA)
         function drawEsp323D() {
             const wx = 115, wy = 118, ww = 245, wh = 188;
-            // 3B Siyah PCB
             draw3DBox(wx, wy, ww, wh, 8, "#1c1e22", "#111215", "#090a0c", "#424242");
 
             const tl = iso(wx, wy, 8), br = iso(wx + ww, wy + wh, 0);
@@ -1316,21 +1570,16 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 hint: "IoT Mikrodenetleyici Kartı"
             });
 
-            // 3B Metal ESP-WROOM-32 Kalkanı
             draw3DBox(wx + 162, wy + 34, 76, 118, 15, "#cfd8dc", "#90a4ae", "#78909c", "#546e7a");
             const rfPos = iso(wx + 200, wy + 92, 15.5);
             ctx.fillStyle = "#263238"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center";
             ctx.fillText("ESP32", rfPos.x, rfPos.y - 4);
             ctx.fillText("WROOM-32", rfPos.x, rfPos.y + 8);
 
-            // 3B Micro-USB Portu
             draw3DBox(wx - 12, wy + 70, 26, 46, 15, "#b0bec5", "#78909c", "#546e7a", "#37474f");
-
-            // EN & BOOT Butonları
             draw3DBox(wx + 24, wy + 40, 18, 18, 12, "#eceff1", "#90a4ae", "#78909c", "#455a64");
             draw3DBox(wx + 24, wy + 128, 18, 18, 12, "#eceff1", "#90a4ae", "#78909c", "#455a64");
 
-            // Üst Pin Sırası ve Pin Yazıları
             const espTop = [
                 ["G19", 238], ["G18", 254], ["G5", 270], ["G17", 286], ["G4", 302], ["G2", 318], ["GND", 334]
             ];
@@ -1343,7 +1592,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 ctx.fillText(lbl, tp.x, tp.y);
             });
 
-            // Alt Pin Sırası ve Pin Yazıları
             const espBot = [
                 ["3V3", 142], ["G35", 158], ["G34", 174], ["G25", 206], ["G26", 222],
                 ["G27", 238], ["G14", 254], ["G12", 270], ["G13", 286], ["5V", 334]
@@ -1361,12 +1609,10 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             ctx.fillText("ESP32 DEVKIT V1", titleP.x, titleP.y);
         }
 
-        // 3. 3B BREADBOARD ÇİZİMİ
         function drawBreadboard3D() {
             const wx = BB.wx, wy = BB.wy, ww = 635, wh = 315;
             draw3DBox(wx, wy, ww, wh, 12, "#f4f5f7", "#cfd4dc", "#b0b7c3", "#9aa3b2");
 
-            // Güç Bara Çizgileri
             ctx.strokeStyle = "#e60000"; ctx.lineWidth = 2;
             [13, 269].forEach(ry => {
                 const p1 = iso(wx + 22, wy + ry, 12.2), p2 = iso(wx + ww - 22, wy + ry, 12.2);
@@ -1378,13 +1624,11 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
             });
 
-            // Orta Kanal Oluğu
             const g1 = iso(wx + 12, wy + 151, 12.1), g2 = iso(wx + ww - 12, wy + 151, 12.1);
             const g3 = iso(wx + ww - 12, wy + 165, 12.1), g4 = iso(wx + 12, wy + 165, 12.1);
             ctx.fillStyle = "#d5dae2";
             ctx.beginPath(); ctx.moveTo(g1.x,g1.y); ctx.lineTo(g2.x,g2.y); ctx.lineTo(g3.x,g3.y); ctx.lineTo(g4.x,g4.y); ctx.closePath(); ctx.fill();
 
-            // Delikler ve Sütun Numaraları
             ctx.fillStyle = "#546e7a"; ctx.font = "bold 8.5px monospace"; ctx.textAlign = "center";
             for (let c = 1; c <= BB.cols; c++) {
                 const hwx = BB.wx + 28 + (c - 1) * BB.pitch;
@@ -1412,7 +1656,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             return simState[id] !== undefined ? simState[id] : 0;
         }
 
-        // 4. 3B ELEKTRONİK PARÇALAR + HOVER & TIKLAMA HITBOX KAYDI
         function drawComponent3D(part) {
             if (part.type === "resistor") {
                 const p1 = getHolePos3D(part.col1, part.row1, 12);
@@ -1420,14 +1663,11 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 const t1 = getHolePos3D(part.col1, part.row1, 19);
                 const t2 = getHolePos3D(part.col2, part.row2, 19);
 
-                // 3B Yükseltilmiş Metal Bacaklar
                 ctx.strokeStyle = "#b0bec5"; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
 
-                // 3B Seramik Direnç Gövdesi
                 const mx = (t1.x + t2.x) / 2, my = (t1.y + t2.y) / 2;
-                ctx.fillStyle = "rgba(0,0,0,0.28)";
-                ctx.beginPath(); ctx.roundRect(mx - 20, my - 2, 42, 12, 5); ctx.fill();
+                drawRoundRect(ctx, mx - 20, my - 2, 42, 12, 5, "rgba(0,0,0,0.28)", null, 0);
                 drawRoundRect(ctx, mx - 21, my - 7, 42, 13, 5, "#e6c280", "#8d6e63", 1.2);
                 const bands = part.ohms === "10kΩ" ? ["#795548","#000000","#ff6f00","#ffd600"] : ["#d50000","#d50000","#5d4037","#ffd600"];
                 bands.forEach((b, i) => { ctx.fillStyle = b; ctx.fillRect(mx - 13 + i * 7.5, my - 6.5, 4, 12); });
@@ -1444,26 +1684,23 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 const topPos = getHolePos3D(part.col, part.row, 38);
                 const isOn = getLedStateById(part.id);
                 const colMap = {
-                    red:    { base: "#8e0000", side: "#5c0000", glow: "#ff1744" },
-                    green:  { base: "#006622", side: "#003d14", glow: "#00e676" },
-                    blue:   { base: "#003399", side: "#001f5c", glow: "#2979ff" },
-                    yellow: { base: "#997a00", side: "#5c4900", glow: "#ffd600" }
+                    red:    { base: "#8e0000", glow: "#ff1744" },
+                    green:  { base: "#006622", glow: "#00e676" },
+                    blue:   { base: "#003399", glow: "#2979ff" },
+                    yellow: { base: "#997a00", glow: "#ffd600" }
                 };
                 const c = colMap[part.color] || colMap.red;
 
-                // 3B Metal Bacaklar
                 ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.2;
                 ctx.beginPath(); ctx.moveTo(basePos.x - 3, basePos.y); ctx.lineTo(topPos.x - 3, topPos.y + 8); ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(basePos.x + 3, basePos.y); ctx.lineTo(topPos.x + 3, topPos.y + 8); ctx.stroke();
 
-                // 3B Işık Halesi
                 if (isOn > 0.05) {
                     const grad = ctx.createRadialGradient(topPos.x, topPos.y, 3, topPos.x, topPos.y, 40 * Math.max(0.45, isOn));
                     grad.addColorStop(0, c.glow); grad.addColorStop(1, "rgba(0,0,0,0)");
                     ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(topPos.x, topPos.y, 40, 0, Math.PI*2); ctx.fill();
                 }
 
-                // 3B Kubbe LED Gövdesi
                 ctx.beginPath();
                 ctx.arc(topPos.x, topPos.y, 12, Math.PI, 0);
                 ctx.lineTo(topPos.x + 12, topPos.y + 11);
@@ -1474,7 +1711,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 ctx.fill();
                 ctx.strokeStyle = "#222"; ctx.lineWidth = 1.2; ctx.stroke();
 
-                // Parlama Yansıması (3B Cam Efekti)
                 ctx.fillStyle = "rgba(255,255,255,0.45)";
                 ctx.beginPath(); ctx.ellipse(topPos.x - 4, topPos.y - 3, 3, 5, -0.4, 0, Math.PI*2); ctx.fill();
 
@@ -1518,9 +1754,7 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             else if (part.type === "button") {
                 const wx = BB.wx + 28 + (part.col - 1) * BB.pitch - 18;
                 const wy = BB.wy + 135;
-                // 3B Tactile Buton Gövdesi
                 draw3DBox(wx, wy, 36, 44, 19, "#455a64", "#263238", "#1c2429", "#111");
-                // 3B Basmalı Düğme Kapakçığı
                 const btnZ = simState.btnPressed ? 20 : 25;
                 const capPos = iso(wx + 18, wy + 22, btnZ);
                 ctx.beginPath(); ctx.ellipse(capPos.x, capPos.y + 3, 10, 7, 0, 0, Math.PI*2);
@@ -1540,9 +1774,7 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             else if (part.type === "pot") {
                 const wx = BB.wx + 28 + (part.col - 1) * BB.pitch - 22;
                 const wy = BB.wy + 88;
-                // 3B Mavi Potansiyometre Tabanı
                 draw3DBox(wx, wy, 44, 42, 20, "#1976d2", "#0d47a1", "#082d6b", "#0d47a1");
-                // 3B Döner Şaft Silindiri
                 const knobBase = iso(wx + 22, wy + 21, 20);
                 const knobTop = iso(wx + 22, wy + 21, 34);
                 ctx.fillStyle = "#cfd8dc";
@@ -1550,7 +1782,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 ctx.beginPath(); ctx.ellipse(knobTop.x, knobTop.y, 13, 9, 0, 0, Math.PI*2);
                 ctx.fillStyle = "#eceff1"; ctx.fill(); ctx.strokeStyle = "#546e7a"; ctx.lineWidth = 1.5; ctx.stroke();
 
-                // Kırmızı Konum Çizgisi
                 const ang = -2.2 + simState.potAngle * 4.4;
                 ctx.strokeStyle = "#e60000"; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.moveTo(knobTop.x, knobTop.y);
@@ -1661,7 +1892,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             }
         }
 
-        // 5. 3B JUMPER KABLO ÇİZİCİ
         function drawJumperWire3D(w, mcuMap) {
             let p1, p2;
             if (w.mcuPin) {
@@ -1688,42 +1918,49 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
 
         let currentScaleFit = 1;
         function renderCircuit() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            hitboxes = [];
+            try {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hitboxes = [];
 
-            // 3B Çalışma Masası Izgarası
-            ctx.strokeStyle = "rgba(255,255,255,0.035)"; ctx.lineWidth = 1;
-            for (let gx = 0; gx < canvas.width; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke(); }
-            for (let gy = 0; gy < canvas.height; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke(); }
+                ctx.strokeStyle = "rgba(255,255,255,0.035)"; ctx.lineWidth = 1;
+                for (let gx = 0; gx < canvas.width; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke(); }
+                for (let gy = 0; gy < canvas.height; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke(); }
 
-            ctx.save();
-            currentScaleFit = Math.min(1, canvas.width / 1120) * zoom;
-            ctx.translate(canvas.width / 2 + panX, canvas.height / 2 + panY);
-            ctx.scale(currentScaleFit, currentScaleFit);
-            ctx.translate(-560, -235);
+                ctx.save();
+                currentScaleFit = Math.min(1, canvas.width / 1120) * zoom;
+                ctx.translate(canvas.width / 2 + panX, canvas.height / 2 + panY);
+                ctx.scale(currentScaleFit, currentScaleFit);
+                ctx.translate(-560, -235);
 
-            const proj = projectsData.find(x => x.id === activeId);
-            const isEsp = currentMcu === 'esp32';
-            if (isEsp) drawEsp323D(); else drawArduinoUno3D();
-            drawBreadboard3D();
+                const proj = projectsData.find(x => x.id === activeId);
+                const isEsp = currentMcu === 'esp32';
+                if (isEsp) drawEsp323D(); else drawArduinoUno3D();
+                drawBreadboard3D();
 
-            // Önce kabloları, sonra üstteki 3B elemanları çiz (hitboxes önceliği üstteki elemanlarda olur)
-            const wires = isEsp ? proj.wiresEsp : proj.wiresArduino;
-            const mcuMap = isEsp ? espWorldPins : ardWorldPins;
-            wires.forEach(w => drawJumperWire3D(w, mcuMap));
-            proj.boardParts.forEach(part => drawComponent3D(part));
+                const wires = isEsp ? proj.wiresEsp : proj.wiresArduino;
+                const mcuMap = isEsp ? espWorldPins : ardWorldPins;
+                wires.forEach(w => drawJumperWire3D(w, mcuMap));
+                proj.boardParts.forEach(part => drawComponent3D(part));
 
-            // Üzerine gelinen parçanın etrafına vurgulu seçim çerçevesi çiz
-            if (hoveredHitbox && hoveredHitbox.partType) {
-                ctx.strokeStyle = "#00e676";
-                ctx.lineWidth = 2;
-                ctx.setLineDash([4, 3]);
-                ctx.strokeRect(hoveredHitbox.x - 3, hoveredHitbox.y - 3, hoveredHitbox.w + 6, hoveredHitbox.h + 6);
-                ctx.setLineDash([]);
+                if (hoveredHitbox && hoveredHitbox.partType) {
+                    ctx.strokeStyle = "#00e676";
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([4, 3]);
+                    ctx.strokeRect(hoveredHitbox.x - 3, hoveredHitbox.y - 3, hoveredHitbox.w + 6, hoveredHitbox.h + 6);
+                    ctx.setLineDash([]);
+                }
+
+                ctx.restore();
+            } catch (err) {
+                console.error("3B Sahne Hatası:", err);
             }
 
-            ctx.restore();
-            renderProteusSchematic();
+            try {
+                renderProteusSchematic();
+            } catch (err) {
+                console.error("Proteus Sahne Hatası:", err);
+            }
+
             requestAnimationFrame(renderCircuit);
         }
 
@@ -1750,7 +1987,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
         }
 
         canvas.addEventListener('mousemove', e => {
-            // Eğer bir 3B eleman sürükleniyorsa (Potansiyometre, Servo, LDR, Sonar, DHT11)
             if (activeDragPart) {
                 const dy = lastY - e.clientY;
                 lastY = e.clientY;
@@ -1772,7 +2008,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 return;
             }
 
-            // Boş alan sürükleniyorsa kamerayı kaydır
             if (isDraggingCamera) {
                 panX += e.clientX - lastX;
                 panY += e.clientY - lastY;
@@ -1781,7 +2016,6 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 return;
             }
 
-            // İmleç altındaki parçayı tespit et ve yanında ismini göster
             const wPos = screenToWorld(e.clientX, e.clientY);
             const hb = findHitboxAt(wPos.x, wPos.y);
             hoveredHitbox = hb;
@@ -1850,97 +2084,97 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
         }, { passive: false });
 
         /* =========================================================================
-           2. MOTOR: PROTEUS ISIS ŞEMATİK ÇİZİM & CANLI SİMÜLASYON MOTORU
+           2. MOTOR: GENİŞLETİLMİŞ PROTEUS ISIS ŞEMATİK ÇİZİM MOTORU
            ========================================================================= */
         function drawLogicSquare(pctx, x, y, isHigh) {
             pctx.fillStyle = isHigh ? "#ff1744" : "#2979ff";
-            pctx.fillRect(x - 4, y - 4, 8, 8);
-            pctx.strokeStyle = "#111"; pctx.lineWidth = 0.8;
-            pctx.strokeRect(x - 4, y - 4, 8, 8);
+            pctx.fillRect(x - 5, y - 5, 10, 10);
+            pctx.strokeStyle = "#111"; pctx.lineWidth = 1;
+            pctx.strokeRect(x - 5, y - 5, 10, 10);
         }
 
         function drawProteusGround(pctx, x, y) {
-            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 1.8;
-            pctx.beginPath(); pctx.moveTo(x, y); pctx.lineTo(x, y + 12); pctx.stroke();
-            pctx.beginPath(); pctx.moveTo(x - 11, y + 12); pctx.lineTo(x + 11, y + 12); pctx.stroke();
-            pctx.beginPath(); pctx.moveTo(x - 7, y + 16); pctx.lineTo(x + 7, y + 16); pctx.stroke();
-            pctx.beginPath(); pctx.moveTo(x - 3, y + 20); pctx.lineTo(x + 3, y + 20); pctx.stroke();
+            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+            pctx.beginPath(); pctx.moveTo(x, y); pctx.lineTo(x, y + 14); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 14, y + 14); pctx.lineTo(x + 14, y + 14); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 9, y + 19); pctx.lineTo(x + 9, y + 19); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 4, y + 24); pctx.lineTo(x + 4, y + 24); pctx.stroke();
         }
 
         function drawProteusVcc(pctx, x, y, label) {
-            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 1.8;
-            pctx.beginPath(); pctx.moveTo(x, y); pctx.lineTo(x, y - 14); pctx.stroke();
-            pctx.beginPath(); pctx.moveTo(x - 10, y - 14); pctx.lineTo(x + 10, y - 14); pctx.stroke();
-            pctx.fillStyle = "#8b0000"; pctx.font = "bold 10px Consolas, monospace"; pctx.textAlign = "center";
-            pctx.fillText(label, x, y - 18);
+            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+            pctx.beginPath(); pctx.moveTo(x, y); pctx.lineTo(x, y - 16); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 12, y - 16); pctx.lineTo(x + 12, y - 16); pctx.stroke();
+            pctx.fillStyle = "#8b0000"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center";
+            pctx.fillText(label, x, y - 21);
         }
 
         function drawProteusResistor(pctx, x1, y1, x2, y2, name, val) {
-            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 1.8;
+            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
             if (y1 === y2) {
                 const mid = (x1 + x2) / 2;
-                pctx.beginPath(); pctx.moveTo(x1, y1); pctx.lineTo(mid - 24, y1); pctx.stroke();
-                pctx.beginPath(); pctx.moveTo(mid + 24, y1); pctx.lineTo(x2, y1); pctx.stroke();
-                pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 1.8;
-                pctx.beginPath(); pctx.moveTo(mid - 24, y1);
-                [-20,-12,-4,4,12,20].forEach((dx, idx) => { pctx.lineTo(mid + dx, y1 + (idx % 2 === 0 ? -7 : 7)); });
-                pctx.lineTo(mid + 24, y1); pctx.stroke();
-                pctx.fillStyle = "#00008b"; pctx.font = "bold 10px Consolas, monospace"; pctx.textAlign = "center";
-                pctx.fillText(`${name} (${val})`, mid, y1 - 12);
+                pctx.beginPath(); pctx.moveTo(x1, y1); pctx.lineTo(mid - 28, y1); pctx.stroke();
+                pctx.beginPath(); pctx.moveTo(mid + 28, y1); pctx.lineTo(x2, y1); pctx.stroke();
+                pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2;
+                pctx.beginPath(); pctx.moveTo(mid - 28, y1);
+                [-24,-14,-5,5,14,24].forEach((dx, idx) => { pctx.lineTo(mid + dx, y1 + (idx % 2 === 0 ? -8 : 8)); });
+                pctx.lineTo(mid + 28, y1); pctx.stroke();
+                pctx.fillStyle = "#00008b"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center";
+                pctx.fillText(`${name} (${val})`, mid, y1 - 14);
             } else {
                 const mid = (y1 + y2) / 2;
-                pctx.beginPath(); pctx.moveTo(x1, y1); pctx.lineTo(x1, mid - 20); pctx.stroke();
-                pctx.beginPath(); pctx.moveTo(x1, mid + 20); pctx.lineTo(x2, y2); pctx.stroke();
-                pctx.strokeStyle = "#8b0000";
-                pctx.beginPath(); pctx.moveTo(x1, mid - 20);
-                [-16,-8,0,8,16].forEach((dy, idx) => { pctx.lineTo(x1 + (idx % 2 === 0 ? -6 : 6), mid + dy); });
-                pctx.lineTo(x1, mid + 20); pctx.stroke();
-                pctx.fillStyle = "#00008b"; pctx.font = "bold 10px Consolas, monospace"; pctx.textAlign = "left";
-                pctx.fillText(val, x1 + 10, mid + 3);
+                pctx.beginPath(); pctx.moveTo(x1, y1); pctx.lineTo(x1, mid - 24); pctx.stroke();
+                pctx.beginPath(); pctx.moveTo(x1, mid + 24); pctx.lineTo(x2, y2); pctx.stroke();
+                pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2;
+                pctx.beginPath(); pctx.moveTo(x1, mid - 24);
+                [-20,-10,0,10,20].forEach((dy, idx) => { pctx.lineTo(x1 + (idx % 2 === 0 ? -7 : 7), mid + dy); });
+                pctx.lineTo(x1, mid + 24); pctx.stroke();
+                pctx.fillStyle = "#00008b"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "left";
+                pctx.fillText(`${name} (${val})`, x1 + 12, mid + 4);
             }
         }
 
         function drawProteusLed(pctx, x, y, color, stateVal, label) {
             const on = stateVal > 0.05;
             const cMap = {
-                red:    { off: "#f5c6cb", on: "#ff1744", glow: "rgba(255,23,68,0.35)" },
-                green:  { off: "#c8e6c9", on: "#00e676", glow: "rgba(0,230,118,0.35)" },
-                blue:   { off: "#bbdefb", on: "#2979ff", glow: "rgba(41,121,255,0.35)" },
-                yellow: { off: "#fff9c4", on: "#ffd600", glow: "rgba(255,214,0,0.45)" }
+                red:    { off: "#f5c6cb", on: "#ff1744", glow: "rgba(255,23,68,0.38)" },
+                green:  { off: "#c8e6c9", on: "#00e676", glow: "rgba(0,230,118,0.38)" },
+                blue:   { off: "#bbdefb", on: "#2979ff", glow: "rgba(41,121,255,0.38)" },
+                yellow: { off: "#fff9c4", on: "#ffd600", glow: "rgba(255,214,0,0.48)" }
             };
             const c = cMap[color] || cMap.red;
 
             if (on) {
                 pctx.fillStyle = c.glow;
-                pctx.beginPath(); pctx.arc(x, y, 22, 0, Math.PI*2); pctx.fill();
+                pctx.beginPath(); pctx.arc(x, y, 26, 0, Math.PI*2); pctx.fill();
             }
 
             pctx.beginPath();
-            pctx.moveTo(x - 13, y - 13); pctx.lineTo(x + 13, y - 13); pctx.lineTo(x, y + 11); pctx.closePath();
+            pctx.moveTo(x - 15, y - 15); pctx.lineTo(x + 15, y - 15); pctx.lineTo(x, y + 13); pctx.closePath();
             pctx.fillStyle = on ? c.on : c.off; pctx.fill();
-            pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 1.8; pctx.stroke();
-            pctx.beginPath(); pctx.moveTo(x - 13, y + 11); pctx.lineTo(x + 13, y + 11); pctx.stroke();
+            pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2; pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 15, y + 13); pctx.lineTo(x + 15, y + 13); pctx.stroke();
 
-            pctx.strokeStyle = on ? "#d50000" : "#607d8b"; pctx.lineWidth = 1.4;
-            [[14, -6, 24, -14], [16, 2, 26, -6]].forEach(([x1,y1,x2,y2]) => {
+            pctx.strokeStyle = on ? "#d50000" : "#607d8b"; pctx.lineWidth = 1.6;
+            [[16, -7, 28, -16], [18, 3, 30, -6]].forEach(([x1,y1,x2,y2]) => {
                 pctx.beginPath(); pctx.moveTo(x+x1, y+y1); pctx.lineTo(x+x2, y+y2); pctx.stroke();
-                pctx.beginPath(); pctx.moveTo(x+x2-4, y+y2); pctx.lineTo(x+x2, y+y2); pctx.lineTo(x+x2, y+y2+4); pctx.stroke();
+                pctx.beginPath(); pctx.moveTo(x+x2-5, y+y2); pctx.lineTo(x+x2, y+y2); pctx.lineTo(x+x2, y+y2+5); pctx.stroke();
             });
 
-            pctx.fillStyle = "#111"; pctx.font = "bold 10px Consolas, monospace"; pctx.textAlign = "left";
-            pctx.fillText(label, x + 28, y + 3);
+            pctx.fillStyle = "#111"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "left";
+            pctx.fillText(label, x + 32, y + 4);
         }
 
         function drawProteusSwitch(pctx, x, y, closed, label) {
-            pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2;
-            pctx.beginPath(); pctx.arc(x - 18, y, 3, 0, Math.PI*2); pctx.stroke();
-            pctx.beginPath(); pctx.arc(x + 18, y, 3, 0, Math.PI*2); pctx.stroke();
-            pctx.beginPath(); pctx.moveTo(x - 15, y);
-            if (closed) pctx.lineTo(x + 15, y);
-            else pctx.lineTo(x + 13, y - 13);
+            pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2.2;
+            pctx.beginPath(); pctx.arc(x - 22, y, 3.5, 0, Math.PI*2); pctx.stroke();
+            pctx.beginPath(); pctx.arc(x + 22, y, 3.5, 0, Math.PI*2); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 18, y);
+            if (closed) pctx.lineTo(x + 18, y);
+            else pctx.lineTo(x + 15, y - 15);
             pctx.stroke();
-            pctx.fillStyle = "#00008b"; pctx.font = "bold 10px Consolas, monospace"; pctx.textAlign = "center";
-            pctx.fillText(label, x, y - 18);
+            pctx.fillStyle = "#00008b"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center";
+            pctx.fillText(label, x, y - 22);
         }
 
         function renderProteusSchematic() {
@@ -1948,136 +2182,145 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
             if (!pCanvas) return;
             if (pCanvas.width !== pCanvas.parentElement.clientWidth) {
                 pCanvas.width = pCanvas.parentElement.clientWidth;
-                pCanvas.height = 275;
+                pCanvas.height = 430;
             }
             const pctx = pCanvas.getContext('2d');
             const W = pCanvas.width, H = pCanvas.height;
 
+            // Proteus ISIS Klasik Krem Kâğıt ve Izgara Noktaları
             pctx.fillStyle = "#f5f2eb";
             pctx.fillRect(0, 0, W, H);
             pctx.fillStyle = "#c8c2b4";
-            for (let gx = 15; gx < W; gx += 18) {
-                for (let gy = 15; gy < H; gy += 18) { pctx.fillRect(gx, gy, 1.4, 1.4); }
+            for (let gx = 18; gx < W; gx += 20) {
+                for (let gy = 18; gy < H; gy += 20) { pctx.fillRect(gx, gy, 1.5, 1.5); }
             }
 
-            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 1.5;
-            pctx.strokeRect(8, 8, W - 16, H - 16);
-            pctx.fillStyle = "#00008b"; pctx.font = "bold 10px Consolas, monospace"; pctx.textAlign = "right";
+            // Teknik Çerçeve ve Antet
+            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+            pctx.strokeRect(10, 10, W - 20, H - 20);
+            pctx.strokeRect(W - 410, H - 46, 400, 36);
+            pctx.fillStyle = "#00008b"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "right";
             const isEsp = currentMcu === 'esp32';
             const vccTxt = isEsp ? "+3.3V" : "+5V";
-            pctx.fillText(`SHEET: TEZTEKK_P${String(activeId).padStart(2,'0')}.DSN | MCU: ${isEsp ? 'ESP32' : 'ATMEGA328P'}`, W - 16, H - 14);
+            pctx.fillText(`TEZTEKK ISIS | PROJE_${String(activeId).padStart(2,'0')}.DSN | ${isEsp ? 'ESP32-WROOM' : 'ATMEGA328P'}`, W - 20, H - 23);
 
+            // Geniş Sahne Ölçekleme (900x430 sanal koordinat sistemi)
             pctx.save();
-            const sx = W / 540;
+            const sx = W / 900;
             pctx.scale(sx, 1);
 
-            pctx.fillStyle = "#fff8dc"; pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2;
-            pctx.fillRect(28, 42, 130, 185); pctx.strokeRect(28, 42, 130, 185);
-            pctx.fillStyle = "#8b0000"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center";
-            pctx.fillText(isEsp ? "U1: ESP32" : "U1: ARDUINO", 93, 60);
-            pctx.font = "9px Consolas, monospace";
-            pctx.fillText(isEsp ? "WROOM-32" : "UNO R3", 93, 73);
+            // U1 Mikrodenetleyici Bloğu (Büyük ve Ferah)
+            pctx.fillStyle = "#fff8dc"; pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2.4;
+            pctx.fillRect(45, 55, 200, 310); pctx.strokeRect(45, 55, 200, 310);
+            pctx.fillStyle = "#8b0000"; pctx.font = "bold 14px Consolas, monospace"; pctx.textAlign = "center";
+            pctx.fillText(isEsp ? "U1: ESP32" : "U1: ARDUINO", 145, 82);
+            pctx.font = "bold 11px Consolas, monospace";
+            pctx.fillText(isEsp ? "DEVKIT V1 (3.3V)" : "UNO R3 (ATMEGA328P)", 145, 100);
 
-            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 1.8;
+            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
 
             if (activeId === 1 || activeId === 7) {
-                const pinName = activeId === 1 ? (isEsp ? "GPIO2" : "D13") : (isEsp ? "GPIO2" : "D9 (~)");
+                const pinName = activeId === 1 ? (isEsp ? "GPIO2" : "D13") : (isEsp ? "GPIO2" : "D9 (~PWM)");
                 const st = activeId === 1 ? simState.led1 : simState.pwmVal;
-                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                pctx.fillText(pinName, 152, 115);
-                pctx.beginPath(); pctx.moveTo(158, 112); pctx.lineTo(215, 112); pctx.stroke();
-                drawLogicSquare(pctx, 163, 112, st > 0.1);
-                drawProteusResistor(pctx, 215, 112, 335, 112, "R1", "220R");
-                pctx.beginPath(); pctx.moveTo(335, 112); pctx.lineTo(380, 112); pctx.lineTo(380, 135); pctx.stroke();
-                drawProteusLed(pctx, 380, 148, "red", st, activeId === 1 ? "D1 (LED)" : `PWM %${Math.round(st*100)}`);
-                pctx.beginPath(); pctx.moveTo(380, 159); pctx.lineTo(380, 195); pctx.stroke();
-                drawProteusGround(pctx, 380, 195);
+                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                pctx.fillText(pinName, 236, 175);
+                pctx.beginPath(); pctx.moveTo(245, 170); pctx.lineTo(350, 170); pctx.stroke();
+                drawLogicSquare(pctx, 253, 170, st > 0.1);
+                drawProteusResistor(pctx, 350, 170, 530, 170, "R1", "220R");
+                pctx.beginPath(); pctx.moveTo(530, 170); pctx.lineTo(630, 170); pctx.lineTo(630, 210); pctx.stroke();
+                drawProteusLed(pctx, 630, 225, "red", st, activeId === 1 ? "D1 (LED1)" : `D1 (PWM %${Math.round(st*100)})`);
+                pctx.beginPath(); pctx.moveTo(630, 238); pctx.lineTo(630, 315); pctx.stroke();
+                drawProteusGround(pctx, 630, 315);
             }
             else if (activeId === 2) {
                 const pA = isEsp ? "GPIO16" : "D8", pB = isEsp ? "GPIO17" : "D9";
-                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                pctx.fillText(pA, 152, 95); pctx.fillText(pB, 152, 165);
-                pctx.beginPath(); pctx.moveTo(158, 92); pctx.lineTo(205, 92); pctx.stroke();
-                drawLogicSquare(pctx, 163, 92, simState.ledA);
-                drawProteusResistor(pctx, 205, 92, 315, 92, "R1", "220R");
-                pctx.beginPath(); pctx.moveTo(315, 92); pctx.lineTo(360, 92); pctx.lineTo(360, 102); pctx.stroke();
-                drawProteusLed(pctx, 360, 115, "red", simState.ledA, "D1 (RED)");
-                drawProteusGround(pctx, 360, 126);
+                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                pctx.fillText(pA, 236, 145); pctx.fillText(pB, 236, 265);
 
-                pctx.beginPath(); pctx.moveTo(158, 162); pctx.lineTo(205, 162); pctx.stroke();
-                drawLogicSquare(pctx, 163, 162, simState.ledB);
-                drawProteusResistor(pctx, 205, 162, 315, 162, "R2", "220R");
-                pctx.beginPath(); pctx.moveTo(315, 162); pctx.lineTo(430, 162); pctx.lineTo(430, 172); pctx.stroke();
-                drawProteusLed(pctx, 430, 185, "blue", simState.ledB, "D2 (BLUE)");
-                drawProteusGround(pctx, 430, 196);
+                pctx.beginPath(); pctx.moveTo(245, 140); pctx.lineTo(340, 140); pctx.stroke();
+                drawLogicSquare(pctx, 253, 140, simState.ledA);
+                drawProteusResistor(pctx, 340, 140, 510, 140, "R1", "220R");
+                pctx.beginPath(); pctx.moveTo(510, 140); pctx.lineTo(600, 140); pctx.lineTo(600, 165); pctx.stroke();
+                drawProteusLed(pctx, 600, 180, "red", simState.ledA, "D1 (KIRMIZI)");
+                drawProteusGround(pctx, 600, 193);
+
+                pctx.beginPath(); pctx.moveTo(245, 260); pctx.lineTo(340, 260); pctx.stroke();
+                drawLogicSquare(pctx, 253, 260, simState.ledB);
+                drawProteusResistor(pctx, 340, 260, 510, 260, "R2", "220R");
+                pctx.beginPath(); pctx.moveTo(510, 260); pctx.lineTo(710, 260); pctx.lineTo(710, 285); pctx.stroke();
+                drawProteusLed(pctx, 710, 300, "blue", simState.ledB, "D2 (MAVİ)");
+                drawProteusGround(pctx, 710, 313);
             }
             else if (activeId === 3 || activeId === 4) {
                 const pIn = isEsp ? "GPIO4" : "D2";
                 const pOut = activeId === 3 ? (isEsp ? "GPIO2" : "D8") : (isEsp ? "GPIO2" : "D13");
                 const closed = activeId === 3 ? simState.btnPressed : (simState.led1 === 1);
-                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                pctx.fillText(pIn, 152, 95); pctx.fillText(pOut, 152, 165);
-                pctx.beginPath(); pctx.moveTo(158, 92); pctx.lineTo(225, 92); pctx.stroke();
-                drawLogicSquare(pctx, 163, 92, !closed);
-                drawProteusSwitch(pctx, 245, 92, closed, "SW1");
-                pctx.beginPath(); pctx.moveTo(265, 92); pctx.lineTo(300, 92); pctx.lineTo(300, 108); pctx.stroke();
-                drawProteusGround(pctx, 300, 108);
+                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                pctx.fillText(pIn, 236, 145); pctx.fillText(pOut, 236, 265);
 
-                pctx.beginPath(); pctx.moveTo(158, 162); pctx.lineTo(210, 162); pctx.stroke();
-                drawLogicSquare(pctx, 163, 162, simState.led1);
-                drawProteusResistor(pctx, 210, 162, 325, 162, "R1", "220R");
-                pctx.beginPath(); pctx.moveTo(325, 162); pctx.lineTo(385, 162); pctx.lineTo(385, 172); pctx.stroke();
-                drawProteusLed(pctx, 385, 185, activeId === 3 ? "red" : "green", simState.led1, "D1");
-                drawProteusGround(pctx, 385, 196);
+                pctx.beginPath(); pctx.moveTo(245, 140); pctx.lineTo(380, 140); pctx.stroke();
+                drawLogicSquare(pctx, 253, 140, !closed);
+                drawProteusSwitch(pctx, 405, 140, closed, activeId === 3 ? "SW1 (PUSH)" : "SW1 (TOGGLE)");
+                pctx.beginPath(); pctx.moveTo(430, 140); pctx.lineTo(500, 140); pctx.lineTo(500, 175); pctx.stroke();
+                drawProteusGround(pctx, 500, 175);
+
+                pctx.beginPath(); pctx.moveTo(245, 260); pctx.lineTo(350, 260); pctx.stroke();
+                drawLogicSquare(pctx, 253, 260, simState.led1);
+                drawProteusResistor(pctx, 350, 260, 520, 260, "R1", "220R");
+                pctx.beginPath(); pctx.moveTo(520, 260); pctx.lineTo(630, 260); pctx.lineTo(630, 285); pctx.stroke();
+                drawProteusLed(pctx, 630, 300, activeId === 3 ? "red" : "green", simState.led1, "D1 (DURUM)");
+                drawProteusGround(pctx, 630, 313);
             }
             else if (activeId === 5) {
                 const pNames = isEsp ? ["GPIO16","GPIO17","GPIO18"] : ["D4","D5","D6"];
                 const states = [simState.tRed, simState.tYel, simState.tGrn];
                 const cols = ["red","yellow","green"];
-                const lbls = ["RED","YEL","GRN"];
-                [85, 140, 195].forEach((yy, i) => {
-                    pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                    pctx.fillText(pNames[i], 152, yy + 3);
-                    pctx.beginPath(); pctx.moveTo(158, yy); pctx.lineTo(205, yy); pctx.stroke();
-                    drawLogicSquare(pctx, 163, yy, states[i]);
-                    drawProteusResistor(pctx, 205, yy, 315, yy, `R${i+1}`, "220R");
-                    pctx.beginPath(); pctx.moveTo(315, yy); pctx.lineTo(365 + i*48, yy); pctx.stroke();
-                    drawProteusLed(pctx, 365 + i*48, yy + 10, cols[i], states[i], lbls[i]);
+                const lbls = ["KIRMIZI (DUR)","SARI (HAZIR)","YEŞİL (GEÇ)"];
+                [125, 215, 305].forEach((yy, i) => {
+                    pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                    pctx.fillText(pNames[i], 236, yy + 4);
+                    pctx.beginPath(); pctx.moveTo(245, yy); pctx.lineTo(330, yy); pctx.stroke();
+                    drawLogicSquare(pctx, 253, yy, states[i]);
+                    drawProteusResistor(pctx, 330, yy, 500, yy, `R${i+1}`, "220R");
+                    pctx.beginPath(); pctx.moveTo(500, yy); pctx.lineTo(580 + i*70, yy); pctx.lineTo(580 + i*70, yy + 15); pctx.stroke();
+                    drawProteusLed(pctx, 580 + i*70, yy + 30, cols[i], states[i], lbls[i]);
                 });
             }
             else if (activeId === 6) {
                 const pNames = isEsp ? ["G13","G12","G14","G27","G26"] : ["D4","D5","D6","D7","D8"];
-                [78, 108, 138, 168, 198].forEach((yy, i) => {
+                [115, 165, 215, 265, 315].forEach((yy, i) => {
                     const active = simState.ksIdx === i ? 1 : 0;
-                    pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                    pctx.fillText(pNames[i], 152, yy + 3);
-                    pctx.beginPath(); pctx.moveTo(158, yy); pctx.lineTo(240 + i*45, yy); pctx.stroke();
-                    drawLogicSquare(pctx, 163, yy, active);
-                    drawProteusLed(pctx, 240 + i*45, yy + 8, "red", active, `D${i+1}`);
+                    pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                    pctx.fillText(pNames[i], 236, yy + 4);
+                    pctx.beginPath(); pctx.moveTo(245, yy); pctx.lineTo(380 + i*85, yy); pctx.lineTo(380 + i*85, yy + 14); pctx.stroke();
+                    drawLogicSquare(pctx, 253, yy, active);
+                    drawProteusLed(pctx, 380 + i*85, yy + 28, "red", active, `D${i+1}`);
                 });
             }
             else if (activeId === 8 || activeId === 9) {
                 const pIn = isEsp ? "GPIO34" : "A0";
-                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                pctx.fillText(pIn, 152, 115);
-                pctx.beginPath(); pctx.moveTo(158, 112); pctx.lineTo(245, 112); pctx.stroke();
-                drawProteusVcc(pctx, 265, 65, vccTxt);
-                drawProteusResistor(pctx, 265, 65, 265, 165, "RV1", "10k");
-                drawProteusGround(pctx, 265, 165);
-                const wiperY = 148 - simState.potAngle * 68;
-                pctx.strokeStyle = "#d50000"; pctx.lineWidth = 2;
-                pctx.beginPath(); pctx.moveTo(245, 112); pctx.lineTo(259, wiperY); pctx.stroke();
+                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                pctx.fillText(pIn, 236, 175);
+                pctx.beginPath(); pctx.moveTo(245, 170); pctx.lineTo(395, 170); pctx.stroke();
+
+                drawProteusVcc(pctx, 430, 95, vccTxt);
+                drawProteusResistor(pctx, 430, 95, 430, 245, "RV1", "10k");
+                drawProteusGround(pctx, 430, 245);
+
+                const wiperY = 215 - simState.potAngle * 95;
+                pctx.strokeStyle = "#d50000"; pctx.lineWidth = 2.4;
+                pctx.beginPath(); pctx.moveTo(395, 170); pctx.lineTo(422, wiperY); pctx.stroke();
                 const maxV = isEsp ? 3.3 : 5.0;
-                pctx.fillStyle = "#8b0000"; pctx.font = "bold 10px Consolas, monospace"; pctx.textAlign = "left";
-                pctx.fillText(`V_OUT = ${(simState.potAngle * maxV).toFixed(2)}V`, 290, 115);
+                pctx.fillStyle = "#8b0000"; pctx.font = "bold 12px Consolas, monospace"; pctx.textAlign = "left";
+                pctx.fillText(`V_OUT = ${(simState.potAngle * maxV).toFixed(2)} V`, 480, 175);
 
                 if (activeId === 9) {
                     pctx.fillStyle = "#111"; pctx.textAlign = "right";
-                    pctx.fillText(isEsp ? "GPIO2" : "D9", 152, 185);
-                    pctx.beginPath(); pctx.moveTo(158, 182); pctx.lineTo(395, 182); pctx.stroke();
-                    drawLogicSquare(pctx, 163, 182, simState.pwmVal > 0.1);
-                    drawProteusLed(pctx, 415, 185, "red", simState.pwmVal, `%${Math.round(simState.pwmVal*100)}`);
-                    drawProteusGround(pctx, 415, 198);
+                    pctx.fillText(isEsp ? "GPIO2" : "D9 (~PWM)", 236, 305);
+                    pctx.beginPath(); pctx.moveTo(245, 300); pctx.lineTo(640, 300); pctx.stroke();
+                    drawLogicSquare(pctx, 253, 300, simState.pwmVal > 0.1);
+                    drawProteusLed(pctx, 665, 300, "red", simState.pwmVal, `PWM %${Math.round(simState.pwmVal*100)}`);
+                    drawProteusGround(pctx, 665, 315);
                 }
             }
             else if (activeId === 10) {
@@ -2085,84 +2328,84 @@ void loop() { float t = dht.readTemperature(); digitalWrite(2, t > 30.0 ? HIGH :
                 const pNames = isEsp ? ["G25 (R)","G26 (G)","G27 (B)"] : ["D9 (R)","D10 (G)","D11 (B)"];
                 const vals = [r > 50 ? 1 : 0, g > 50 ? 1 : 0, b > 50 ? 1 : 0];
                 const cols = ["red","green","blue"];
-                [88, 138, 188].forEach((yy, i) => {
-                    pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                    pctx.fillText(pNames[i], 152, yy + 3);
-                    pctx.beginPath(); pctx.moveTo(158, yy); pctx.lineTo(295, yy); pctx.stroke();
-                    drawLogicSquare(pctx, 163, yy, vals[i]);
-                    drawProteusLed(pctx, 320 + i*50, yy, cols[i], vals[i], cols[i].toUpperCase());
+                [130, 215, 300].forEach((yy, i) => {
+                    pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                    pctx.fillText(pNames[i], 236, yy + 4);
+                    pctx.beginPath(); pctx.moveTo(245, yy); pctx.lineTo(480, yy); pctx.stroke();
+                    drawLogicSquare(pctx, 253, yy, vals[i]);
+                    drawProteusLed(pctx, 515 + i*85, yy, cols[i], vals[i], cols[i].toUpperCase());
                 });
             }
             else if (activeId === 11) {
-                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                pctx.fillText(isEsp ? "GPIO19" : "D7", 152, 125);
-                pctx.beginPath(); pctx.moveTo(158, 122); pctx.lineTo(260, 122); pctx.stroke();
-                drawLogicSquare(pctx, 163, 122, simState.buzActive);
+                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                pctx.fillText(isEsp ? "GPIO19" : "D7", 236, 185);
+                pctx.beginPath(); pctx.moveTo(245, 180); pctx.lineTo(430, 180); pctx.stroke();
+                drawLogicSquare(pctx, 253, 180, simState.buzActive);
                 pctx.fillStyle = simState.buzActive ? "#ffcdd2" : "#fff8dc";
-                pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2;
-                pctx.fillRect(260, 98, 44, 48); pctx.strokeRect(260, 98, 44, 48);
-                pctx.beginPath(); pctx.moveTo(304, 92); pctx.lineTo(324, 80); pctx.lineTo(324, 164); pctx.lineTo(304, 152); pctx.stroke();
-                pctx.fillStyle = "#8b0000"; pctx.font = "bold 10px Consolas, monospace"; pctx.textAlign = "center";
-                pctx.fillText("BZ1", 282, 125);
+                pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2.4;
+                pctx.fillRect(430, 145, 65, 70); pctx.strokeRect(430, 145, 65, 70);
+                pctx.beginPath(); pctx.moveTo(495, 138); pctx.lineTo(525, 120); pctx.lineTo(525, 240); pctx.lineTo(495, 222); pctx.stroke();
+                pctx.fillStyle = "#8b0000"; pctx.font = "bold 12px Consolas, monospace"; pctx.textAlign = "center";
+                pctx.fillText("BZ1", 462, 185);
                 if (simState.buzActive) {
-                    pctx.fillStyle = "#d50000"; pctx.fillText("1000 Hz ACTIVE", 385, 125);
+                    pctx.fillStyle = "#d50000"; pctx.fillText("🔊 1000 Hz ACTIVE", 625, 185);
                 }
-                pctx.beginPath(); pctx.moveTo(282, 146); pctx.lineTo(282, 185); pctx.stroke();
-                drawProteusGround(pctx, 282, 185);
+                pctx.beginPath(); pctx.moveTo(462, 215); pctx.lineTo(462, 295); pctx.stroke();
+                drawProteusGround(pctx, 462, 295);
             }
             else if (activeId === 12) {
-                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                pctx.fillText(isEsp ? "GPIO35" : "A1", 152, 105);
-                pctx.fillText(isEsp ? "GPIO2" : "D12", 152, 175);
-                drawProteusVcc(pctx, 245, 62, vccTxt);
-                pctx.beginPath(); pctx.moveTo(245, 62); pctx.lineTo(245, 105); pctx.lineTo(158, 105); pctx.stroke();
-                pctx.fillStyle = "#ff8f00"; pctx.beginPath(); pctx.arc(245, 82, 11, 0, Math.PI*2); pctx.fill(); pctx.stroke();
-                drawProteusResistor(pctx, 245, 105, 245, 175, "R1", "10k");
-                drawProteusGround(pctx, 245, 175);
-                pctx.fillStyle = "#00008b"; pctx.font = "bold 10px Consolas, monospace"; pctx.textAlign = "left";
-                pctx.fillText(`LUX: %${simState.ldrPct}`, 265, 86);
+                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                pctx.fillText(isEsp ? "GPIO35" : "A1", 236, 165);
+                pctx.fillText(isEsp ? "GPIO2" : "D12", 236, 285);
+                drawProteusVcc(pctx, 395, 95, vccTxt);
+                pctx.beginPath(); pctx.moveTo(395, 95); pctx.lineTo(395, 165); pctx.lineTo(245, 165); pctx.stroke();
+                pctx.fillStyle = "#ff8f00"; pctx.beginPath(); pctx.arc(395, 128, 14, 0, Math.PI*2); pctx.fill(); pctx.stroke();
+                drawProteusResistor(pctx, 395, 165, 395, 275, "R1", "10k");
+                drawProteusGround(pctx, 395, 275);
+                pctx.fillStyle = "#00008b"; pctx.font = "bold 12px Consolas, monospace"; pctx.textAlign = "left";
+                pctx.fillText(`ORTAM IŞIĞI: %${simState.ldrPct}`, 425, 132);
 
-                pctx.beginPath(); pctx.moveTo(158, 172); pctx.lineTo(385, 172); pctx.stroke();
-                drawLogicSquare(pctx, 163, 172, simState.lampLed);
-                drawProteusLed(pctx, 405, 175, "yellow", simState.lampLed, "LAMP1");
-                drawProteusGround(pctx, 405, 190);
+                pctx.beginPath(); pctx.moveTo(245, 280); pctx.lineTo(630, 280); pctx.stroke();
+                drawLogicSquare(pctx, 253, 280, simState.lampLed);
+                drawProteusLed(pctx, 660, 280, "yellow", simState.lampLed, "LAMP1");
+                drawProteusGround(pctx, 660, 295);
             }
             else if (activeId === 13) {
-                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                pctx.fillText(isEsp ? "GPIO13" : "D9 (PWM)", 152, 128);
-                pctx.beginPath(); pctx.moveTo(158, 125); pctx.lineTo(265, 125); pctx.stroke();
-                drawLogicSquare(pctx, 163, 125, true);
-                drawProteusVcc(pctx, 305, 72, "+5V");
-                pctx.beginPath(); pctx.moveTo(305, 72); pctx.lineTo(305, 95); pctx.stroke();
-                pctx.fillStyle = "#fff8dc"; pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2;
-                pctx.fillRect(265, 95, 80, 62); pctx.strokeRect(265, 95, 80, 62);
-                pctx.beginPath(); pctx.arc(305, 126, 20, 0, Math.PI*2); pctx.stroke();
+                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                pctx.fillText(isEsp ? "GPIO13" : "D9 (PWM)", 236, 195);
+                pctx.beginPath(); pctx.moveTo(245, 190); pctx.lineTo(430, 190); pctx.stroke();
+                drawLogicSquare(pctx, 253, 190, true);
+                drawProteusVcc(pctx, 490, 105, "+5V");
+                pctx.beginPath(); pctx.moveTo(490, 105); pctx.lineTo(490, 140); pctx.stroke();
+                pctx.fillStyle = "#fff8dc"; pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2.4;
+                pctx.fillRect(430, 140, 120, 95); pctx.strokeRect(430, 140, 120, 95);
+                pctx.beginPath(); pctx.arc(490, 187, 30, 0, Math.PI*2); pctx.stroke();
                 const rad = (simState.servoDeg - 90) * Math.PI / 180;
-                pctx.beginPath(); pctx.moveTo(305, 126); pctx.lineTo(305 + Math.cos(rad)*18, 126 + Math.sin(rad)*18); pctx.stroke();
-                pctx.fillStyle = "#8b0000"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "left";
-                pctx.fillText(`POS: ${simState.servoDeg}°`, 358, 130);
-                pctx.beginPath(); pctx.moveTo(305, 157); pctx.lineTo(305, 190); pctx.stroke();
-                drawProteusGround(pctx, 305, 190);
+                pctx.beginPath(); pctx.moveTo(490, 187); pctx.lineTo(490 + Math.cos(rad)*28, 187 + Math.sin(rad)*28); pctx.stroke();
+                pctx.fillStyle = "#8b0000"; pctx.font = "bold 13px Consolas, monospace"; pctx.textAlign = "left";
+                pctx.fillText(`POS: ${simState.servoDeg}°`, 575, 192);
+                pctx.beginPath(); pctx.moveTo(490, 235); pctx.lineTo(490, 295); pctx.stroke();
+                drawProteusGround(pctx, 490, 295);
             }
             else if (activeId === 14 || activeId === 15) {
-                const modName = activeId === 14 ? "U2: HC-SR04" : "U2: DHT11";
-                const valTxt = activeId === 14 ? `DIST: ${simState.sonarCm} cm` : `TEMP: ${simState.tempC}°C`;
+                const modName = activeId === 14 ? "U2: HC-SR04 SONAR" : "U2: DHT11 SENSÖR";
+                const valTxt = activeId === 14 ? `MESAFE: ${simState.sonarCm} cm` : `SICAKLIK: ${simState.tempC}°C`;
                 const alm = activeId === 14 ? simState.snrLed : simState.almLed;
-                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 10px Consolas, monospace";
-                pctx.fillText(activeId === 14 ? "TRIG/ECHO" : "DATA", 152, 105);
-                pctx.fillText(isEsp ? "GPIO2" : "D13", 152, 175);
+                pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
+                pctx.fillText(activeId === 14 ? "TRIG/ECHO" : "DATA", 236, 165);
+                pctx.fillText(isEsp ? "GPIO2" : "D13", 236, 285);
 
-                pctx.beginPath(); pctx.moveTo(158, 102); pctx.lineTo(235, 102); pctx.stroke();
-                pctx.fillStyle = "#fff8dc"; pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2;
-                pctx.fillRect(235, 76, 115, 52); pctx.strokeRect(235, 76, 115, 52);
-                pctx.fillStyle = "#8b0000"; pctx.font = "bold 10px Consolas, monospace"; pctx.textAlign = "center";
-                pctx.fillText(modName, 292, 96);
-                pctx.fillStyle = "#00008b"; pctx.fillText(valTxt, 292, 114);
+                pctx.beginPath(); pctx.moveTo(245, 160); pctx.lineTo(395, 160); pctx.stroke();
+                pctx.fillStyle = "#fff8dc"; pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2.4;
+                pctx.fillRect(395, 120, 185, 80); pctx.strokeRect(395, 120, 185, 80);
+                pctx.fillStyle = "#8b0000"; pctx.font = "bold 12px Consolas, monospace"; pctx.textAlign = "center";
+                pctx.fillText(modName, 487, 150);
+                pctx.fillStyle = "#00008b"; pctx.fillText(valTxt, 487, 176);
 
-                pctx.beginPath(); pctx.moveTo(158, 172); pctx.lineTo(395, 172); pctx.stroke();
-                drawLogicSquare(pctx, 163, 172, alm);
-                drawProteusLed(pctx, 415, 175, "red", alm, alm ? "ALARM!" : "OK");
-                drawProteusGround(pctx, 415, 190);
+                pctx.beginPath(); pctx.moveTo(245, 280); pctx.lineTo(630, 280); pctx.stroke();
+                drawLogicSquare(pctx, 253, 280, alm);
+                drawProteusLed(pctx, 660, 280, "red", alm, alm ? "ALARM AKTİF!" : "NORMAL");
+                drawProteusGround(pctx, 660, 295);
             }
 
             pctx.restore();
