@@ -347,6 +347,7 @@ void loop() {
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
                     { mcuPin: "D2", bbCol: 5, bbRow: "c", color: "#2979ff", lane: 1 },
                     { mcuPin: "D7", bbCol: 13, bbRow: "e", color: "#ff9100", lane: 2 },
+                    { bbFrom: [15, "e"], bbTo: [20, "e"], color: "#e60000" },
                     { bbFrom: [7, "botGND"], bbTo: [7, "g"], color: "#222222" },
                     { bbFrom: [12, "topVCC"], bbTo: [12, "e"], color: "#e60000" },
                     { bbFrom: [14, "botGND"], bbTo: [14, "e"], color: "#222222" },
@@ -358,6 +359,7 @@ void loop() {
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
                     { mcuPin: "GPIO4", bbCol: 5, bbRow: "c", color: "#2979ff", lane: 2 },
                     { mcuPin: "GPIO23", bbCol: 13, bbRow: "e", color: "#ff9100", lane: 3 },
+                    { bbFrom: [15, "e"], bbTo: [20, "e"], color: "#e60000" },
                     { bbFrom: [7, "botGND"], bbTo: [7, "g"], color: "#222222" },
                     { bbFrom: [12, "topVCC"], bbTo: [12, "e"], color: "#e60000" },
                     { bbFrom: [14, "botGND"], bbTo: [14, "e"], color: "#222222" },
@@ -1724,7 +1726,7 @@ void loop() {
         }
 
         /* =========================================================================
-           1. MOTOR: GERÇEK 360° 3B YÖRÜNGE KAMERASI (YAW + PITCH)
+1. MOTOR: GERÇEK 360° 3B YÖRÜNGE KAMERASI (YAW + PITCH)
            ========================================================================= */
         const canvas = document.getElementById('circuitCanvas');
         const ctx = canvas.getContext('2d');
@@ -2222,11 +2224,9 @@ void loop() {
                 const isBottom = lane < 0;
                 const laneAbs = Math.abs(lane);
 
-                // Kart üzerindeki pin yüksekliği ve kalkış seviyesi (her kablo farklı Z yüksekliğinde)
                 const startZ = (currentMcu === 'esp32') ? 11 : 16;
                 const liftZ = 24 + laneAbs * 4.2;
 
-                // Yatay koridor Y koordinatı (her lane ayrı Y kanalında, kesinlikle üst üste binmez)
                 const corridorY = isBottom
                     ? (336 + laneAbs * 13)
                     : (74 - laneAbs * 11);
@@ -2417,7 +2417,7 @@ void loop() {
         canvas.addEventListener('wheel', e => { e.preventDefault(); adjustZoom(e.deltaY < 0 ? 0.1 : -0.1); }, { passive: false });
 
         /* =========================================================================
-           2. MOTOR: IEEE / IEC ELEKTRONİK ŞEMA KURALLARINA UYGUN PROTEUS ISIS
+2. MOTOR: IEEE / IEC ELEKTRONİK ŞEMA KURALLARINA UYGUN PROTEUS ISIS
            ========================================================================= */
         function drawJunctionDot(pctx, x, y) {
             pctx.fillStyle = "#00008b"; pctx.beginPath(); pctx.arc(x, y, 4, 0, Math.PI*2); pctx.fill();
