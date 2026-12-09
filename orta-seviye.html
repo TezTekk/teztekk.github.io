@@ -54,10 +54,53 @@
         .board-top { padding: 0.9rem 1.5rem; background: #111; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .board-title { font-family: monospace; font-size: 0.88rem; }
         .board-title strong { color: var(--accent-amber); }
-        .zoom-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-        .zoom-btn { background: #1d1d1d; border: 1px solid #3a3a3a; color: var(--text-white); padding: 6px 11px; font-size: 0.78rem; font-weight: bold; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; }
+
+        /* SAĞ KENARA SABİTLENMİŞ KAMERA & DÖNDÜRME PANELİ */
+        .zoom-controls {
+            position: fixed;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 950;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: rgba(16, 18, 22, 0.94);
+            border: 1px solid #383838;
+            border-right: 4px solid var(--accent-amber);
+            padding: 10px 8px;
+            border-radius: 6px 0 0 6px;
+            box-shadow: -6px 6px 24px rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+        }
+        .zoom-controls-label {
+            font-family: monospace;
+            font-size: 0.68rem;
+            color: var(--accent-amber);
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #2b2b2b;
+            padding-bottom: 4px;
+            margin-bottom: 2px;
+        }
+        .zoom-btn {
+            background: #1d1d1d;
+            border: 1px solid #3a3a3a;
+            color: var(--text-white);
+            padding: 8px 11px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            font-family: monospace;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.2s;
+            text-align: center;
+            white-space: nowrap;
+        }
         .zoom-btn:hover { background: var(--accent-amber); border-color: var(--accent-amber); color: #000; }
-        #circuitCanvas { width: 100%; height: 520px; display: block; cursor: grab; background: radial-gradient(circle at 50% 45%, #1d222b 0%, #0f1116 100%); }
+
+        #circuitCanvas { width: 100%; height: 540px; display: block; cursor: grab; background: radial-gradient(circle at 50% 45%, #1d222b 0%, #0f1116 100%); }
         #circuitCanvas:active { cursor: grabbing; }
         .board-bottom { padding: 0.7rem 1.5rem; background: #0e0e0e; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; color: var(--text-gray); font-family: monospace; }
 
@@ -111,8 +154,6 @@
         .sim-btn { background: var(--bg-panel); border: 1px solid #444; color: var(--text-white); padding: 7px 14px; font-size: 0.8rem; font-weight: bold; cursor: pointer; text-transform: uppercase; border-radius: 3px; }
         .sim-btn:hover { border-color: var(--accent-amber); }
         .sim-btn.active-btn { background: var(--accent-amber); border-color: var(--accent-amber); color: #000; }
-        .serial-mini { background: #050505; border: 1px solid #202020; padding: 0.75rem; font-size: 0.8rem; color: #00e676; margin-top: 0.8rem; min-height: 44px; }
-        .serial-mini.warn { color: #ff5252; }
 
         /* Sağ Kod Alanı */
         .code-side { padding: 1.8rem; background: #0d0d0d; display: flex; flex-direction: column; }
@@ -167,12 +208,24 @@
             .sim-side { border-right: none; border-bottom: 1px solid var(--border-color); }
             .proj-dropdown { min-width: 220px; width: 100%; }
             pre { min-height: 240px; }
+            .zoom-controls { right: 6px; padding: 6px 5px; }
+            .zoom-btn { padding: 6px 8px; font-size: 0.72rem; }
         }
     </style>
 </head>
 <body>
 
     <div class="top-bar"></div>
+
+    <!-- SAĞ TARAFA YAPIŞIK 3B KAMERA & DÖNDÜRME KONTROL PANELİ -->
+    <div class="zoom-controls">
+        <div class="zoom-controls-label">3B KAMERA</div>
+        <button class="zoom-btn" onclick="rotateYaw(-20)">↺ Sola Döndür</button>
+        <button class="zoom-btn" onclick="rotateYaw(20)">↻ Sağa Döndür</button>
+        <button class="zoom-btn" onclick="adjustZoom(0.15)">+ Yakın</button>
+        <button class="zoom-btn" onclick="adjustZoom(-0.15)">- Uzak</button>
+        <button class="zoom-btn" onclick="resetCamera()">⟲ 0° Sıfırla</button>
+    </div>
 
     <div id="partTooltip" class="part-tooltip">
         <div class="tt-title" id="ttTitle">Parça Adı</div>
@@ -213,12 +266,8 @@
                 <div class="board-title">
                     <strong>[360° 3B ENDÜSTRİYEL SAHNE]</strong> <span id="simHeaderTitle">Proje 01</span> — Kart: <span id="simHeaderMcu" style="color:#00e676;">Arduino Uno R3</span>
                 </div>
-                <div class="zoom-controls">
-                    <button class="zoom-btn" onclick="rotateYaw(-20)">↺ Sola Döndür</button>
-                    <button class="zoom-btn" onclick="rotateYaw(20)">↻ Sağa Döndür</button>
-                    <button class="zoom-btn" onclick="adjustZoom(0.15)">+ Yakın</button>
-                    <button class="zoom-btn" onclick="adjustZoom(-0.15)">- Uzak</button>
-                    <button class="zoom-btn" onclick="resetCamera()">⟲ 0° Sıfırla</button>
+                <div style="font-family:monospace; font-size:0.78rem; color:var(--accent-amber);">
+                    Sağ kenardaki 3B Kamera panelinden sahneyi döndürebilirsiniz →
                 </div>
             </div>
             <canvas id="circuitCanvas" oncontextmenu="return false;"></canvas>
@@ -260,7 +309,7 @@
                 arduinoPins: ["LCD VCC: +5V | GND: GND", "LCD SDA: A4 | SCL: A5", "Sayfa Butonu: D2 (INPUT_PULLUP)"],
                 espPins: ["LCD VCC: +5V | GND: GND", "LCD SDA: GPIO 21 | SCL: GPIO 22", "Sayfa Butonu: GPIO 4 (INPUT_PULLUP)"],
                 boardParts: [
-                    { type: "lcd1602", col: 14, id: "lcd1", name: "LCD1: 16x2 I2C Karakter Ekran", info: "0x27 I2C Adresi | Tıklayarak ekran sayfası değiştir" },
+                    { type: "lcd1602", col: 15, id: "lcd1", name: "LCD1: 16x2 I2C Karakter Ekran", info: "0x27 I2C Adresi | Tıklayarak ekran sayfası değiştir" },
                     { type: "button", col: 5, id: "btn1", name: "SW1: Ekran Sayfa Butonu", info: "Bilgi ekranları arasında geçiş yapar" }
                 ],
                 wiresArduino: [
@@ -349,28 +398,28 @@ void loop() {
                     { type: "keypad4x4", col: 8, id: "kp1", name: "KP1: 4x4 Matris Tuş Takımı", info: "Şifre: 1234 | Tıklayarak tuşla" },
                     { type: "resistor", col1: 16, row1: "d", col2: 19, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "Yeşil LED koruması" },
                     { type: "led", col: 19, row: "e", color: "green", id: "kpOk", name: "D1: Yeşil Erişim LED'i", info: "Şifre doğruysa yanar" },
-                    { type: "resistor", col1: 21, row1: "d", col2: 24, row2: "d", ohms: "220Ω", name: "R2: 220Ω Direnç", info: "Kırmızı LED koruması" },
-                    { type: "led", col: 24, row: "e", color: "red", id: "kpErr", name: "D2: Kırmızı Hata LED'i", info: "Hatalı şifrede yanar" }
+                    { type: "resistor", col1: 22, row1: "d", col2: 25, row2: "d", ohms: "220Ω", name: "R2: 220Ω Direnç", info: "Kırmızı LED koruması" },
+                    { type: "led", col: 25, row: "e", color: "red", id: "kpErr", name: "D2: Kırmızı Hata LED'i", info: "Hatalı şifrede yanar" }
                 ],
                 wiresArduino: [
                     { mcuPin: "D9", bbCol: 5, bbRow: "e", color: "#2979ff", lane: 1 },
                     { mcuPin: "D8", bbCol: 6, bbRow: "e", color: "#00c853", lane: 2 },
                     { mcuPin: "D5", bbCol: 9, bbRow: "e", color: "#ff9100", lane: 3 },
                     { mcuPin: "D12", bbCol: 16, bbRow: "e", color: "#00c853", lane: 4 },
-                    { mcuPin: "D13", bbCol: 21, bbRow: "e", color: "#e60000", lane: 5 },
-                    { mcuPin: "GND", bbCol: 26, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [19, "botGND"], bbTo: [19, "c"], color: "#222222" },
-                    { bbFrom: [24, "botGND"], bbTo: [24, "c"], color: "#222222" }
+                    { mcuPin: "D13", bbCol: 22, bbRow: "e", color: "#e60000", lane: 5 },
+                    { mcuPin: "GND", bbCol: 27, bbRow: "botGND", color: "#222222", lane: -1 },
+                    { bbFrom: [20, "botGND"], bbTo: [20, "e"], color: "#222222" },
+                    { bbFrom: [26, "botGND"], bbTo: [26, "e"], color: "#222222" }
                 ],
                 wiresEsp: [
                     { mcuPin: "GPIO13", bbCol: 5, bbRow: "e", color: "#2979ff", lane: 1 },
                     { mcuPin: "GPIO12", bbCol: 6, bbRow: "e", color: "#00c853", lane: 2 },
                     { mcuPin: "GPIO26", bbCol: 9, bbRow: "e", color: "#ff9100", lane: 3 },
                     { mcuPin: "GPIO2", bbCol: 16, bbRow: "e", color: "#00c853", lane: 4 },
-                    { mcuPin: "GPIO4", bbCol: 21, bbRow: "e", color: "#e60000", lane: 5 },
-                    { mcuPin: "GND", bbCol: 26, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [19, "botGND"], bbTo: [19, "c"], color: "#222222" },
-                    { bbFrom: [24, "botGND"], bbTo: [24, "c"], color: "#222222" }
+                    { mcuPin: "GPIO4", bbCol: 22, bbRow: "e", color: "#e60000", lane: 5 },
+                    { mcuPin: "GND", bbCol: 27, bbRow: "botGND", color: "#222222", lane: -1 },
+                    { bbFrom: [20, "botGND"], bbTo: [20, "e"], color: "#222222" },
+                    { bbFrom: [26, "botGND"], bbTo: [26, "e"], color: "#222222" }
                 ],
                 arduinoCode: `// Orta 02: 4x4 Keypad Sifreli Kilit (Arduino Uno)
 #include <Keypad.h>
@@ -462,7 +511,7 @@ void loop() {
                     { mcuPin: "D7", bbCol: 9, bbRow: "e", color: "#2979ff", lane: 1 },
                     { bbFrom: [10, "topVCC"], bbTo: [10, "e"], color: "#e60000" },
                     { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
-                    { bbFrom: [20, "botGND"], bbTo: [20, "c"], color: "#222222" }
+                    { bbFrom: [21, "botGND"], bbTo: [21, "e"], color: "#222222" }
                 ],
                 wiresEsp: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
@@ -470,7 +519,7 @@ void loop() {
                     { mcuPin: "GPIO19", bbCol: 9, bbRow: "e", color: "#2979ff", lane: 1 },
                     { bbFrom: [10, "topVCC"], bbTo: [10, "e"], color: "#e60000" },
                     { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
-                    { bbFrom: [20, "botGND"], bbTo: [20, "c"], color: "#222222" }
+                    { bbFrom: [21, "botGND"], bbTo: [21, "e"], color: "#222222" }
                 ],
                 arduinoCode: `// Orta 03: Role Modulu ile Yuk Kontrolu (Arduino Uno)
 const int rolePin = 7;
@@ -534,7 +583,7 @@ void loop() {
                     { bbFrom: [6, "topVCC"], bbTo: [6, "d"], color: "#e60000" },
                     { bbFrom: [8, "botGND"], bbTo: [8, "d"], color: "#222222" },
                     { bbFrom: [16, "botGND"], bbTo: [16, "e"], color: "#222222" },
-                    { bbFrom: [22, "botGND"], bbTo: [22, "c"], color: "#222222" }
+                    { bbFrom: [23, "botGND"], bbTo: [23, "e"], color: "#222222" }
                 ],
                 wiresEsp: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
@@ -545,7 +594,7 @@ void loop() {
                     { bbFrom: [6, "topVCC"], bbTo: [6, "d"], color: "#e60000" },
                     { bbFrom: [8, "botGND"], bbTo: [8, "d"], color: "#222222" },
                     { bbFrom: [16, "botGND"], bbTo: [16, "e"], color: "#222222" },
-                    { bbFrom: [22, "botGND"], bbTo: [22, "c"], color: "#222222" }
+                    { bbFrom: [23, "botGND"], bbTo: [23, "e"], color: "#222222" }
                 ],
                 arduinoCode: `// Orta 04: PIR Hareket Sensorlu Alarm (Arduino Uno)
 void setup() {
@@ -668,11 +717,11 @@ void loop() {
                     { name: "ULN2003 Step Motor Sürücü Kartı", qty: "1 Adet", spec: "7 kanallı Darlington transistör dizisi + 4 faz gösterge LED'i" },
                     { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "IN1, IN2, IN3, IN4 ve +5V/GND bağlantıları" }
                 ],
-                arduinoPins: ["ULN2003 IN1..IN4: D8, D9, D10, D11", "Sürücü Besleme: +5V & GND"],
-                espPins: ["ULN2003 IN1..IN4: GPIO 19, 18, 5, 17", "Sürücü Besleme: +5V & GND"],
+                arduinoPins: ["ULN2003 IN1..IN4: D8, D9, D10, D11", "Sürücü Besleme: +5V & GND", "Sürücü -> Motor: 5 Pinli Faz Kablosu"],
+                espPins: ["ULN2003 IN1..IN4: GPIO 19, 18, 5, 17", "Sürücü Besleme: +5V & GND", "Sürücü -> Motor: 5 Pinli Faz Kablosu"],
                 boardParts: [
                     { type: "uln2003", col: 8, id: "uln1", name: "U2: ULN2003 Step Sürücü Modülü", info: "A-B-C-D faz LED'li Darlington sürücü" },
-                    { type: "stepper", col: 20, id: "stp1", name: "M1: 28BYJ-48 Step Motor", info: "Hassas adım göstergeli | Butonlarla döndür" }
+                    { type: "stepper", col: 21, id: "stp1", name: "M1: 28BYJ-48 Step Motor", info: "Hassas adım göstergeli | Butonlarla döndür" }
                 ],
                 wiresArduino: [
                     { mcuPin: "D8", bbCol: 6, bbRow: "e", color: "#2979ff", lane: 1 },
@@ -759,9 +808,9 @@ void loop() {
                     { mcuPin: "D6", bbCol: 21, bbRow: "e", color: "#2979ff", lane: 4 },
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [14, "botGND"], bbTo: [14, "c"], color: "#222222" },
-                    { bbFrom: [19, "botGND"], bbTo: [19, "c"], color: "#222222" },
-                    { bbFrom: [24, "botGND"], bbTo: [24, "c"], color: "#222222" }
+                    { bbFrom: [15, "botGND"], bbTo: [15, "e"], color: "#222222" },
+                    { bbFrom: [20, "botGND"], bbTo: [20, "e"], color: "#222222" },
+                    { bbFrom: [25, "botGND"], bbTo: [25, "e"], color: "#222222" }
                 ],
                 wiresEsp: [
                     { mcuPin: "GPIO15", bbCol: 5, bbRow: "e", color: "#ff9100", lane: 1 },
@@ -770,9 +819,9 @@ void loop() {
                     { mcuPin: "GPIO16", bbCol: 21, bbRow: "e", color: "#2979ff", lane: 4 },
                     { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [14, "botGND"], bbTo: [14, "c"], color: "#222222" },
-                    { bbFrom: [19, "botGND"], bbTo: [19, "c"], color: "#222222" },
-                    { bbFrom: [24, "botGND"], bbTo: [24, "c"], color: "#222222" }
+                    { bbFrom: [15, "botGND"], bbTo: [15, "e"], color: "#222222" },
+                    { bbFrom: [20, "botGND"], bbTo: [20, "e"], color: "#222222" },
+                    { bbFrom: [25, "botGND"], bbTo: [25, "e"], color: "#222222" }
                 ],
                 arduinoCode: `// Orta 07: IR Uzaktan Kumanda Kontrolu (Arduino Uno)
 #include <IRremote.hpp>
@@ -813,7 +862,7 @@ void loop() {
                 id: 8,
                 num: "ORTA 08 // AKILLI TARIM OTOMASYONU",
                 title: "Toprak Nemi Sensörü ile Otomatik Sulama Sistemi",
-                desc: "Kapasitif/rezistif toprak nem probundan gelen analog sinyali izleyerek nem oranı %35 altına düştüğünde röle üzerinden su pompasını otomatik devreye alan kapalı çevrim sistem.",
+                desc: "Harici saksı toprağına batırılmış kapasitif/rezistif toprak nem probundan gelen analog sinyali izleyerek nem oranı %35 altına düştüğünde röle üzerinden su pompasını otomatik devreye alan kapalı çevrim sistem.",
                 purpose: "Analog sensör kalibrasyonu (kuru toprak vs. ıslak toprak referans değerleri), histerezis (dalgalanma önleyici bant) kontrolü ve röle ile su pompası otomasyonu kurmayı öğretir.",
                 applications: [
                     "Akıllı seralar ve dikey tarım tesislerindeki otonom damlama sulama sistemleri",
@@ -822,34 +871,38 @@ void loop() {
                     "Tarımsal Ar-Ge istasyonlarında toprak su tutma kapasitesi izleme üniteleri"
                 ],
                 bom: [
-                    { name: "Toprak Nemi Sensör Probu & Modülü", qty: "1 Adet", spec: "Analog (AO) ve Dijital (DO) çıkışlı çatal nem sensörü" },
+                    { name: "Toprak Nemi Sensör Probu & Modülü", qty: "1 Adet", spec: "Harici saksı toprağına daldırılan analog (AO) nem probu" },
                     { name: "5V Tek Kanallı Röle Modülü", qty: "1 Adet", spec: "Mini su pompasını anahtarlamak için" },
                     { name: "5mm Mavi Pompa LED'i + 220Ω Direnç", qty: "1 Set", spec: "Su pompası aktif çalışma göstergesi" },
-                    { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "Sensör ve röle bağlantıları" }
+                    { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "Saksı sensörü ve röle bağlantıları" }
                 ],
-                arduinoPins: ["Nem Sensörü AO: A0", "Pompa Rölesi IN: D7", "Pompa Durum LED: D13 -> R1 (220Ω)"],
-                espPins: ["Nem Sensörü AO: GPIO 34", "Pompa Rölesi IN: GPIO 19", "Pompa Durum LED: GPIO 2 -> R1 (220Ω)"],
+                arduinoPins: ["Saksı Nem Sensörü AO: A0", "Pompa Rölesi IN: D7", "Pompa Durum LED: D13 -> R1 (220Ω)"],
+                espPins: ["Saksı Nem Sensörü AO: GPIO 34", "Pompa Rölesi IN: GPIO 19", "Pompa Durum LED: GPIO 2 -> R1 (220Ω)"],
                 boardParts: [
-                    { type: "soil", col: 7, id: "soil1", name: "U2: Toprak Nemi Sensör Probu", info: "Sürükleyerek toprak nemini (%) değiştir" },
-                    { type: "relay", col: 15, id: "rel1", name: "K1: Su Pompası Rölesi", info: "Nem %35 altında çeker" },
-                    { type: "resistor", col1: 20, row1: "d", col2: 23, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "Pompa LED direnci" },
-                    { type: "led", col: 23, row: "e", color: "blue", id: "pumpLed", name: "M1: Su Pompası Aktif Göstergesi", info: "Sulama yapıldığında yanar" }
+                    { type: "soil", col: 6, id: "soil1", name: "U2: Saksı Toprak Nemi Sensörü", info: "Saksı içine gömülü | Sürükleyerek toprak nemini (%) değiştir" },
+                    { type: "relay", col: 14, id: "rel1", name: "K1: Su Pompası Rölesi", info: "Nem %35 altında çeker" },
+                    { type: "resistor", col1: 19, row1: "d", col2: 22, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "Pompa LED direnci" },
+                    { type: "led", col: 22, row: "e", color: "blue", id: "pumpLed", name: "M1: Su Pompası Aktif Göstergesi", info: "Sulama yapıldığında yanar" }
                 ],
                 wiresArduino: [
-                    { mcuPin: "A0", bbCol: 7, bbRow: "e", color: "#ffd600", lane: 1 },
+                    { mcuPin: "A0", bbCol: 7, bbRow: "j", color: "#ffd600", lane: 1 },
                     { mcuPin: "D7", bbCol: 14, bbRow: "e", color: "#2979ff", lane: 2 },
-                    { mcuPin: "D13", bbCol: 20, bbRow: "e", color: "#00c853", lane: 3 },
+                    { mcuPin: "D13", bbCol: 19, bbRow: "e", color: "#00c853", lane: 3 },
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [23, "botGND"], bbTo: [23, "c"], color: "#222222" }
+                    { bbFrom: [5, "topVCC"], bbTo: [5, "i"], color: "#e60000" },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "i"], color: "#222222" },
+                    { bbFrom: [23, "botGND"], bbTo: [23, "e"], color: "#222222" }
                 ],
                 wiresEsp: [
-                    { mcuPin: "GPIO34", bbCol: 7, bbRow: "e", color: "#ffd600", lane: 1 },
+                    { mcuPin: "GPIO34", bbCol: 7, bbRow: "j", color: "#ffd600", lane: 1 },
                     { mcuPin: "GPIO19", bbCol: 14, bbRow: "e", color: "#2979ff", lane: 2 },
-                    { mcuPin: "GPIO2", bbCol: 20, bbRow: "e", color: "#00c853", lane: 3 },
+                    { mcuPin: "GPIO2", bbCol: 19, bbRow: "e", color: "#00c853", lane: 3 },
                     { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [23, "botGND"], bbTo: [23, "c"], color: "#222222" }
+                    { bbFrom: [5, "topVCC"], bbTo: [5, "i"], color: "#e60000" },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "i"], color: "#222222" },
+                    { bbFrom: [23, "botGND"], bbTo: [23, "e"], color: "#222222" }
                 ],
                 arduinoCode: `// Orta 08: Otomatik Sulama Sistemi (Arduino Uno)
 void setup() {
@@ -913,7 +966,7 @@ void loop() {
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
                     { bbFrom: [16, "botGND"], bbTo: [16, "e"], color: "#222222" },
-                    { bbFrom: [22, "botGND"], bbTo: [22, "c"], color: "#222222" }
+                    { bbFrom: [23, "botGND"], bbTo: [23, "e"], color: "#222222" }
                 ],
                 wiresEsp: [
                     { mcuPin: "GPIO34", bbCol: 7, bbRow: "e", color: "#ffd600", lane: 1 },
@@ -922,7 +975,7 @@ void loop() {
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
                     { bbFrom: [16, "botGND"], bbTo: [16, "e"], color: "#222222" },
-                    { bbFrom: [22, "botGND"], bbTo: [22, "c"], color: "#222222" }
+                    { bbFrom: [23, "botGND"], bbTo: [23, "e"], color: "#222222" }
                 ],
                 arduinoCode: `// Orta 09: MQ-2 Gaz ve Duman Alarmi (Arduino Uno)
 void setup() {
@@ -1048,28 +1101,28 @@ void loop() {
                     { type: "rfid", col: 8, id: "rfid1", name: "U2: MFRC522 13.56MHz RFID Okuyucu", info: "SPI Veri Yolu | Kart okutmak için tıklayın" },
                     { type: "resistor", col1: 16, row1: "d", col2: 19, row2: "d", ohms: "220Ω", name: "R1: 220Ω Direnç", info: "Yeşil LED direnci" },
                     { type: "led", col: 19, row: "e", color: "green", id: "rfOk", name: "D1: Yetkili Geçiş LED'i", info: "UID: A4-9F-21-0B onaylandı" },
-                    { type: "resistor", col1: 21, row1: "d", col2: 24, row2: "d", ohms: "220Ω", name: "R2: 220Ω Direnç", info: "Kırmızı LED direnci" },
-                    { type: "led", col: 24, row: "e", color: "red", id: "rfDeny", name: "D2: Yetkisiz Kart LED'i", info: "Tanımsız UID reddedildi" }
+                    { type: "resistor", col1: 22, row1: "d", col2: 25, row2: "d", ohms: "220Ω", name: "R2: 220Ω Direnç", info: "Kırmızı LED direnci" },
+                    { type: "led", col: 25, row: "e", color: "red", id: "rfDeny", name: "D2: Yetkisiz Kart LED'i", info: "Tanımsız UID reddedildi" }
                 ],
                 wiresArduino: [
                     { mcuPin: "D10", bbCol: 5, bbRow: "e", color: "#2979ff", lane: 1 },
                     { mcuPin: "D11", bbCol: 6, bbRow: "e", color: "#ff9100", lane: 2 },
                     { mcuPin: "D12", bbCol: 7, bbRow: "e", color: "#ffd600", lane: 3 },
                     { mcuPin: "D4", bbCol: 16, bbRow: "e", color: "#00c853", lane: 4 },
-                    { mcuPin: "D5", bbCol: 21, bbRow: "e", color: "#e60000", lane: 5 },
-                    { mcuPin: "GND", bbCol: 26, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [19, "botGND"], bbTo: [19, "c"], color: "#222222" },
-                    { bbFrom: [24, "botGND"], bbTo: [24, "c"], color: "#222222" }
+                    { mcuPin: "D5", bbCol: 22, bbRow: "e", color: "#e60000", lane: 5 },
+                    { mcuPin: "GND", bbCol: 27, bbRow: "botGND", color: "#222222", lane: -1 },
+                    { bbFrom: [20, "botGND"], bbTo: [20, "e"], color: "#222222" },
+                    { bbFrom: [26, "botGND"], bbTo: [26, "e"], color: "#222222" }
                 ],
                 wiresEsp: [
                     { mcuPin: "GPIO5", bbCol: 5, bbRow: "e", color: "#2979ff", lane: 1 },
                     { mcuPin: "GPIO23", bbCol: 6, bbRow: "e", color: "#ff9100", lane: 2 },
                     { mcuPin: "GPIO19", bbCol: 7, bbRow: "e", color: "#ffd600", lane: 3 },
                     { mcuPin: "GPIO2", bbCol: 16, bbRow: "e", color: "#00c853", lane: 4 },
-                    { mcuPin: "GPIO4", bbCol: 21, bbRow: "e", color: "#e60000", lane: 5 },
-                    { mcuPin: "GND", bbCol: 26, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [19, "botGND"], bbTo: [19, "c"], color: "#222222" },
-                    { bbFrom: [24, "botGND"], bbTo: [24, "c"], color: "#222222" }
+                    { mcuPin: "GPIO4", bbCol: 22, bbRow: "e", color: "#e60000", lane: 5 },
+                    { mcuPin: "GND", bbCol: 27, bbRow: "botGND", color: "#222222", lane: -1 },
+                    { bbFrom: [20, "botGND"], bbTo: [20, "e"], color: "#222222" },
+                    { bbFrom: [26, "botGND"], bbTo: [26, "e"], color: "#222222" }
                 ],
                 arduinoCode: `// Orta 11: MFRC522 RFID Kartli Gecis (Arduino Uno)
 #include <SPI.h>
@@ -1142,7 +1195,7 @@ void loop() {
                     { mcuPin: "D13", bbCol: 16, bbRow: "e", color: "#ff9100", lane: 3 },
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [20, "botGND"], bbTo: [20, "c"], color: "#222222" }
+                    { bbFrom: [21, "botGND"], bbTo: [21, "e"], color: "#222222" }
                 ],
                 wiresEsp: [
                     { mcuPin: "GPIO21", bbCol: 7, bbRow: "e", color: "#00c853", lane: 1 },
@@ -1150,7 +1203,7 @@ void loop() {
                     { mcuPin: "GPIO2", bbCol: 16, bbRow: "e", color: "#ff9100", lane: 3 },
                     { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [20, "botGND"], bbTo: [20, "c"], color: "#222222" }
+                    { bbFrom: [21, "botGND"], bbTo: [21, "e"], color: "#222222" }
                 ],
                 arduinoCode: `// Orta 12: DS3231 RTC Zaman Programli Otomasyon (Arduino Uno)
 #include <Wire.h>
@@ -1225,7 +1278,7 @@ void loop() {
                     { mcuPin: "D13", bbCol: 16, bbRow: "e", color: "#e60000", lane: 3 },
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [20, "botGND"], bbTo: [20, "c"], color: "#222222" }
+                    { bbFrom: [21, "botGND"], bbTo: [21, "e"], color: "#222222" }
                 ],
                 wiresEsp: [
                     { mcuPin: "GPIO21", bbCol: 7, bbRow: "e", color: "#00c853", lane: 1 },
@@ -1233,7 +1286,7 @@ void loop() {
                     { mcuPin: "GPIO2", bbCol: 16, bbRow: "e", color: "#e60000", lane: 3 },
                     { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [20, "botGND"], bbTo: [20, "c"], color: "#222222" }
+                    { bbFrom: [21, "botGND"], bbTo: [21, "e"], color: "#222222" }
                 ],
                 arduinoCode: `// Orta 13: BMP280 Basinc ve Rakim Istasyonu (Arduino Uno)
 #include <Wire.h>
@@ -1301,14 +1354,14 @@ void loop() {
                     { mcuPin: "D13", bbCol: 16, bbRow: "e", color: "#e60000", lane: 2 },
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [20, "botGND"], bbTo: [20, "c"], color: "#222222" }
+                    { bbFrom: [21, "botGND"], bbTo: [21, "e"], color: "#222222" }
                 ],
                 wiresEsp: [
                     { mcuPin: "GPIO34", bbCol: 8, bbRow: "e", color: "#ffd600", lane: 1 },
                     { mcuPin: "GPIO2", bbCol: 16, bbRow: "e", color: "#e60000", lane: 2 },
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -2 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
-                    { bbFrom: [20, "botGND"], bbTo: [20, "c"], color: "#222222" }
+                    { bbFrom: [21, "botGND"], bbTo: [21, "e"], color: "#222222" }
                 ],
                 arduinoCode: `// Orta 14: ACS712 Akim Sensoru ve Asiri Yuk Koruma (Arduino Uno)
 void setup() {
@@ -1440,7 +1493,7 @@ void loop() {
             soilPct: 62,
             gasPpm: 180,
             joyX: 90, joyY: 90,
-            rfidState: 0, // 0: beklemede, 1: onay, 2: red
+            rfidState: 0,
             rtcHour: 10,
             bmpHpa: 1013,
             acsAmp: 1.4,
@@ -1649,7 +1702,7 @@ void loop() {
                                 <button class="sim-btn active-btn" onclick="m2Key('1234')">Hızlı 1234 Gir</button>
                             </div>`;
                 case 3:
-                    return `<div class="sim-row"><span>5V RÖLE KONTağı (NO): <strong id="m3-t" style="color:#ff5252;">AÇIK (YÜK KAPALI)</strong></span>
+                    return `<div class="sim-row"><span>5V RÖLE KONTAĞI (NO): <strong id="m3-t" style="color:#ff5252;">AÇIK (YÜK KAPALI)</strong></span>
                             <button class="sim-btn active-btn" onclick="m3Toggle()">⚡ Röleyi Tetikle / Bırak</button></div>`;
                 case 4:
                     return `<div class="sim-row"><span>HC-SR501 PIR DURUMU: <strong id="m4-t" style="color:var(--accent-green);">ORTAM SAKİN</strong></span>
@@ -1669,7 +1722,7 @@ void loop() {
                                 <button class="sim-btn" onclick="m7Ir(3)">[3] Kanal 3</button>
                             </div>`;
                 case 8:
-                    return `<div class="sim-row"><span>TOPRAK NEMİ: <strong id="m8-t" style="color:var(--accent-green);">%62 (NEMLİ - POMPA KAPALI)</strong></span></div>
+                    return `<div class="sim-row"><span>SAKSI TOPRAK NEMİ: <strong id="m8-t" style="color:var(--accent-green);">%62 (NEMLİ - POMPA KAPALI)</strong></span></div>
                             <input type="range" id="m8-sl" min="5" max="95" value="62" style="width:100%; accent-color:var(--accent-amber);" oninput="m8Soil(this.value)">`;
                 case 9:
                     return `<div class="sim-row"><span>MQ-2 GAZ SEVİYESİ: <strong id="m9-t" style="color:var(--accent-green);">180 PPM (TEMİZ)</strong></span></div>
@@ -1848,7 +1901,7 @@ void loop() {
 
         function fitCanvas() {
             canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = 520;
+            canvas.height = 540;
         }
         window.addEventListener('resize', fitCanvas);
         fitCanvas();
@@ -1872,6 +1925,27 @@ void loop() {
                 y: cy + ry * tiltY - wz * liftZ,
                 depth: ry
             };
+        }
+
+        // YÜZEYE YAPIŞIK 3B DÖNEN METİN ÇİZİCİ (LCD EKRAN YAZISI İÇİN)
+        function drawRotatedText3D(text, wx, wy, wz, color, font = "bold 9.5px monospace") {
+            const pCenter = project3D(wx, wy, wz);
+            const pRight = project3D(wx + 20, wy, wz);
+            const pDown = project3D(wx, wy + 20, wz);
+
+            const ux = (pRight.x - pCenter.x) / 20;
+            const uy = (pRight.y - pCenter.y) / 20;
+            const vx = (pDown.x - pCenter.x) / 20;
+            const vy = (pDown.y - pCenter.y) / 20;
+
+            ctx.save();
+            ctx.transform(ux, uy, vx, vy, pCenter.x, pCenter.y);
+            ctx.fillStyle = color;
+            ctx.font = font;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(text, 0, 0);
+            ctx.restore();
         }
 
         function draw3DBox(wx, wy, ww, wh, zBottom, zTop, topCol, frontCol, sideCol, strokeCol = "#111") {
@@ -1975,13 +2049,8 @@ void loop() {
             drawTopCircle3D(wx + 23, wy + 19, 12.5, 5, "#e60000", "#8e0000", 1);
 
             draw3DBox(wx + 115, wy + 124, 132, 34, 8, 13, "#212121", "#111", "#000", "#424242");
-            const chipTxt = project3D(wx + 181, wy + 143, 13.5);
-            ctx.fillStyle = "#b0bec5"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center";
-            ctx.fillText("ATMEGA328P-PU", chipTxt.x, chipTxt.y);
-
-            const logoPos = project3D(wx + 155, wy + 72, 8.5);
-            ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px monospace"; ctx.textAlign = "center";
-            ctx.fillText("ARDUINO UNO R3", logoPos.x, logoPos.y);
+            drawRotatedText3D("ATMEGA328P-PU", wx + 181, wy + 141, 13.5, "#b0bec5", "bold 9px monospace");
+            drawRotatedText3D("ARDUINO UNO R3", wx + 155, wy + 72, 8.5, "#ffffff", "bold 11px monospace");
 
             draw3DBox(wx + 92, wy + 3, 178, 16, 8, 16, "#181818", "#0d0d0d", "#000", "#333");
             const topLabels = [
@@ -2015,10 +2084,8 @@ void loop() {
             const wx = 115, wy = 118, ww = 245, wh = 188;
             draw3DBox(wx, wy, ww, wh, 0, 8, "#1c1e22", "#111215", "#090a0c", "#424242");
             draw3DBox(wx + 162, wy + 34, 76, 118, 8, 15, "#cfd8dc", "#90a4ae", "#78909c", "#546e7a");
-            const rfPos = project3D(wx + 200, wy + 92, 15.5);
-            ctx.fillStyle = "#263238"; ctx.font = "bold 9px monospace"; ctx.textAlign = "center";
-            ctx.fillText("ESP32", rfPos.x, rfPos.y - 4);
-            ctx.fillText("WROOM-32", rfPos.x, rfPos.y + 8);
+            drawRotatedText3D("ESP32", wx + 200, wy + 86, 15.5, "#263238", "bold 9px monospace");
+            drawRotatedText3D("WROOM-32", wx + 200, wy + 100, 15.5, "#263238", "bold 9px monospace");
 
             draw3DBox(wx - 12, wy + 70, 26, 46, 8, 15, "#b0bec5", "#78909c", "#546e7a", "#37474f");
             const espTop = [
@@ -2044,9 +2111,7 @@ void loop() {
                 ctx.fillText(lbl, tp.x, tp.y);
             });
 
-            const titleP = project3D(wx + 96, wy + 96, 8.5);
-            ctx.fillStyle = "#ffab40"; ctx.font = "bold 10px monospace";
-            ctx.fillText("ESP32 DEVKIT V1", titleP.x, titleP.y);
+            drawRotatedText3D("ESP32 DEVKIT V1", wx + 96, wy + 96, 8.5, "#ffab40", "bold 10px monospace");
         }
 
         function drawBreadboard3D() {
@@ -2117,16 +2182,28 @@ void loop() {
                 hitboxes.push({ x: mx - 20, y: my - 12, w: 40, h: 24, title: part.name, sub: part.info, hint: "Akım Sınırlama Direnci" });
             }
             else if (part.type === "led") {
-                const basePos = getHolePos3D(part.col, part.row, 12), topPos = getHolePos3D(part.col, part.row, 38);
+                // DÜZELTİLDİ: Anot bacağı kendi deliğine (col), Katot bacağı yan sütundaki deliğe (col+1) tam oturur!
+                const holeAnode = getHolePos3D(part.col, part.row, 12);
+                const holeCathode = getHolePos3D(part.col + 1, part.row, 12);
+                const midLegA = getHolePos3D(part.col, part.row, 22);
+                const midLegC = getHolePos3D(part.col + 1, part.row, 22);
+
+                const midWx = BB.wx + 28 + ((part.col - 0.5) * BB.pitch);
+                const midWy = BB.wy + rowMap[part.row];
+                const bodyBase = project3D(midWx, midWy, 25);
+                const topPos = project3D(midWx, midWy, 39);
+
                 const isOn = getLedStateById(part.id);
                 const colMap = {
                     red: { base: "#8e0000", glow: "#ff1744" }, green: { base: "#006622", glow: "#00e676" },
                     blue: { base: "#003399", glow: "#2979ff" }, yellow: { base: "#997a00", glow: "#ffd600" }
                 };
                 const c = colMap[part.color] || colMap.red;
-                ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.2;
-                ctx.beginPath(); ctx.moveTo(basePos.x - 3, basePos.y); ctx.lineTo(topPos.x - 3, topPos.y + 8); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(basePos.x + 3, basePos.y); ctx.lineTo(topPos.x + 3, topPos.y + 8); ctx.stroke();
+
+                // Delik içindeki koyu pin yuvası vurgusu & metalik bacaklar
+                ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+                ctx.beginPath(); ctx.moveTo(holeAnode.x, holeAnode.y); ctx.lineTo(midLegA.x, midLegA.y); ctx.lineTo(bodyBase.x - 3, bodyBase.y); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(holeCathode.x, holeCathode.y); ctx.lineTo(midLegC.x, midLegC.y); ctx.lineTo(bodyBase.x + 3, bodyBase.y); ctx.stroke();
 
                 if (isOn > 0.05) {
                     const grad = ctx.createRadialGradient(topPos.x, topPos.y, 3, topPos.x, topPos.y, 38);
@@ -2136,17 +2213,31 @@ void loop() {
                 ctx.beginPath(); ctx.arc(topPos.x, topPos.y, 11, Math.PI, 0); ctx.lineTo(topPos.x + 11, topPos.y + 10);
                 ctx.ellipse(topPos.x, topPos.y + 10, 11, 3.5, 0, 0, Math.PI); ctx.closePath();
                 ctx.fillStyle = isOn > 0.05 ? c.glow : c.base; ctx.fill(); ctx.strokeStyle = "#222"; ctx.lineWidth = 1.2; ctx.stroke();
-                hitboxes.push({ x: topPos.x - 15, y: topPos.y - 15, w: 30, h: 34, title: part.name, sub: part.info, hint: "Durum Gösterge LED'i" });
+                hitboxes.push({ x: topPos.x - 15, y: topPos.y - 15, w: 30, h: 36, title: part.name, sub: part.info, hint: "Durum Gösterge LED'i (Anot/Katot Pinli)" });
             }
             else if (part.type === "button") {
                 const wx = cx - 18, wy = BB.wy + 135;
-                draw3DBox(wx, wy, 36, 44, 12, 19, "#455a64", "#263238", "#1c2429", "#111");
+                // 4 köşe bacağının breadboard deliklerine teması
+                [[-1, 134], [1, 134], [-1, 180], [1, 180]].forEach(([dc, py]) => {
+                    const pTop = project3D(cx + dc * 20, BB.wy + py, 15);
+                    const pBot = project3D(cx + dc * 20, BB.wy + py, 12);
+                    ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.stroke();
+                });
+                draw3DBox(wx, wy, 36, 44, 13, 19, "#455a64", "#263238", "#1c2429", "#111");
                 drawTopCircle3D(wx + 18, wy + 22, 23, 8.5, "#212121", "#757575", 1);
                 const cp = project3D(wx + 18, wy + 22, 23);
                 hitboxes.push({ x: cp.x - 22, y: cp.y - 18, w: 44, h: 38, partType: "button", title: part.name, sub: part.info, hint: "🖱️ Tıklayarak butona basın" });
             }
             else if (part.type === "buzzer") {
                 const isAlarm = (activeId === 4 && simState.pirMotion) || (activeId === 9 && simState.gasPpm > 400);
+                // Buzzer alt pinlerinin breadboard'a teması
+                [-1, 1].forEach(dc => {
+                    const pTop = project3D(cx + dc * 20, BB.wy + 140, 16);
+                    const pBot = project3D(cx + dc * 20, BB.wy + 140, 12);
+                    ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y); ctx.stroke();
+                });
                 drawTopCircle3D(cx, BB.wy + 135, 22, 19, "#263238", isAlarm ? "#ff1744" : "#546e7a", 2.5);
                 drawTopCircle3D(cx, BB.wy + 135, 22.4, 4, "#b0bec5", "#111", 1);
                 const bp = project3D(cx, BB.wy + 135, 22);
@@ -2154,30 +2245,37 @@ void loop() {
             }
             else if (part.type === "lcd1602") {
                 const wx = cx - 85, wy = BB.wy + 68;
-                draw3DBox(wx, wy, 175, 76, 12, 22, "#1b5e20", "#0d3b12", "#07240a", "#2e7d32");
+                // I2C 4 pin header bacaklarının breadboard deliklerine oturması
+                for (let i = 0; i < 4; i++) {
+                    const pHole = getHolePos3D(12 + i, "d", 12);
+                    const pMod = getHolePos3D(12 + i, "d", 18);
+                    ctx.strokeStyle = "#ffd600"; ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pMod.x, pMod.y); ctx.stroke();
+                }
+                draw3DBox(wx, wy, 175, 76, 14, 22, "#1b5e20", "#0d3b12", "#07240a", "#2e7d32");
                 draw3DBox(wx + 10, wy + 10, 155, 56, 22, 26, "#1565c0", "#0d47a1", "#082d6b", "#90caf9");
-                const txtP = project3D(wx + 87, wy + 38, 26.5);
-                ctx.fillStyle = "#e3f2fd"; ctx.font = "bold 9.5px monospace"; ctx.textAlign = "center";
+
+                // DÜZELTİLDİ: Yazı artık kamerayla düz durmuyor, 3B LCD ekran yüzeyine yapışık dönüyor!
                 const lines = [
                     [`HAT-01: AKTIF`, `URETIM: ${simState.lcdCount}`],
                     [`ISI: 26.4C`, `BASINC: 1013hPa`],
                     [`IP:192.168.1.45`, `MODBUS: OK`]
                 ][simState.lcdPage];
-                ctx.fillText(lines[0], txtP.x, txtP.y - 5);
-                ctx.fillText(lines[1], txtP.x, txtP.y + 8);
+                drawRotatedText3D(lines[0], wx + 87, wy + 29, 26.5, "#e3f2fd", "bold 10.5px monospace");
+                drawRotatedText3D(lines[1], wx + 87, wy + 46, 26.5, "#00e676", "bold 10.5px monospace");
+
+                const txtP = project3D(wx + 87, wy + 38, 26.5);
                 hitboxes.push({ x: txtP.x - 85, y: txtP.y - 36, w: 170, h: 72, partType: "lcd1602", title: part.name, sub: part.info, hint: "🖱️ Tıklayarak ekran sayfasını değiştirin" });
             }
             else if (part.type === "keypad4x4") {
                 const wx = cx - 55, wy = BB.wy + 68;
                 draw3DBox(wx, wy, 110, 118, 12, 18, "#263238", "#111", "#000", "#455a64");
                 const keys = [['1','2','3','A'],['4','5','6','B'],['7','8','9','C'],['*','0','#','D']];
-                ctx.font = "bold 8px monospace"; ctx.textAlign = "center";
                 for (let r = 0; r < 4; r++) {
                     for (let c = 0; c < 4; c++) {
                         const kx = wx + 10 + c * 24, ky = wy + 10 + r * 26;
                         drawTopQuad3D(kx, ky, kx + 19, ky + 20, 18.5, c === 3 ? "#b71c1c" : "#1565c0", "#90caf9", 0.8);
-                        const kp = project3D(kx + 9.5, ky + 13, 19);
-                        ctx.fillStyle = "#fff"; ctx.fillText(keys[r][c], kp.x, kp.y);
+                        drawRotatedText3D(keys[r][c], kx + 9.5, ky + 10, 19, "#ffffff", "bold 8.5px monospace");
                     }
                 }
                 const cp = project3D(wx + 55, wy + 59, 18);
@@ -2195,7 +2293,6 @@ void loop() {
             else if (part.type === "pir") {
                 const wx = cx - 34, wy = BB.wy + 75;
                 draw3DBox(wx, wy, 68, 54, 12, 18, "#2e7d32", "#1b5e20", "#0d3b12", "#66bb6a");
-                // Fresnel kubbe üst yüzey merkezinde 3B olarak
                 drawTopCircle3D(wx + 34, wy + 27, 24, 22, simState.pirMotion ? "#ffccbc" : "#f5f5f5", "#bdbdbd", 1.5);
                 drawTopCircle3D(wx + 34, wy + 27, 27, 14, "#ffffff", "#e0e0e0", 1);
                 const cp = project3D(wx + 34, wy + 27, 24);
@@ -2211,7 +2308,6 @@ void loop() {
             else if (part.type === "dcmotor") {
                 const wx = cx - 35, wy = BB.wy + 78;
                 draw3DBox(wx, wy, 70, 48, 12, 36, "#ffd600", "#fbc02d", "#f57f17", "#f57f17");
-                // Dönen motor tekerleği/diski 3B üst/yan eksende
                 if (simState.motDir !== 0) animAngle += simState.motDir * (simState.motPwm / 255) * 0.14;
                 drawTopCircle3D(wx + 52, wy + 24, 37, 18, "#eceff1", "#37474f", 1.5);
                 const p1 = project3D(wx + 52 + Math.cos(animAngle)*16, wy + 24 + Math.sin(animAngle)*16, 37.5);
@@ -2223,12 +2319,44 @@ void loop() {
             }
             else if (part.type === "uln2003") {
                 const wx = cx - 32, wy = BB.wy + 76;
-                draw3DBox(wx, wy, 64, 56, 12, 18, "#1565c0", "#0d47a1", "#082d6b", "#64b5f6");
+                // Sürücü giriş pinlerinin breadboard'a teması
+                for (let i = 0; i < 4; i++) {
+                    const pH = getHolePos3D(6 + i, "d", 12), pM = getHolePos3D(6 + i, "d", 16);
+                    ctx.strokeStyle = "#ffd600"; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(pH.x, pH.y); ctx.lineTo(pM.x, pM.y); ctx.stroke();
+                }
+                draw3DBox(wx, wy, 64, 56, 13, 18, "#1565c0", "#0d47a1", "#082d6b", "#64b5f6");
                 draw3DBox(wx + 16, wy + 14, 32, 16, 18, 22, "#212121", "#111", "#000", "#424242");
+                // Sağ taraftaki beyaz JST 5-pin motor çıkış konnektörü
+                draw3DBox(wx + 50, wy + 14, 12, 28, 18, 23, "#f5f5f5", "#cfd8dc", "#90a4ae", "#455a64");
                 const cp = project3D(wx + 32, wy + 28, 20);
                 hitboxes.push({ x: cp.x - 34, y: cp.y - 28, w: 68, h: 56, title: part.name, sub: part.info, hint: "Step Motor Sürücü Kartı" });
             }
             else if (part.type === "stepper") {
+                // DÜZELTİLDİ: ULN2003 sürücü ile Step Motor arasındaki 5 renkli bağlantı kablosu demeti!
+                const drvWx = BB.wx + 28 + (8 - 1) * BB.pitch + 24;
+                const motWx = cx - 24;
+                const phaseColors = ["#2979ff", "#f48fb1", "#ffd600", "#ff9100", "#e60000"];
+
+                // Motor tarafı bağlantı kutusu (mavi kapak)
+                draw3DBox(cx - 28, BB.wy + 92, 16, 24, 12, 24, "#1976d2", "#0d47a1", "#082d6b", "#64b5f6");
+
+                phaseColors.forEach((col, idx) => {
+                    const wyLine = BB.wy + 93 + idx * 4.8;
+                    const pStart = project3D(drvWx, wyLine, 21);
+                    const pMid1 = project3D(drvWx + 38, wyLine, 34 + idx * 1.5);
+                    const pMid2 = project3D(motWx - 35, wyLine, 34 + idx * 1.5);
+                    const pEnd = project3D(motWx, wyLine, 21);
+
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 2.6;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(pStart.x, pStart.y);
+                    ctx.bezierCurveTo(pMid1.x, pMid1.y, pMid2.x, pMid2.y, pEnd.x, pEnd.y);
+                    ctx.stroke();
+                });
+
                 drawTopCircle3D(cx, BB.wy + 104, 28, 28, "#b0bec5", "#546e7a", 2);
                 drawTopCircle3D(cx, BB.wy + 104, 29, 8, "#ffd600", "#f57f17", 1.5);
                 const rad = (simState.stepAngle - 90) * Math.PI / 180;
@@ -2240,18 +2368,73 @@ void loop() {
             }
             else if (part.type === "irrecv") {
                 const wx = cx - 14, wy = BB.wy + 95;
-                draw3DBox(wx, wy, 28, 22, 12, 30, "#37474f", "#263238", "#111", "#78909c");
+                for (let i = 0; i < 3; i++) {
+                    const pH = getHolePos3D(5 + i, "d", 12), pM = getHolePos3D(5 + i, "d", 16);
+                    ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(pH.x, pH.y); ctx.lineTo(pM.x, pM.y); ctx.stroke();
+                }
+                draw3DBox(wx, wy, 28, 22, 14, 30, "#37474f", "#263238", "#111", "#78909c");
                 drawTopCircle3D(wx + 14, wy + 11, 30.5, 8, "#111", "#90a4ae", 1);
                 const cp = project3D(wx + 14, wy + 11, 24);
                 hitboxes.push({ x: cp.x - 18, y: cp.y - 20, w: 36, h: 40, title: part.name, sub: `Son Komut: ${simState.irLastCmd}`, hint: "Alttan kumanda tuşlarına basın" });
             }
             else if (part.type === "soil") {
-                const wx = cx - 22, wy = BB.wy + 68;
-                draw3DBox(wx, wy, 44, 28, 12, 18, "#b71c1c", "#7f0000", "#4a0000", "#ef5350");
-                drawTopQuad3D(wx + 8, wy + 28, wx + 17, wy + 78, 15, "#ffd600", "#f57f17", 1);
-                drawTopQuad3D(wx + 27, wy + 28, wx + 36, wy + 78, 15, "#ffd600", "#f57f17", 1);
-                const cp = project3D(wx + 22, wy + 42, 18);
-                hitboxes.push({ x: cp.x - 24, y: cp.y - 36, w: 48, h: 72, partType: "soil", title: part.name, sub: `Toprak Nemi: %${simState.soilPct}`, hint: "🖱️ Sürükleyerek nem oranını değiştirin" });
+                // DÜZELTİLDİ: Harici Saksı ve Çiçek içinde Toprak Nemi Sensörü + Kablo Bağlantısı!
+                const potX = cx;
+                const potY = BB.wy + 355;
+
+                // Saksı tabağı ve gövdesi
+                drawTopCircle3D(potX, potY, 2, 46, "#6d2914", "#3e160a", 1.5);
+                draw3DBox(potX - 38, potY - 32, 76, 64, 2, 34, "#b84a27", "#8d3519", "#6d2914", "#4e1d0d");
+                // Saksı üst çerçeve dudağı
+                draw3DBox(potX - 42, potY - 36, 84, 72, 30, 37, "#c8532d", "#9c3c1d", "#7a2e16", "#4e1d0d");
+                // İçindeki koyu organik toprak
+                drawTopQuad3D(potX - 35, potY - 29, potX + 35, potY + 29, 36.2, "#3e2723", "#261613", 1);
+
+                // Saksının sol tarafında canlı yeşil çiçek / bitki
+                const plantX = potX - 16, plantY = potY - 6;
+                const stemB = project3D(plantX, plantY, 36), stemT = project3D(plantX, plantY, 64);
+                ctx.strokeStyle = "#2e7d32"; ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.moveTo(stemB.x, stemB.y); ctx.lineTo(stemT.x, stemT.y); ctx.stroke();
+                drawTopCircle3D(plantX - 11, plantY - 5, 52, 9, "#43a047", "#1b5e20", 1.2);
+                drawTopCircle3D(plantX + 10, plantY + 6, 56, 9, "#66bb6a", "#1b5e20", 1.2);
+                drawTopCircle3D(plantX - 4, plantY + 9, 61, 8, "#81c784", "#2e7d32", 1.2);
+                drawTopCircle3D(plantX, plantY, 65, 6, "#ffca28", "#f57f17", 1.2); // Çiçek tomurcuğu
+
+                // Toprağa batırılmış Toprak Nemi Sensör Probu (sağ tarafta)
+                const sensX = potX + 12, sensY = potY + 2;
+                // Toprağa giren altın uçlar
+                drawTopQuad3D(sensX - 11, sensY - 4, sensX - 4, sensY + 4, 37, "#ffd600", "#f57f17", 1);
+                drawTopQuad3D(sensX + 4, sensY - 4, sensX + 11, sensY + 4, 37, "#ffd600", "#f57f17", 1);
+                // Topraktan yukarı çıkan kırmızı sensör gövdesi
+                draw3DBox(sensX - 15, sensY - 6, 30, 12, 36, 62, "#c62828", "#8e0000", "#5c0000", "#ef5350");
+
+                // Sensör tepesinden Breadboard deliklerine (col 5, 6, 7 - row j) giden kablolar
+                const sensorWires = [
+                    { dx: -9, col: 5, color: "#e60000" }, // VCC
+                    { dx:  0, col: 6, color: "#222222" }, // GND
+                    { dx:  9, col: 7, color: "#ffd600" }  // AO Sinyal
+                ];
+                sensorWires.forEach((sw, i) => {
+                    const pStart = project3D(sensX + sw.dx, sensY, 62);
+                    const pArc1 = project3D(sensX + sw.dx, sensY - 28, 72 + i * 3);
+                    const bbHole = getHolePos3D(sw.col, "j", 12);
+                    const bbLift = getHolePos3D(sw.col, "j", 32 + i * 3);
+
+                    ctx.strokeStyle = sw.color;
+                    ctx.lineWidth = 2.8;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(pStart.x, pStart.y);
+                    ctx.bezierCurveTo(pArc1.x, pArc1.y, bbLift.x, bbLift.y, bbHole.x, bbHole.y);
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#111";
+                    ctx.fillRect(bbHole.x - 2.5, bbHole.y - 4, 5, 7);
+                });
+
+                const cp = project3D(potX, potY, 45);
+                hitboxes.push({ x: cp.x - 45, y: cp.y - 42, w: 90, h: 80, partType: "soil", title: part.name, sub: `Saksı Toprak Nemi: %${simState.soilPct}`, hint: "🖱️ Sürükleyerek nem oranını değiştirin" });
             }
             else if (part.type === "mq2") {
                 drawTopCircle3D(cx, BB.wy + 104, 26, 20, "#cfd8dc", "#546e7a", 2);
@@ -2299,7 +2482,12 @@ void loop() {
             else if (part.type === "dht") {
                 const wx = cx - 20, wy = BB.wy + 76;
                 const wh = 22, frontY = wy + wh;
-                draw3DBox(wx, wy, 42, wh, 12, 42, "#039be5", "#0277bd", "#01579b", "#01579b");
+                for (let i = 0; i < 3; i++) {
+                    const pH = getHolePos3D(5 + i, "d", 12), pM = getHolePos3D(5 + i, "d", 15);
+                    ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(pH.x, pH.y); ctx.lineTo(pM.x, pM.y); ctx.stroke();
+                }
+                draw3DBox(wx, wy, 42, wh, 14, 42, "#039be5", "#0277bd", "#01579b", "#01579b");
                 const dFront = project3D(wx + 21, frontY, 27).depth, dBack = project3D(wx + 21, wy, 27).depth;
                 if (dFront > dBack) {
                     for (let gx = 9; gx <= 33; gx += 8) {
@@ -2384,8 +2572,10 @@ void loop() {
                 const sortedParts = [...proj.boardParts].sort((a, b) => {
                     const colA = a.col || ((a.col1 + a.col2) / 2);
                     const colB = b.col || ((b.col1 + b.col2) / 2);
-                    const dA = project3D(BB.wx + 28 + (colA - 1) * BB.pitch, BB.wy + 130, 20).depth;
-                    const dB = project3D(BB.wx + 28 + (colB - 1) * BB.pitch, BB.wy + 130, 20).depth;
+                    const wyA = a.type === 'soil' ? BB.wy + 355 : BB.wy + 130;
+                    const wyB = b.type === 'soil' ? BB.wy + 355 : BB.wy + 130;
+                    const dA = project3D(BB.wx + 28 + (colA - 1) * BB.pitch, wyA, 20).depth;
+                    const dB = project3D(BB.wx + 28 + (colB - 1) * BB.pitch, wyB, 20).depth;
                     return dA - dB;
                 });
                 sortedParts.forEach(part => drawComponent3D(part));
@@ -2717,43 +2907,43 @@ void loop() {
                 pctx.fillText(isEsp ? "GPIO34" : "A0 (GAS)", 236, 155);
                 pctx.fillText(isEsp ? "GPIO2" : "D13", 236, 285);
                 pctx.beginPath(); pctx.moveTo(245, 150); pctx.lineTo(410, 150); pctx.stroke();
-                drawProteusModuleBox(pctx, 410, 105, 220, 95, "U2: MQ-2 GAZ SENSOR", `DEGER: ${simState.gasPpm} PPM`, "ESIK: 400 PPM", "+5V");
+                drawProteusModuleBox(pctx, 410, 105, 220, 95, "U2: MQ-2 GAS SENSOR", `SEVIYE: ${simState.gasPpm} PPM`, simState.gasPpm > 400 ? "ESIK ASILDI!" : "NORMAL", "+5V");
                 const al = simState.gasPpm > 400;
                 pctx.beginPath(); pctx.moveTo(245, 280); pctx.lineTo(350, 280); pctx.stroke();
                 drawLogicSquare(pctx, 253, 280, al);
                 drawProteusResistor(pctx, 350, 280, 520, 280, "R1", "220R");
                 pctx.beginPath(); pctx.moveTo(520, 280); pctx.lineTo(660, 280); pctx.lineTo(660, 295); pctx.stroke();
-                drawProteusLed(pctx, 660, 307, "red", al ? 1 : 0, "D1: GAZ ALARM");
+                drawProteusLed(pctx, 660, 307, "red", al ? 1 : 0, "D1: ALARM");
                 drawProteusGround(pctx, 660, 330);
             }
             else if (activeId === 10) {
                 pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
-                pctx.fillText("VRx / VRy", 236, 155);
-                pctx.fillText("PAN / TILT", 236, 285);
+                pctx.fillText(isEsp ? "G34/G35" : "A0 / A1", 236, 155);
+                pctx.fillText(isEsp ? "G13/G12" : "D9 / D10", 236, 265);
                 pctx.beginPath(); pctx.moveTo(245, 150); pctx.lineTo(410, 150); pctx.stroke();
-                drawProteusModuleBox(pctx, 410, 105, 220, 95, "JOY1: 2-AXIS JOYSTICK", `X: ${simState.joyX}° | Y: ${simState.joyY}°`, "ANALOG POT", vccTxt);
-                pctx.beginPath(); pctx.moveTo(245, 280); pctx.lineTo(410, 280); pctx.stroke();
-                drawProteusModuleBox(pctx, 410, 245, 220, 85, "M1 & M2: PAN-TILT", `PAN: ${simState.joyX}°`, `TILT: ${simState.joyY}°`, "+5V");
+                drawProteusModuleBox(pctx, 410, 105, 220, 90, "JOY1: 2-AXIS JOYSTICK", `VRx: ${simState.joyX}° | VRy: ${simState.joyY}°`, "ANALOG X-Y", vccTxt);
+                pctx.beginPath(); pctx.moveTo(245, 260); pctx.lineTo(410, 260); pctx.stroke();
+                drawProteusModuleBox(pctx, 410, 235, 220, 80, "M1/M2: PAN-TILT SERVO", `PAN: ${simState.joyX}° | TILT: ${simState.joyY}°`, "50Hz PWM", "+5V");
             }
             else if (activeId === 11) {
                 pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
                 pctx.fillText("SPI BUS", 236, 155);
-                pctx.fillText(isEsp ? "GPIO2/4" : "D4/D5", 236, 285);
+                pctx.fillText(isEsp ? "GPIO2" : "D4 (OK)", 236, 285);
                 pctx.beginPath(); pctx.moveTo(245, 150); pctx.lineTo(410, 150); pctx.stroke();
-                const stTxt = simState.rfidState === 1 ? "UID: A4-9F (OK)" : (simState.rfidState === 2 ? "UID: FF-12 (RED)" : "KART BEKLENIYOR");
-                drawProteusModuleBox(pctx, 410, 105, 220, 95, "U2: MFRC522 RFID", "13.56 MHz SPI", stTxt, "+3.3V");
+                drawProteusModuleBox(pctx, 410, 105, 220, 95, "U2: MFRC522 RFID", "13.56 MHz SPI", simState.rfidState===1?"UID: ONAYLANDI":"KART BEKLENIYOR", "+3.3V");
                 pctx.beginPath(); pctx.moveTo(245, 280); pctx.lineTo(350, 280); pctx.stroke();
+                drawLogicSquare(pctx, 253, 280, simState.rfidState === 1);
                 drawProteusResistor(pctx, 350, 280, 520, 280, "R1", "220R");
                 pctx.beginPath(); pctx.moveTo(520, 280); pctx.lineTo(660, 280); pctx.lineTo(660, 295); pctx.stroke();
-                drawProteusLed(pctx, 660, 307, simState.rfidState === 2 ? "red" : "green", simState.rfidState > 0 ? 1 : 0, "KAPI DURUM");
+                drawProteusLed(pctx, 660, 307, "green", simState.rfidState === 1 ? 1 : 0, "D1: GECIS");
                 drawProteusGround(pctx, 660, 330);
             }
             else if (activeId === 12) {
                 pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
-                pctx.fillText("I2C (0x68)", 236, 155);
+                pctx.fillText(isEsp ? "G21/G22" : "A4 / A5", 236, 155);
                 pctx.fillText(isEsp ? "GPIO2" : "D13", 236, 285);
                 pctx.beginPath(); pctx.moveTo(245, 150); pctx.lineTo(410, 150); pctx.stroke();
-                drawProteusModuleBox(pctx, 410, 105, 220, 95, "U2: DS3231 RTC", `SAAT: ${String(simState.rtcHour).padStart(2,'0')}:00`, "CR2032 YEDEK PIL", vccTxt);
+                drawProteusModuleBox(pctx, 410, 105, 220, 95, "U2: DS3231 RTC (0x68)", `SAAT: ${String(simState.rtcHour).padStart(2,'0')}:00`, "CR2032 YEDEK PIL", vccTxt);
                 const act = simState.rtcHour >= 8 && simState.rtcHour < 18;
                 pctx.beginPath(); pctx.moveTo(245, 280); pctx.lineTo(350, 280); pctx.stroke();
                 drawLogicSquare(pctx, 253, 280, act);
@@ -2764,25 +2954,24 @@ void loop() {
             }
             else if (activeId === 13) {
                 pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
-                pctx.fillText("I2C (0x76)", 236, 155);
+                pctx.fillText(isEsp ? "G21/G22" : "A4 / A5", 236, 155);
                 pctx.fillText(isEsp ? "GPIO2" : "D13", 236, 285);
                 pctx.beginPath(); pctx.moveTo(245, 150); pctx.lineTo(410, 150); pctx.stroke();
-                const alt = Math.round((1013.25 - simState.bmpHpa) * 8.43);
-                drawProteusModuleBox(pctx, 410, 105, 220, 95, "U2: BOSCH BMP280", `BASINC: ${simState.bmpHpa} hPa`, `RAKIM: ${alt} m`, "+3.3V");
-                const al = simState.bmpHpa < 995;
+                drawProteusModuleBox(pctx, 410, 105, 220, 95, "U2: BMP280 (0x76)", `BASINC: ${simState.bmpHpa} hPa`, "PIEZOREZISTIF", "+3.3V");
+                const lowP = simState.bmpHpa < 995;
                 pctx.beginPath(); pctx.moveTo(245, 280); pctx.lineTo(350, 280); pctx.stroke();
-                drawLogicSquare(pctx, 253, 280, al);
+                drawLogicSquare(pctx, 253, 280, lowP);
                 drawProteusResistor(pctx, 350, 280, 520, 280, "R1", "220R");
                 pctx.beginPath(); pctx.moveTo(520, 280); pctx.lineTo(660, 280); pctx.lineTo(660, 295); pctx.stroke();
-                drawProteusLed(pctx, 660, 307, "blue", al ? 1 : 0, "D1: FIRTINA");
+                drawProteusLed(pctx, 660, 307, "blue", lowP ? 1 : 0, "D1: UYARI");
                 drawProteusGround(pctx, 660, 330);
             }
             else if (activeId === 14) {
                 pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
-                pctx.fillText(isEsp ? "GPIO34" : "A0 (ACS)", 236, 155);
+                pctx.fillText(isEsp ? "GPIO34" : "A0 (OUT)", 236, 155);
                 pctx.fillText(isEsp ? "GPIO2" : "D13", 236, 285);
                 pctx.beginPath(); pctx.moveTo(245, 150); pctx.lineTo(410, 150); pctx.stroke();
-                drawProteusModuleBox(pctx, 410, 105, 220, 95, "U2: ACS712-05B", `AKIM: ${simState.acsAmp.toFixed(2)} A`, `GUC: ${Math.round(simState.acsAmp*220)} W`, "+5V");
+                drawProteusModuleBox(pctx, 410, 105, 220, 95, "U2: ACS712-05B", `AKIM: ${simState.acsAmp.toFixed(2)} A`, "185 mV/A HALL-EFFECT", "+5V");
                 const oc = simState.acsAmp > 3.5;
                 pctx.beginPath(); pctx.moveTo(245, 280); pctx.lineTo(350, 280); pctx.stroke();
                 drawLogicSquare(pctx, 253, 280, oc);
@@ -2793,10 +2982,10 @@ void loop() {
             }
             else if (activeId === 15) {
                 pctx.fillStyle = "#111"; pctx.textAlign = "right"; pctx.font = "bold 12px Consolas, monospace";
-                pctx.fillText("DHT11 + ACS", 236, 155);
-                pctx.fillText(isEsp ? "GPIO19" : "D7 (RL1)", 236, 285);
+                pctx.fillText(isEsp ? "G4 / G34" : "D2 / A0", 236, 155);
+                pctx.fillText(isEsp ? "GPIO19" : "D7 (RLY)", 236, 285);
                 pctx.beginPath(); pctx.moveTo(245, 150); pctx.lineTo(410, 150); pctx.stroke();
-                drawProteusModuleBox(pctx, 410, 105, 240, 95, "KOMPRESOR SENSORLER", `ISI: ${simState.compTemp}°C | AKIM: ${simState.compAmp.toFixed(1)}A`, simState.compFault ? "DURUM: ARIZA KILIDI!" : "DURUM: NORMAL", vccTxt);
+                drawProteusModuleBox(pctx, 410, 105, 230, 95, "SENSOR FUZYON (DHT+ACS)", `${simState.compTemp}°C | ${simState.compAmp.toFixed(1)}A`, simState.compFault ? "FAULT LATCHED!" : "SISTEM SAGLAM", vccTxt);
                 pctx.beginPath(); pctx.moveTo(245, 280); pctx.lineTo(350, 280); pctx.stroke();
                 drawLogicSquare(pctx, 253, 280, !simState.compFault);
                 drawProteusResistor(pctx, 350, 280, 520, 280, "R1", "220R");
