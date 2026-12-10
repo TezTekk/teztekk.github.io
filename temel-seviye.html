@@ -1246,30 +1246,34 @@ void loop() {
         /* =========================================================================
            ORTAK CANLI DURUM (3B SAHNE + ALT PANEL + PROTEUS TAM SENKRON)
            ========================================================================= */
-        let simState = {
-            blinkOn: true,
-            trafficPhase: 0,
-            btnPressed: false,
-            potVal: 512,
-            pwmDuty: 65,
-            ldrVal: 720,
-            rgbR: 255, rgbG: 0, rgbB: 180,
-            buzzerOn: false,
-            servoDeg: 90,
-            distCm: 35,
-            dhtTemp: 24, dhtHum: 48,
-            uartOn: false,
-            vuLevel: 3,
-            eStop: false,
-            parkDist: 30
-        };
+        function createDefaultSimState() {
+            return {
+                blinkOn: true,
+                trafficPhase: 0,
+                btnPressed: false,
+                potVal: 512,
+                pwmDuty: 65,
+                ldrVal: 720,
+                rgbR: 255, rgbG: 0, rgbB: 180,
+                buzzerOn: false,
+                servoDeg: 90,
+                distCm: 35,
+                dhtTemp: 24, dhtHum: 48,
+                uartOn: false,
+                vuLevel: 3,
+                eStop: false,
+                parkDist: 30
+            };
+        }
 
+        let simState = createDefaultSimState();
         let activeId = 1;
         let currentMcu = 'arduino';
         let loopTimer = null;
         let hoveredHitbox = null;
         let activeDragPart = null;
         let hitboxes = [];
+        let s1Auto = true;
 
         const projectSelect = document.getElementById('projectSelect');
         const numStrip = document.getElementById('numStrip');
@@ -1302,24 +1306,22 @@ void loop() {
         }
 
         function loadProject(id) {
-            activeId = parseInt(id, 10);
+            const parsedId = parseInt(id, 10);
+            const p = projectsData.find(x => x.id === parsedId) || projectsData[0];
+            activeId = p.id;
             projectSelect.value = activeId;
 
-            projectsData.forEach(p => {
-                document.getElementById(`pill-${p.id}`).classList.toggle('active', p.id === activeId);
+            projectsData.forEach(item => {
+                const pillEl = document.getElementById(`pill-${item.id}`);
+                if (pillEl) pillEl.classList.toggle('active', item.id === activeId);
             });
 
             if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+            simState = createDefaultSimState();
+            hoveredHitbox = null;
+            activeDragPart = null;
+            tooltipEl.style.display = 'none';
 
-            simState = {
-                blinkOn: true, trafficPhase: 0, btnPressed: false,
-                potVal: 512, pwmDuty: 65, ldrVal: 720,
-                rgbR: 255, rgbG: 0, rgbB: 180, buzzerOn: false,
-                servoDeg: 90, distCm: 35, dhtTemp: 24, dhtHum: 48,
-                uartOn: false, vuLevel: 3, eStop: false, parkDist: 30
-            };
-
-            const p = projectsData.find(x => x.id === activeId);
             const isEsp = currentMcu === 'esp32';
             const pins = isEsp ? p.espPins : p.arduinoPins;
             const code = isEsp ? p.espCode : p.arduinoCode;
@@ -1432,6 +1434,7 @@ void loop() {
                 </div>
             `;
 
+            fitCanvas();
             initSimBehavior(p.id);
         }
 
@@ -1452,7 +1455,7 @@ void loop() {
             switch(id) {
                 case 1:
                     return `<div class="sim-row"><span>DİJİTAL ÇIKIŞ: <strong id="s1-t" style="color:#00e676;">HIGH (+V)</strong></span>
-                            <button class="sim-btn active-btn" onclick="s1Toggle()">Otomatik Blink Durdur / Başlat</button></div>`;
+                            <button class="sim-btn active-btn" id="s1-btn" onclick="s1Toggle()">Otomatik Blink Durdur</button></div>`;
                 case 2:
                     return `<div class="sim-row"><span>TRAFİK FAZI: <strong id="s2-t" style="color:#ff5252;">KIRMIZI (DUR)</strong></span>
                             <button class="sim-btn" onclick="s2Next()">Sonraki Faza Geç →</button></div>`;
@@ -1473,7 +1476,7 @@ void loop() {
                             <div><button class="sim-btn" onclick="s7Preset(255,0,0)">Kırmızı</button> <button class="sim-btn" onclick="s7Preset(0,255,180)">Turkuaz</button> <button class="sim-btn" onclick="s7Preset(255,200,0)">Altın</button></div></div>`;
                 case 8:
                     return `<div class="sim-row"><span>BUZZER DURUMU: <strong id="s8-t">SESSİZ</strong></span>
-                            <button class="sim-btn active-btn" onmousedown="s8Beep(true)" onmouseup="s8Beep(false)">🔊 Alarm Çal (Basılı Tut)</button></div>`;
+                            <button class="sim-btn active-btn" onmousedown="s8Beep(true)" onmouseup="s8Beep(false)" onmouseleave="s8Beep(false)">🔊 Alarm Çal (Basılı Tut)</button></div>`;
                 case 9:
                     return `<div class="sim-row"><span>SERVO AÇISI: <strong id="s9-t">90°</strong></span>
                             <div><button class="sim-btn" onclick="s9Angle(0)">0°</button> <button class="sim-btn" onclick="s9Angle(90)">90°</button> <button class="sim-btn" onclick="s9Angle(180)">180°</button></div></div>`;
@@ -1498,7 +1501,6 @@ void loop() {
             }
         }
 
-        let s1Auto = true;
         function initSimBehavior(id) {
             if (id === 1) {
                 s1Auto = true;
@@ -1513,7 +1515,11 @@ void loop() {
             }
         }
 
-        function s1Toggle() { s1Auto = !s1Auto; }
+        function s1Toggle() {
+            s1Auto = !s1Auto;
+            const btn = document.getElementById('s1-btn');
+            if (btn) btn.textContent = s1Auto ? 'Otomatik Blink Durdur' : 'Otomatik Blink Başlat';
+        }
         function s2Next() {
             simState.trafficPhase = (simState.trafficPhase + 1) % 4;
             const labels = ['KIRMIZI (DUR)', 'KIRMIZI + SARI (HAZIRLAN)', 'YEŞİL (GEÇ)', 'SARI (YAVAŞLA)'];
@@ -1522,12 +1528,12 @@ void loop() {
             if (t) { t.textContent = labels[simState.trafficPhase]; t.style.color = cols[simState.trafficPhase]; }
         }
         function s3Press(st) {
-            simState.btnPressed = st;
+            simState.btnPressed = Boolean(st);
             const t = document.getElementById('s3-t');
-            if (t) { t.textContent = st ? 'BASILDI (LOW -> LED YANIYOR)' : 'BIRAKILDI (HIGH)'; t.style.color = st ? '#00e676' : '#f5f5f5'; }
+            if (t) { t.textContent = simState.btnPressed ? 'BASILDI (LOW -> LED YANIYOR)' : 'BIRAKILDI (HIGH)'; t.style.color = simState.btnPressed ? '#00e676' : '#f5f5f5'; }
         }
         function s4Pot(v) {
-            v = Math.max(0, Math.min(1023, Math.round(Number(v)))); simState.potVal = v;
+            v = Math.max(0, Math.min(1023, Math.round(Number(v) || 0))); simState.potVal = v;
             const max = currentMcu === 'esp32' ? 4095 : 1023;
             const disp = currentMcu === 'esp32' ? Math.round((v / 1023) * 4095) : v;
             const volt = ((v / 1023) * (currentMcu === 'esp32' ? 3.3 : 5.0)).toFixed(2);
@@ -1536,13 +1542,13 @@ void loop() {
             if (sl) sl.value = v;
         }
         function s5Pwm(v) {
-            v = Math.max(0, Math.min(100, Math.round(Number(v)))); simState.pwmDuty = v;
+            v = Math.max(0, Math.min(100, Math.round(Number(v) || 0))); simState.pwmDuty = v;
             const t = document.getElementById('s5-t'), sl = document.getElementById('s5-sl');
             if (t) t.textContent = `%${v} (${Math.round(v*2.55)} / 255)`;
             if (sl) sl.value = v;
         }
         function s6Ldr(v) {
-            v = Math.max(50, Math.min(1000, Math.round(Number(v)))); simState.ldrVal = v;
+            v = Math.max(50, Math.min(1000, Math.round(Number(v) || 50))); simState.ldrVal = v;
             const dark = v < 450;
             const t = document.getElementById('s6-t'), sl = document.getElementById('s6-sl');
             if (t) { t.textContent = `${v} Lux (${dark ? 'KARANLIK -> LAMBA YANDI' : 'GÜNDÜZ'})`; t.style.color = dark ? '#ffd600' : '#00e676'; }
@@ -1555,9 +1561,9 @@ void loop() {
             if (t) { t.textContent = hex; t.style.color = hex; }
         }
         function s8Beep(st) {
-            simState.buzzerOn = st;
+            simState.buzzerOn = Boolean(st);
             const t = document.getElementById('s8-t');
-            if (t) { t.textContent = st ? '🔊 ÇALIYOR (1200 Hz)' : 'SESSİZ'; t.style.color = st ? '#ff9100' : '#f5f5f5'; }
+            if (t) { t.textContent = simState.buzzerOn ? '🔊 ÇALIYOR (1200 Hz)' : 'SESSİZ'; t.style.color = simState.buzzerOn ? '#ff9100' : '#f5f5f5'; }
         }
         function s9Angle(deg) {
             simState.servoDeg = deg;
@@ -1565,14 +1571,14 @@ void loop() {
             if (t) t.textContent = `${deg}°`;
         }
         function s10Dist(cm) {
-            cm = Math.max(3, Math.min(100, Math.round(Number(cm)))); simState.distCm = cm;
+            cm = Math.max(3, Math.min(100, Math.round(Number(cm) || 3))); simState.distCm = cm;
             const al = cm < 20;
             const t = document.getElementById('s10-t'), sl = document.getElementById('s10-sl');
             if (t) { t.textContent = `${cm} cm (${al ? '⚠️ ÇOK YAKIN!' : 'GÜVENLİ'})`; t.style.color = al ? '#ff5252' : '#00e676'; }
             if (sl) sl.value = cm;
         }
         function s11Temp(temp) {
-            temp = Math.max(10, Math.min(45, Math.round(Number(temp)))); simState.dhtTemp = temp;
+            temp = Math.max(10, Math.min(45, Math.round(Number(temp) || 10))); simState.dhtTemp = temp;
             const hot = temp > 30;
             const t = document.getElementById('s11-t'), sl = document.getElementById('s11-sl');
             if (t) { t.textContent = `${temp}°C | %48 Nem ${hot ? '🔥 YÜKSEK ISI!' : ''}`; t.style.color = hot ? '#ff5252' : '#f5f5f5'; }
@@ -1584,7 +1590,7 @@ void loop() {
             if (t) { t.textContent = simState.uartOn ? "RX: '1' -> LED AKTİF" : "RX: '0' -> LED KAPALI"; t.style.color = simState.uartOn ? '#00e676' : '#ff5252'; }
         }
         function s13Vu(lv) {
-            lv = Math.max(0, Math.min(5, Math.round(Number(lv)))); simState.vuLevel = lv;
+            lv = Math.max(0, Math.min(5, Math.round(Number(lv) || 0))); simState.vuLevel = lv;
             const t = document.getElementById('s13-t'), sl = document.getElementById('s13-sl');
             if (t) t.textContent = `${lv} / 5 LED AKTİF`;
             if (sl) sl.value = lv;
@@ -1595,7 +1601,7 @@ void loop() {
             if (t) { t.textContent = simState.eStop ? '🛑 ACİL DURDURULDU (ISR)' : 'ÇALIŞIYOR (RUN)'; t.style.color = simState.eStop ? '#ff5252' : '#00e676'; }
         }
         function s15Park(cm) {
-            cm = Math.max(4, Math.min(60, Math.round(Number(cm)))); simState.parkDist = cm;
+            cm = Math.max(4, Math.min(60, Math.round(Number(cm) || 4))); simState.parkDist = cm;
             const open = cm < 15;
             const t = document.getElementById('s15-t'), sl = document.getElementById('s15-sl');
             if (t) { t.textContent = `${cm} cm (${open ? 'BARİYER AÇIK - GEÇ' : 'BARİYER KAPALI'})`; t.style.color = open ? '#00e676' : '#ff5252'; }
@@ -1623,7 +1629,8 @@ void loop() {
 
         function updateTelemetry() {
             const deg = ((Math.round(camYaw) % 360) + 360) % 360;
-            document.getElementById('boardTelemetry').textContent = `AÇI: ${deg}° | ZOOM: %${Math.round(zoom*100)} | 3B + PANEL + PROTEUS TAM SENKRON`;
+            const el = document.getElementById('boardTelemetry');
+            if (el) el.textContent = `AÇI: ${deg}° | ZOOM: %${Math.round(zoom*100)} | 3B + PANEL + PROTEUS TAM SENKRON`;
         }
         function rotateYaw(deltaDeg) { camYaw += deltaDeg; updateTelemetry(); }
         function adjustZoom(d) { zoom = Math.min(2.2, Math.max(0.6, zoom + d)); updateTelemetry(); }
@@ -1753,7 +1760,7 @@ void loop() {
             botVCC: 278, botGND: 294
         };
         function getHolePos3D(col, row, z = 12) {
-            return project3D(BB.wx + 28 + (col - 1) * BB.pitch, BB.wy + rowMap[row], z);
+            return project3D(BB.wx + 28 + (col - 1) * BB.pitch, BB.wy + (rowMap[row] ?? 140), z);
         }
 
         const ardWorldPins = {
@@ -1882,8 +1889,8 @@ void loop() {
             if (id === "ledY") return (simState.trafficPhase === 1 || simState.trafficPhase === 3) ? 1 : 0;
             if (id === "ledG") return simState.trafficPhase === 2 ? 1 : 0;
             if (id === "btnLed") return simState.btnPressed ? 1 : 0;
-            if (id === "potLed") return simState.potVal / 1023;
-            if (id === "pwmLed") return simState.pwmDuty / 100;
+            if (id === "potLed") return (simState.potVal || 0) / 1023;
+            if (id === "pwmLed") return (simState.pwmDuty || 0) / 100;
             if (id === "ldrLed") return simState.ldrVal < 450 ? 1 : 0;
             if (id === "usLed") return simState.distCm < 20 ? 1 : 0;
             if (id === "dhtLed") return simState.dhtTemp > 30 ? 1 : 0;
@@ -1927,7 +1934,7 @@ void loop() {
                 const midLegC = getHolePos3D(ledCol + 1, part.row, 22);
 
                 const midWx = BB.wx + 28 + ((ledCol + 0.5) - 1) * BB.pitch;
-                const midWy = BB.wy + rowMap[part.row];
+                const midWy = BB.wy + (rowMap[part.row] ?? 140);
                 const bodyBase = project3D(midWx, midWy, 25);
                 const topPos = project3D(midWx, midWy, 39);
 
@@ -1962,7 +1969,7 @@ void loop() {
                     { col: rgbColStart + 3, dx:  6 }
                 ];
                 const midWx = BB.wx + 28 + ((rgbColStart + 1.5) - 1) * BB.pitch;
-                const midWy = BB.wy + rowMap[part.row];
+                const midWy = BB.wy + (rowMap[part.row] ?? 140);
                 const bodyBase = project3D(midWx, midWy, 26);
                 const topPos = project3D(midWx, midWy, 41);
 
@@ -2128,7 +2135,7 @@ void loop() {
                 const pCor1 = project3D(mp.wx, corridorY, 26 + laneAbs * 4);
 
                 const bbWx = BB.wx + 28 + (w.bbCol - 1) * BB.pitch;
-                const bbWy = BB.wy + rowMap[w.bbRow];
+                const bbWy = BB.wy + (rowMap[w.bbRow] ?? 140);
                 const pCor2 = project3D(bbWx, corridorY, 26 + laneAbs * 4);
                 const pLift2 = project3D(bbWx, bbWy, 24 + laneAbs * 3.5);
                 const pEnd = project3D(bbWx, bbWy, 12);
@@ -2138,7 +2145,7 @@ void loop() {
                 ctx.lineTo(pCor1.x, pCor1.y); ctx.lineTo(pCor2.x, pCor2.y); ctx.lineTo(pLift2.x, pLift2.y); ctx.lineTo(pEnd.x, pEnd.y); ctx.stroke();
 
                 [pStart, pEnd].forEach(pt => { ctx.fillStyle = "#111"; ctx.fillRect(pt.x - 3, pt.y - 5, 6, 8); });
-            } else {
+            } else if (Array.isArray(w.bbFrom) && Array.isArray(w.bbTo)) {
                 const p1 = getHolePos3D(w.bbFrom[0], w.bbFrom[1], 12), p2 = getHolePos3D(w.bbTo[0], w.bbTo[1], 12);
                 const m1 = getHolePos3D(w.bbFrom[0], w.bbFrom[1], 17), m2 = getHolePos3D(w.bbTo[0], w.bbTo[1], 17);
                 ctx.strokeStyle = w.color; ctx.lineWidth = 2.8; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -2150,6 +2157,7 @@ void loop() {
         function renderCircuit() {
             try {
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                if (viewW < 320 || canvas.width === 0) fitCanvas();
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
                 ctx.clearRect(0, 0, viewW, viewH);
                 hitboxes = [];
@@ -2159,12 +2167,12 @@ void loop() {
                 for (let gy = 0; gy < viewH; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(viewW, gy); ctx.stroke(); }
 
                 ctx.save();
-                currentScaleFit = Math.min(1, viewW / 1150) * zoom;
+                currentScaleFit = Math.max(0.25, Math.min(1, viewW / 1150) * zoom);
                 ctx.translate(viewW / 2 + panX, viewH / 2 + panY);
                 ctx.scale(currentScaleFit, currentScaleFit);
                 ctx.translate(-575, -240);
 
-                const proj = projectsData.find(x => x.id === activeId);
+                const proj = projectsData.find(x => x.id === activeId) || projectsData[0];
                 const isEsp = currentMcu === 'esp32';
 
                 const mcuDepth = project3D(230, 210, 0).depth;
@@ -2380,7 +2388,7 @@ void loop() {
 
         function renderProteusSchematic() {
             const pCanvas = document.getElementById('proteusCanvas');
-            if (!pCanvas) return;
+            if (!pCanvas || !pCanvas.parentElement) return;
             const cssW = Math.max(320, pCanvas.parentElement.clientWidth);
             const cssH = 480;
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
