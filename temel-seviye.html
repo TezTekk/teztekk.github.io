@@ -633,7 +633,7 @@ void loop() {
                     { type: "resistor", col1: 7, row1: "c", col2: 11, row2: "c", ohms: "220Ω", name: "R1: 220Ω (Kırmızı Kanal)", info: "Kırmızı anot koruma direnci" },
                     { type: "resistor", col1: 8, row1: "d", col2: 13, row2: "d", ohms: "220Ω", name: "R2: 220Ω (Yeşil Kanal)", info: "Yeşil anot koruma direnci" },
                     { type: "resistor", col1: 9, row1: "b", col2: 14, row2: "b", ohms: "220Ω", name: "R3: 220Ω (Mavi Kanal)", info: "Mavi anot koruma direnci" },
-                    { type: "rgbled", col: 11, row: "e", id: "rgb1", name: "LED1: Ortak Katot RGB LED", info: "11e(R) | 12e(GND) | 13e(G) | 14e(B)" }
+                    { type: "rgbled", col1: 11, row: "e", id: "rgb1", name: "LED1: Ortak Katot RGB LED", info: "11e(R) | 12e(GND) | 13e(G) | 14e(B)" }
                 ],
                 wiresArduino: [
                     { mcuPin: "D9", bbCol: 7, bbRow: "c", color: "#e60000", lane: 1 },
@@ -1247,7 +1247,7 @@ void loop() {
            ORTAK CANLI DURUM (3B SAHNE + ALT PANEL + PROTEUS TAM SENKRON)
            ========================================================================= */
         let simState = {
-            blinkOn: false,
+            blinkOn: true,
             trafficPhase: 0,
             btnPressed: false,
             potVal: 512,
@@ -1291,7 +1291,7 @@ void loop() {
         });
 
         function escapeHtml(str) {
-            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
         function changeStep(delta) {
@@ -1302,7 +1302,7 @@ void loop() {
         }
 
         function loadProject(id) {
-            activeId = parseInt(id);
+            activeId = parseInt(id, 10);
             projectSelect.value = activeId;
 
             projectsData.forEach(p => {
@@ -1312,7 +1312,7 @@ void loop() {
             if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
 
             simState = {
-                blinkOn: false, trafficPhase: 0, btnPressed: false,
+                blinkOn: true, trafficPhase: 0, btnPressed: false,
                 potVal: 512, pwmDuty: 65, ldrVal: 720,
                 rgbR: 255, rgbG: 0, rgbB: 180, buzzerOn: false,
                 servoDeg: 90, distCm: 35, dhtTemp: 24, dhtHum: 48,
@@ -1418,7 +1418,7 @@ void loop() {
                     </div>
                 </div>
 
-                <!-- PROTEUS ISIS PROFESYONEL SCHEMATIC CAPTURE -->
+                <!-- PROTEUS ISIS ŞEMATİK PANELİ -->
                 <div class="proteus-section">
                     <div class="proteus-header">
                         <div class="proteus-badge"><span class="live-dot"></span> PROTEUS ISIS ŞEMATİK ÇİZİM (.DSN) — PROJE ${String(p.id).padStart(2,'0')} (IEEE/IEC STANDART)</div>
@@ -1437,7 +1437,10 @@ void loop() {
 
         function setMcu(mcu) { currentMcu = mcu; loadProject(activeId); }
         function copyCurrentCode(btn) {
-            navigator.clipboard.writeText(document.getElementById('activeCodeBlock').textContent);
+            const text = document.getElementById('activeCodeBlock').textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            }
             btn.textContent = 'Kopyalandı ✓';
             setTimeout(() => btn.textContent = 'Kodu Kopyala', 1500);
         }
@@ -1448,7 +1451,7 @@ void loop() {
         function buildSimUI(id) {
             switch(id) {
                 case 1:
-                    return `<div class="sim-row"><span>DİJİTAL ÇIKIŞ: <strong id="s1-t" style="color:var(--accent-red);">LOW (0V)</strong></span>
+                    return `<div class="sim-row"><span>DİJİTAL ÇIKIŞ: <strong id="s1-t" style="color:#00e676;">HIGH (+V)</strong></span>
                             <button class="sim-btn active-btn" onclick="s1Toggle()">Otomatik Blink Durdur / Başlat</button></div>`;
                 case 2:
                     return `<div class="sim-row"><span>TRAFİK FAZI: <strong id="s2-t" style="color:#ff5252;">KIRMIZI (DUR)</strong></span>
@@ -1524,22 +1527,22 @@ void loop() {
             if (t) { t.textContent = st ? 'BASILDI (LOW -> LED YANIYOR)' : 'BIRAKILDI (HIGH)'; t.style.color = st ? '#00e676' : '#f5f5f5'; }
         }
         function s4Pot(v) {
-            v = Math.max(0, Math.min(1023, Math.round(v))); simState.potVal = v;
+            v = Math.max(0, Math.min(1023, Math.round(Number(v)))); simState.potVal = v;
             const max = currentMcu === 'esp32' ? 4095 : 1023;
-            const disp = currentMcu === 'esp32' ? Math.round(v * 4) : v;
+            const disp = currentMcu === 'esp32' ? Math.round((v / 1023) * 4095) : v;
             const volt = ((v / 1023) * (currentMcu === 'esp32' ? 3.3 : 5.0)).toFixed(2);
             const t = document.getElementById('s4-t'), sl = document.getElementById('s4-sl');
             if (t) t.textContent = `${disp} / ${max} (${volt} V)`;
             if (sl) sl.value = v;
         }
         function s5Pwm(v) {
-            v = Math.max(0, Math.min(100, Math.round(v))); simState.pwmDuty = v;
+            v = Math.max(0, Math.min(100, Math.round(Number(v)))); simState.pwmDuty = v;
             const t = document.getElementById('s5-t'), sl = document.getElementById('s5-sl');
             if (t) t.textContent = `%${v} (${Math.round(v*2.55)} / 255)`;
             if (sl) sl.value = v;
         }
         function s6Ldr(v) {
-            v = Math.max(50, Math.min(1000, Math.round(v))); simState.ldrVal = v;
+            v = Math.max(50, Math.min(1000, Math.round(Number(v)))); simState.ldrVal = v;
             const dark = v < 450;
             const t = document.getElementById('s6-t'), sl = document.getElementById('s6-sl');
             if (t) { t.textContent = `${v} Lux (${dark ? 'KARANLIK -> LAMBA YANDI' : 'GÜNDÜZ'})`; t.style.color = dark ? '#ffd600' : '#00e676'; }
@@ -1562,14 +1565,14 @@ void loop() {
             if (t) t.textContent = `${deg}°`;
         }
         function s10Dist(cm) {
-            cm = Math.max(3, Math.min(100, Math.round(cm))); simState.distCm = cm;
+            cm = Math.max(3, Math.min(100, Math.round(Number(cm)))); simState.distCm = cm;
             const al = cm < 20;
             const t = document.getElementById('s10-t'), sl = document.getElementById('s10-sl');
             if (t) { t.textContent = `${cm} cm (${al ? '⚠️ ÇOK YAKIN!' : 'GÜVENLİ'})`; t.style.color = al ? '#ff5252' : '#00e676'; }
             if (sl) sl.value = cm;
         }
         function s11Temp(temp) {
-            temp = Math.max(10, Math.min(45, Math.round(temp))); simState.dhtTemp = temp;
+            temp = Math.max(10, Math.min(45, Math.round(Number(temp)))); simState.dhtTemp = temp;
             const hot = temp > 30;
             const t = document.getElementById('s11-t'), sl = document.getElementById('s11-sl');
             if (t) { t.textContent = `${temp}°C | %48 Nem ${hot ? '🔥 YÜKSEK ISI!' : ''}`; t.style.color = hot ? '#ff5252' : '#f5f5f5'; }
@@ -1581,7 +1584,7 @@ void loop() {
             if (t) { t.textContent = simState.uartOn ? "RX: '1' -> LED AKTİF" : "RX: '0' -> LED KAPALI"; t.style.color = simState.uartOn ? '#00e676' : '#ff5252'; }
         }
         function s13Vu(lv) {
-            lv = Math.max(0, Math.min(5, Math.round(lv))); simState.vuLevel = lv;
+            lv = Math.max(0, Math.min(5, Math.round(Number(lv)))); simState.vuLevel = lv;
             const t = document.getElementById('s13-t'), sl = document.getElementById('s13-sl');
             if (t) t.textContent = `${lv} / 5 LED AKTİF`;
             if (sl) sl.value = lv;
@@ -1592,7 +1595,7 @@ void loop() {
             if (t) { t.textContent = simState.eStop ? '🛑 ACİL DURDURULDU (ISR)' : 'ÇALIŞIYOR (RUN)'; t.style.color = simState.eStop ? '#ff5252' : '#00e676'; }
         }
         function s15Park(cm) {
-            cm = Math.max(4, Math.min(60, Math.round(cm))); simState.parkDist = cm;
+            cm = Math.max(4, Math.min(60, Math.round(Number(cm)))); simState.parkDist = cm;
             const open = cm < 15;
             const t = document.getElementById('s15-t'), sl = document.getElementById('s15-sl');
             if (t) { t.textContent = `${cm} cm (${open ? 'BARİYER AÇIK - GEÇ' : 'BARİYER KAPALI'})`; t.style.color = open ? '#00e676' : '#ff5252'; }
@@ -1608,7 +1611,7 @@ void loop() {
         }
 
         /* =========================================================================
-           1. MOTOR: GERÇEK 360° 3B YÖRÜNGE KAMERASI (YAW + PITCH)
+           1. MOTOR: GERÇEK 360° 3B YÖRÜNGE KAMERASI (YAW + PITCH + HiDPI)
            ========================================================================= */
         const canvas = document.getElementById('circuitCanvas');
         const ctx = canvas.getContext('2d');
@@ -1616,6 +1619,7 @@ void loop() {
         let camYaw = 0;
         let camPitch = 0.52;
         let isDraggingCamera = false, isRotatingCamera = false, lastX = 0, lastY = 0;
+        let viewW = 1000, viewH = 520;
 
         function updateTelemetry() {
             const deg = ((Math.round(camYaw) % 360) + 360) % 360;
@@ -1626,8 +1630,15 @@ void loop() {
         function resetCamera() { zoom = 1.0; panX = 0; panY = 0; camYaw = 0; camPitch = 0.52; updateTelemetry(); }
 
         function fitCanvas() {
-            canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = 520;
+            const parent = canvas.parentElement;
+            const cssW = Math.max(320, parent ? parent.clientWidth : 1000);
+            const cssH = 520;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(cssW * dpr);
+            canvas.height = Math.round(cssH * dpr);
+            viewW = cssW;
+            viewH = cssH;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         window.addEventListener('resize', fitCanvas);
         fitCanvas();
@@ -1890,7 +1901,8 @@ void loop() {
         }
 
         function drawComponent3D(part) {
-            const cx = BB.wx + 28 + ((part.col || 10) - 1) * BB.pitch;
+            const baseCol = (part.col !== undefined ? part.col : part.col1);
+            const cx = BB.wx + 28 + ((baseCol !== undefined ? baseCol : 10) - 1) * BB.pitch;
 
             if (part.type === "resistor") {
                 const p1 = getHolePos3D(part.col1, part.row1, 12), p2 = getHolePos3D(part.col2, part.row2, 12);
@@ -1908,12 +1920,13 @@ void loop() {
                 hitboxes.push({ x: mx - 20, y: my - 12, w: 40, h: 24, title: part.name, sub: part.info, hint: "Pasif Direnç" });
             }
             else if (part.type === "led") {
-                const holeAnode = getHolePos3D(part.col, part.row, 12);
-                const holeCathode = getHolePos3D(part.col + 1, part.row, 12);
-                const midLegA = getHolePos3D(part.col, part.row, 22);
-                const midLegC = getHolePos3D(part.col + 1, part.row, 22);
+                const ledCol = part.col !== undefined ? part.col : part.col1;
+                const holeAnode = getHolePos3D(ledCol, part.row, 12);
+                const holeCathode = getHolePos3D(ledCol + 1, part.row, 12);
+                const midLegA = getHolePos3D(ledCol, part.row, 22);
+                const midLegC = getHolePos3D(ledCol + 1, part.row, 22);
 
-                const midWx = BB.wx + 28 + ((part.col - 0.5) * BB.pitch);
+                const midWx = BB.wx + 28 + ((ledCol + 0.5) - 1) * BB.pitch;
                 const midWy = BB.wy + rowMap[part.row];
                 const bodyBase = project3D(midWx, midWy, 25);
                 const topPos = project3D(midWx, midWy, 39);
@@ -1941,13 +1954,14 @@ void loop() {
                 hitboxes.push({ x: topPos.x - 15, y: topPos.y - 15, w: 30, h: 36, title: part.name, sub: part.info, hint: "Çift Bacaklı (Anot/Katot) LED" });
             }
             else if (part.type === "rgbled") {
+                const rgbColStart = part.col !== undefined ? part.col : part.col1;
                 const legs = [
-                    { col: part.col,     dx: -6 },
-                    { col: part.col + 1, dx: -2 },
-                    { col: part.col + 2, dx:  2 },
-                    { col: part.col + 3, dx:  6 }
+                    { col: rgbColStart,     dx: -6 },
+                    { col: rgbColStart + 1, dx: -2 },
+                    { col: rgbColStart + 2, dx:  2 },
+                    { col: rgbColStart + 3, dx:  6 }
                 ];
-                const midWx = BB.wx + 28 + ((part.col + 0.5) * BB.pitch);
+                const midWx = BB.wx + 28 + ((rgbColStart + 1.5) - 1) * BB.pitch;
                 const midWy = BB.wy + rowMap[part.row];
                 const bodyBase = project3D(midWx, midWy, 26);
                 const topPos = project3D(midWx, midWy, 41);
@@ -2135,16 +2149,18 @@ void loop() {
         let currentScaleFit = 1;
         function renderCircuit() {
             try {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, viewW, viewH);
                 hitboxes = [];
 
                 ctx.strokeStyle = "rgba(255,255,255,0.035)"; ctx.lineWidth = 1;
-                for (let gx = 0; gx < canvas.width; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke(); }
-                for (let gy = 0; gy < canvas.height; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke(); }
+                for (let gx = 0; gx < viewW; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, viewH); ctx.stroke(); }
+                for (let gy = 0; gy < viewH; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(viewW, gy); ctx.stroke(); }
 
                 ctx.save();
-                currentScaleFit = Math.min(1, canvas.width / 1150) * zoom;
-                ctx.translate(canvas.width / 2 + panX, canvas.height / 2 + panY);
+                currentScaleFit = Math.min(1, viewW / 1150) * zoom;
+                ctx.translate(viewW / 2 + panX, viewH / 2 + panY);
                 ctx.scale(currentScaleFit, currentScaleFit);
                 ctx.translate(-575, -240);
 
@@ -2167,8 +2183,8 @@ void loop() {
                 wires.forEach(w => drawJumperWire3D(w, mcuMap));
 
                 const sortedParts = [...proj.boardParts].sort((a, b) => {
-                    const colA = a.col || ((a.col1 + a.col2) / 2);
-                    const colB = b.col || ((b.col1 + b.col2) / 2);
+                    const colA = a.col !== undefined ? a.col : ((a.col1 + a.col2) / 2);
+                    const colB = b.col !== undefined ? b.col : ((b.col1 + b.col2) / 2);
                     const dA = project3D(BB.wx + 28 + (colA - 1) * BB.pitch, BB.wy + 130, 20).depth;
                     const dB = project3D(BB.wx + 28 + (colB - 1) * BB.pitch, BB.wy + 130, 20).depth;
                     return dA - dB;
@@ -2182,7 +2198,14 @@ void loop() {
                 }
 
                 ctx.restore();
-            } catch (err) { console.error("3B Sahne Hatası:", err); }
+            } catch (err) {
+                console.error("3B Sahne Hatası:", err);
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.fillStyle = "#ff5252";
+                ctx.font = "bold 13px monospace";
+                ctx.fillText("3B Çizim Hatası: " + err.message, 20, 32);
+            }
 
             try { renderProteusSchematic(); } catch (err) { console.error("Proteus Sahne Hatası:", err); }
             requestAnimationFrame(renderCircuit);
@@ -2192,8 +2215,8 @@ void loop() {
             const rect = canvas.getBoundingClientRect();
             const sx = clientX - rect.left, sy = clientY - rect.top;
             return {
-                x: (sx - (canvas.width / 2 + panX)) / currentScaleFit + 575,
-                y: (sy - (canvas.height / 2 + panY)) / currentScaleFit + 240
+                x: (sx - (viewW / 2 + panX)) / currentScaleFit + 575,
+                y: (sy - (viewH / 2 + panY)) / currentScaleFit + 240
             };
         }
 
@@ -2358,9 +2381,16 @@ void loop() {
         function renderProteusSchematic() {
             const pCanvas = document.getElementById('proteusCanvas');
             if (!pCanvas) return;
-            if (pCanvas.width !== pCanvas.parentElement.clientWidth) { pCanvas.width = pCanvas.parentElement.clientWidth; pCanvas.height = 480; }
+            const cssW = Math.max(320, pCanvas.parentElement.clientWidth);
+            const cssH = 480;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (pCanvas.width !== Math.round(cssW * dpr) || pCanvas.height !== Math.round(cssH * dpr)) {
+                pCanvas.width = Math.round(cssW * dpr);
+                pCanvas.height = Math.round(cssH * dpr);
+            }
             const pctx = pCanvas.getContext('2d');
-            const w = pCanvas.width, h = pCanvas.height;
+            pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const w = cssW, h = cssH;
 
             pctx.fillStyle = "#f5f2eb"; pctx.fillRect(0, 0, w, h);
             pctx.strokeStyle = "#e0dcd3"; pctx.lineWidth = 1;
