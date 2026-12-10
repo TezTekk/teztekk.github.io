@@ -171,8 +171,8 @@
             <div class="level-nav">
                 <a href="index.html" class="nav-pill">← Ana Sayfa</a>
                 <a href="temel-seviye.html" class="nav-pill active">01 // Temel (15 Proje)</a>
-                <a href="orta-seviye.html" class="nav-pill">02 // Orta</a>
-                <a href="ileri-seviye.html" class="nav-pill">03 // İleri</a>
+                <a href="orta-seviye.html" class="nav-pill">02 // Orta (15 Proje)</a>
+                <a href="ileri-seviye.html" class="nav-pill">03 // İleri (15 Proje)</a>
             </div>
         </div>
     </header>
@@ -1716,6 +1716,86 @@ void loop() {
             if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = lw; ctx.stroke(); }
         }
 
+        // Dikey eksenli gerçek 3B silindir (Buton kapağı, Potansiyometre düğmesi, Piezo Buzzer gövdesi)
+        function draw3DCylinderZ(cx, cy, zBottom, zTop, radius, topCol, sideCol, strokeCol = "#111", segments = 24) {
+            const topPts = [], botPts = [];
+            for (let i = 0; i < segments; i++) {
+                const a = (i / segments) * Math.PI * 2;
+                const wx = cx + Math.cos(a) * radius;
+                const wy = cy + Math.sin(a) * radius;
+                topPts.push(project3D(wx, wy, zTop));
+                botPts.push(project3D(wx, wy, zBottom));
+            }
+            const quads = [];
+            for (let i = 0; i < segments; i++) {
+                const j = (i + 1) % segments;
+                const d = (topPts[i].depth + topPts[j].depth) * 0.5;
+                quads.push({ i, j, d });
+            }
+            quads.sort((a, b) => a.d - b.d);
+            quads.forEach(q => {
+                ctx.beginPath();
+                ctx.moveTo(topPts[q.i].x, topPts[q.i].y);
+                ctx.lineTo(topPts[q.j].x, topPts[q.j].y);
+                ctx.lineTo(botPts[q.j].x, botPts[q.j].y);
+                ctx.lineTo(botPts[q.i].x, botPts[q.i].y);
+                ctx.closePath();
+                ctx.fillStyle = sideCol; ctx.fill();
+            });
+            ctx.beginPath();
+            topPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+            ctx.closePath();
+            ctx.fillStyle = topCol; ctx.fill();
+            if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.4; ctx.stroke(); }
+        }
+
+        // Ön yüzeye (+Y) dik gerçek 3B ultrasonik silindir kapsül (arka açıdan gövdeye binmez, yan açıdan elipsleşir)
+        function drawFrontCylinder3D(cx, frontY, cz, radius, protrude, sideCol, rimCol, meshCol, segments = 24) {
+            const backPts = [], frontPts = [], innerPts = [];
+            for (let i = 0; i < segments; i++) {
+                const a = (i / segments) * Math.PI * 2;
+                const wx = cx + Math.cos(a) * radius;
+                const wz = cz + Math.sin(a) * radius;
+                const wxi = cx + Math.cos(a) * (radius * 0.68);
+                const wzi = cz + Math.sin(a) * (radius * 0.68);
+                backPts.push(project3D(wx, frontY, wz));
+                frontPts.push(project3D(wx, frontY + protrude, wz));
+                innerPts.push(project3D(wxi, frontY + protrude + 0.3, wzi));
+            }
+            const quads = [];
+            for (let i = 0; i < segments; i++) {
+                const j = (i + 1) % segments;
+                const d = (backPts[i].depth + frontPts[i].depth + backPts[j].depth + frontPts[j].depth) * 0.25;
+                quads.push({ i, j, d });
+            }
+            quads.sort((a, b) => a.d - b.d);
+            quads.forEach(q => {
+                ctx.beginPath();
+                ctx.moveTo(backPts[q.i].x, backPts[q.i].y);
+                ctx.lineTo(frontPts[q.i].x, frontPts[q.i].y);
+                ctx.lineTo(frontPts[q.j].x, frontPts[q.j].y);
+                ctx.lineTo(backPts[q.j].x, backPts[q.j].y);
+                ctx.closePath();
+                ctx.fillStyle = sideCol; ctx.fill();
+            });
+
+            // Ön metalik halka (yalnızca kameraya dönükse görünür)
+            const facingFront = Math.cos(camYaw * Math.PI / 180) > -0.05;
+            if (facingFront) {
+                ctx.beginPath();
+                frontPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+                ctx.closePath();
+                ctx.fillStyle = rimCol; ctx.fill();
+                ctx.strokeStyle = "#263238"; ctx.lineWidth = 1.4; ctx.stroke();
+
+                ctx.beginPath();
+                innerPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+                ctx.closePath();
+                ctx.fillStyle = meshCol; ctx.fill();
+                ctx.strokeStyle = "#78909c"; ctx.lineWidth = 0.9; ctx.stroke();
+            }
+        }
+
         function drawTopQuad3D(x1, y1, x2, y2, wz, fillCol, strokeCol, lw = 1) {
             const p1 = project3D(x1, y1, wz), p2 = project3D(x2, y1, wz);
             const p3 = project3D(x2, y2, wz), p4 = project3D(x1, y2, wz);
@@ -1884,6 +1964,7 @@ void loop() {
         function drawComponent3D(part) {
             const baseCol = (part.col !== undefined ? part.col : part.col1);
             const cx = BB.wx + 28 + ((baseCol !== undefined ? baseCol : 10) - 1) * BB.pitch;
+            const facingFront = Math.cos(camYaw * Math.PI / 180) > -0.05;
 
             if (part.type === "resistor") {
                 const p1 = getHolePos3D(part.col1, part.row1, 12), p2 = getHolePos3D(part.col2, part.row2, 12);
@@ -1902,13 +1983,14 @@ void loop() {
             }
             else if (part.type === "led") {
                 const ledCol = part.col !== undefined ? part.col : part.col1;
-                const holeAnode = getHolePos3D(ledCol, part.row, 12);
-                const holeCathode = getHolePos3D(ledCol + 1, part.row, 12);
-                const midLegA = getHolePos3D(ledCol, part.row, 21);
-                const midLegC = getHolePos3D(ledCol + 1, part.row, 21);
+                const rowKey = part.row || part.row1 || "e";
+                const holeAnode = getHolePos3D(ledCol, rowKey, 12);
+                const holeCathode = getHolePos3D(ledCol + 1, rowKey, 12);
+                const midLegA = getHolePos3D(ledCol, rowKey, 21);
+                const midLegC = getHolePos3D(ledCol + 1, rowKey, 21);
 
                 const midWx = BB.wx + 28 + ((ledCol + 0.5) - 1) * BB.pitch;
-                const midWy = BB.wy + (rowMap[part.row] ?? 140);
+                const midWy = BB.wy + (rowMap[rowKey] ?? 140);
                 const bodyBase = project3D(midWx, midWy, 24);
                 const topPos = project3D(midWx, midWy, 37);
 
@@ -1936,6 +2018,7 @@ void loop() {
             }
             else if (part.type === "rgbled") {
                 const rgbColStart = part.col !== undefined ? part.col : part.col1;
+                const rowKey = part.row || part.row1 || "e";
                 const legs = [
                     { col: rgbColStart,     dx: -5.4 },
                     { col: rgbColStart + 1, dx: -1.8 },
@@ -1943,14 +2026,14 @@ void loop() {
                     { col: rgbColStart + 3, dx:  5.4 }
                 ];
                 const midWx = BB.wx + 28 + ((rgbColStart + 1.5) - 1) * BB.pitch;
-                const midWy = BB.wy + (rowMap[part.row] ?? 140);
+                const midWy = BB.wy + (rowMap[rowKey] ?? 140);
                 const bodyBase = project3D(midWx, midWy, 25);
                 const topPos = project3D(midWx, midWy, 39);
 
                 ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.0; ctx.lineCap = "round";
                 legs.forEach(l => {
-                    const pHole = getHolePos3D(l.col, part.row, 12);
-                    const pLift = getHolePos3D(l.col, part.row, 21);
+                    const pHole = getHolePos3D(l.col, rowKey, 12);
+                    const pLift = getHolePos3D(l.col, rowKey, 21);
                     ctx.beginPath();
                     ctx.moveTo(pHole.x, pHole.y);
                     ctx.lineTo(pLift.x, pLift.y);
@@ -1981,8 +2064,8 @@ void loop() {
                 });
                 draw3DBox(wx, wy, 40, 90, 14, 20, "#546e7a", "#263238", "#1c2429", "#0d1216");
                 const isDown = (activeId === 3 && simState.btnPressed) || (activeId === 8 && simState.buzzerOn) || (activeId === 14 && simState.eStop);
-                const capZ = isDown ? 21.5 : 25;
-                drawTopCircle3D(wx + 20, wy + 45, capZ, 10, "#e60000", "#4a0000", 1.5);
+                const capZ = isDown ? 22 : 26;
+                draw3DCylinderZ(wx + 20, wy + 45, 20, capZ, 10, "#e60000", "#9a0007", "#4a0000");
                 const cp = project3D(wx + 20, wy + 45, capZ);
                 hitboxes.push({ x: cp.x - 16, y: cp.y - 16, w: 32, h: 32, partType: "button", title: part.name, sub: part.info, hint: "🖱️ Doğrudan tıklayarak butona basın" });
             }
@@ -1995,10 +2078,10 @@ void loop() {
                     ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.2;
                     ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
                 });
-                drawTopCircle3D(cx, BB.wy + 122, 22, 19, "#1565c0", "#0a2540", 2);
-                drawTopCircle3D(cx, BB.wy + 122, 26, 11, "#eceff1", "#37474f", 1.5);
-                const p0 = project3D(cx, BB.wy + 122, 26.5);
-                const p1 = project3D(cx + Math.cos(angle)*9.5, BB.wy + 122 + Math.sin(angle)*9.5, 26.5);
+                draw3DCylinderZ(cx, BB.wy + 122, 15, 22, 19, "#1565c0", "#0d47a1", "#0a2540");
+                draw3DCylinderZ(cx, BB.wy + 122, 22, 29, 11, "#eceff1", "#90a4ae", "#37474f");
+                const p0 = project3D(cx, BB.wy + 122, 29.4);
+                const p1 = project3D(cx + Math.cos(angle)*9.5, BB.wy + 122 + Math.sin(angle)*9.5, 29.4);
                 ctx.strokeStyle = "#e60000"; ctx.lineWidth = 2.8;
                 ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
                 hitboxes.push({ x: p0.x - 20, y: p0.y - 20, w: 40, h: 40, partType: "pot", title: part.name, sub: part.info, hint: "🖱️ Basılı tutup yukarı/aşağı sürükleyin" });
@@ -2012,8 +2095,8 @@ void loop() {
                 ctx.beginPath(); ctx.moveTo(pH2.x, pH2.y); ctx.lineTo(pT2.x, pT2.y); ctx.stroke();
 
                 const midX = cx + 10;
-                drawTopCircle3D(midX, BB.wy + 122, 23, 13, lux < 450 ? "#5d4037" : "#ff8f00", "#1e120d", 1.8);
-                const lp = project3D(midX, BB.wy + 122, 23);
+                draw3DCylinderZ(midX, BB.wy + 122, 20, 24, 13, lux < 450 ? "#5d4037" : "#ff8f00", "#3e2723", "#1e120d");
+                const lp = project3D(midX, BB.wy + 122, 24);
                 hitboxes.push({ x: lp.x - 15, y: lp.y - 15, w: 30, h: 30, partType: "ldr", title: part.name, sub: `Işık: ${lux} Lux`, hint: "🖱️ Sürükleyerek gece/gündüz yapın" });
             }
             else if (part.type === "buzzer") {
@@ -2023,9 +2106,9 @@ void loop() {
                     ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.2;
                     ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
                 });
-                drawTopCircle3D(cx, BB.wy + 122, 22, 17, "#263238", simState.buzzerOn ? "#ff9100" : "#111", 2.2);
-                drawTopCircle3D(cx, BB.wy + 122, 22.4, 3.5, "#b0bec5", "#111", 1.2);
-                const bp = project3D(cx, BB.wy + 122, 22);
+                draw3DCylinderZ(cx, BB.wy + 122, 14, 24, 17, "#263238", "#11161a", simState.buzzerOn ? "#ff9100" : "#111");
+                drawTopCircle3D(cx, BB.wy + 122, 24.4, 3.5, "#b0bec5", "#111", 1.2);
+                const bp = project3D(cx, BB.wy + 122, 24);
                 hitboxes.push({ x: bp.x - 18, y: bp.y - 16, w: 36, h: 32, partType: "buzzer", title: part.name, sub: simState.buzzerOn ? "Durum: ÇALIYOR!" : "Durum: Sessiz", hint: "🖱️ Tıklayarak alarm verin" });
             }
             else if (part.type === "servo") {
@@ -2038,11 +2121,11 @@ void loop() {
                     ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
                 });
                 draw3DBox(wx, wy, 40, 22, 13, 33, "#1976d2", "#0d47a1", "#072456", "#0b192c");
-                drawTopCircle3D(wx + 28, wy + 11, 35, 8, "#ffffff", "#37474f", 1.5);
+                draw3DCylinderZ(wx + 28, wy + 11, 33, 36.5, 8, "#ffffff", "#cfd8dc", "#37474f");
                 const angDeg = activeId === 15 ? (simState.parkDist < 15 ? 90 : 0) : simState.servoDeg;
                 const rad = (angDeg - 180) * Math.PI / 180;
-                const p0 = project3D(wx + 28, wy + 11, 36);
-                const p1 = project3D(wx + 28 + Math.cos(rad)*18, wy + 11 + Math.sin(rad)*18, 36);
+                const p0 = project3D(wx + 28, wy + 11, 37);
+                const p1 = project3D(wx + 28 + Math.cos(rad)*18, wy + 11 + Math.sin(rad)*18, 37);
                 ctx.strokeStyle = "#111"; ctx.lineWidth = 5.5;
                 ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
                 ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3.2;
@@ -2058,17 +2141,20 @@ void loop() {
                     ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.1;
                     ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
                 });
-                draw3DBox(wx, wy, ww, wh, 14, 38, "#1976d2", "#0d47a1", "#082d6b", "#0a192f");
 
-                // Sensör gözleri sabit ön yüzeye (frontY) bağlı kalır; döndürme sırasında kendi etrafında dönmez
-                const eyeLeft = project3D(wx + 20, frontY, 26);
-                const eyeRight = project3D(wx + 62, frontY, 26);
-                [eyeLeft, eyeRight].forEach(c => {
-                    ctx.beginPath(); ctx.arc(c.x, c.y, 10.5, 0, Math.PI*2);
-                    ctx.fillStyle = "#eceff1"; ctx.fill(); ctx.strokeStyle = "#263238"; ctx.lineWidth = 2; ctx.stroke();
-                    ctx.beginPath(); ctx.arc(c.x, c.y, 6.8, 0, Math.PI*2);
-                    ctx.fillStyle = "#1c252c"; ctx.fill(); ctx.strokeStyle = "#90a4ae"; ctx.lineWidth = 1; ctx.stroke();
-                });
+                // Eğer ön yüz kameraya dönükse önce PCB gövdeyi, sonra öne çıkıntılı gerçek 3B kapsülleri çiz;
+                // arka açıdaysa önce kapsülleri, sonra PCB gövdeyi çiz ki kapsüller PCB'nin içinden görünmesin!
+                if (facingFront) {
+                    draw3DBox(wx, wy, ww, wh, 14, 38, "#1976d2", "#0d47a1", "#082d6b", "#0a192f");
+                    drawFrontCylinder3D(wx + 20, frontY, 26, 9.5, 7, "#b0bec5", "#eceff1", "#1c252c");
+                    drawFrontCylinder3D(wx + 62, frontY, 26, 9.5, 7, "#b0bec5", "#eceff1", "#1c252c");
+                } else {
+                    drawFrontCylinder3D(wx + 20, frontY, 26, 9.5, 7, "#b0bec5", "#eceff1", "#1c252c");
+                    drawFrontCylinder3D(wx + 62, frontY, 26, 9.5, 7, "#b0bec5", "#eceff1", "#1c252c");
+                    draw3DBox(wx, wy, ww, wh, 14, 38, "#1976d2", "#0d47a1", "#082d6b", "#0a192f");
+                    // Arka yüzde kristal osilatör detayı
+                    draw3DBox(wx + 31, wy - 3, 20, 3, 23, 29, "#cfd8dc", "#90a4ae", "#78909c", "#37474f");
+                }
 
                 const distVal = activeId === 15 ? simState.parkDist : simState.distCm;
                 const face = project3D(wx + ww / 2, frontY, 26);
@@ -2084,12 +2170,14 @@ void loop() {
                     ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
                 });
                 draw3DBox(wx, wy, 40, wh, 14, 41, "#039be5", "#0277bd", "#01579b", "#002f4b");
-                for (let gx = 8; gx <= 32; gx += 8) {
-                    for (let gz = 18; gz <= 35; gz += 6) {
-                        const g1 = project3D(wx + gx - 2, frontY + 0.3, gz - 1.4), g2 = project3D(wx + gx + 2, frontY + 0.3, gz - 1.4);
-                        const g3 = project3D(wx + gx + 2, frontY + 0.3, gz + 1.4), g4 = project3D(wx + gx - 2, frontY + 0.3, gz + 1.4);
-                        ctx.fillStyle = "#e1f5fe";
-                        ctx.beginPath(); ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y); ctx.lineTo(g3.x, g3.y); ctx.lineTo(g4.x, g4.y); ctx.closePath(); ctx.fill();
+                if (facingFront) {
+                    for (let gx = 8; gx <= 32; gx += 8) {
+                        for (let gz = 18; gz <= 35; gz += 6) {
+                            const g1 = project3D(wx + gx - 2, frontY + 0.3, gz - 1.4), g2 = project3D(wx + gx + 2, frontY + 0.3, gz - 1.4);
+                            const g3 = project3D(wx + gx + 2, frontY + 0.3, gz + 1.4), g4 = project3D(wx + gx - 2, frontY + 0.3, gz + 1.4);
+                            ctx.fillStyle = "#e1f5fe";
+                            ctx.beginPath(); ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y); ctx.lineTo(g3.x, g3.y); ctx.lineTo(g4.x, g4.y); ctx.closePath(); ctx.fill();
+                        }
                     }
                 }
                 const face = project3D(wx + 20, frontY, 27);
