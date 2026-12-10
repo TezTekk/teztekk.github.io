@@ -400,36 +400,40 @@ void loop() {
                     { name: "10kΩ Potansiyometre", qty: "1 Adet", spec: "PWM motor devir (RPM) hız ayarı" },
                     { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "ENA (PWM), IN1, IN2 ve güç bağlantıları" }
                 ],
-                arduinoPins: ["ENA (PWM): D9 | IN1: D8 | IN2: D7", "Hız Pot: A0 | Ortak GND"],
-                espPins: ["ENA (PWM): GPIO 25 | IN1: GPIO 26 | IN2: GPIO 27", "Hız Pot: GPIO 34 | Ortak GND"],
+                arduinoPins: ["ENA (PWM): D9 | IN1: D8 | IN2: D7", "L298N Besleme: +5V/12V & GND", "OUT1 / OUT2 -> DC Motor", "Hız Pot: A0"],
+                espPins: ["ENA (PWM): GPIO 25 | IN1: GPIO 26 | IN2: GPIO 27", "L298N Besleme: +5V/12V & GND", "OUT1 / OUT2 -> DC Motor", "Hız Pot: GPIO 34"],
                 boardParts: [
                     { type: "pot", col: 5, id: "mPot3", name: "RV1: Motor Hız (PWM) Potansiyometresi", info: "Sürükleyerek motor devrini (RPM) ayarlayın" },
-                    { type: "driver", col: 12, id: "drv3", name: "U2: L298N H-Bridge Sürücü", info: "ENA(PWM), IN1, IN2 kontrol girişleri" },
-                    { type: "dcmotor", col: 21, id: "dcm3", name: "M1: Redüktörlü DC Motor", info: "İleri / Geri yön ve değişken devir" }
+                    { type: "l298n", col: 12, id: "drv3", name: "U2: L298N H-Bridge Sürücü", info: "Pinler: VCC(10), GND(11), ENA(12), IN1(13), IN2(14) | Çıkış: OUT1/OUT2" },
+                    { type: "dcmotor", col: 22, id: "dcm3", name: "M1: Redüktörlü DC Motor", info: "L298N OUT1 (M+) ve OUT2 (M-) çıkışlarına bağlı" }
                 ],
                 wiresArduino: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
                     { mcuPin: "A0", bbCol: 5, bbRow: "e", color: "#ffd600", lane: -3 },
-                    { mcuPin: "D9", bbCol: 11, bbRow: "e", color: "#ff9100", lane: 1 },
-                    { mcuPin: "D8", bbCol: 12, bbRow: "e", color: "#00c853", lane: 2 },
-                    { mcuPin: "D7", bbCol: 13, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "D9", bbCol: 12, bbRow: "e", color: "#ff9100", lane: 1 },
+                    { mcuPin: "D8", bbCol: 13, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "D7", bbCol: 14, bbRow: "e", color: "#2979ff", lane: 3 },
                     { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
                     { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
-                    { bbFrom: [14, "e"], bbTo: [20, "e"], color: "#e60000", zLift: 19 },
-                    { bbFrom: [15, "f"], bbTo: [21, "f"], viaRow: "h", color: "#222222", zLift: 16 }
+                    { bbFrom: [10, "topVCC"], bbTo: [10, "e"], color: "#e60000" },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
+                    { fromPt: [748, 165, 21], toPt: [864, 165, 21], lift: 8, color: "#e60000" },
+                    { fromPt: [748, 183, 21], toPt: [864, 183, 21], lift: 5, color: "#2979ff" }
                 ],
                 wiresEsp: [
                     { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
                     { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
                     { mcuPin: "GPIO34", bbCol: 5, bbRow: "e", color: "#ffd600", lane: -2 },
-                    { mcuPin: "GPIO25", bbCol: 11, bbRow: "e", color: "#ff9100", lane: -3 },
-                    { mcuPin: "GPIO26", bbCol: 12, bbRow: "e", color: "#00c853", lane: -4 },
-                    { mcuPin: "GPIO27", bbCol: 13, bbRow: "e", color: "#2979ff", lane: -5 },
+                    { mcuPin: "GPIO25", bbCol: 12, bbRow: "e", color: "#ff9100", lane: -3 },
+                    { mcuPin: "GPIO26", bbCol: 13, bbRow: "e", color: "#00c853", lane: -4 },
+                    { mcuPin: "GPIO27", bbCol: 14, bbRow: "e", color: "#2979ff", lane: -5 },
                     { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
                     { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
-                    { bbFrom: [14, "e"], bbTo: [20, "e"], color: "#e60000", zLift: 19 },
-                    { bbFrom: [15, "f"], bbTo: [21, "f"], viaRow: "h", color: "#222222", zLift: 16 }
+                    { bbFrom: [10, "topVCC"], bbTo: [10, "e"], color: "#e60000" },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
+                    { fromPt: [748, 165, 21], toPt: [864, 165, 21], lift: 8, color: "#e60000" },
+                    { fromPt: [748, 183, 21], toPt: [864, 183, 21], lift: 5, color: "#2979ff" }
                 ],
                 arduinoCode: `// Orta Proje 03: L298N DC Motor Kontrolu (Arduino Uno)
 void setup() {
@@ -469,11 +473,11 @@ void loop() {
                     { name: "ULN2003 Darlington Transistör Sürücü Kartı", qty: "1 Adet", spec: "4 faz bobin sürücü + LED faz göstergeli" },
                     { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "IN1, IN2, IN3, IN4 ve +5V/GND bağlantıları" }
                 ],
-                arduinoPins: ["IN1: D8 | IN2: D9 | IN3: D10 | IN4: D11", "Sürücü Besleme: +5V & GND"],
-                espPins: ["IN1: GPIO 19 | IN2: GPIO 18 | IN3: GPIO 5 | IN4: GPIO 17", "Sürücü Besleme: +5V & GND"],
+                arduinoPins: ["IN1: D8 | IN2: D9 | IN3: D10 | IN4: D11", "Sürücü Besleme: +5V & GND", "5-Pin JST Kablo Demeti -> Step Motor"],
+                espPins: ["IN1: GPIO 19 | IN2: GPIO 18 | IN3: GPIO 5 | IN4: GPIO 17", "Sürücü Besleme: +5V & GND", "5-Pin JST Kablo Demeti -> Step Motor"],
                 boardParts: [
-                    { type: "driver", col: 9, id: "uln4", name: "U2: ULN2003 Step Sürücü", info: "4 Faz Darlington Transistör Dizisi" },
-                    { type: "stepper", col: 19, id: "stp4", name: "M1: 28BYJ-48 Step Motor", info: "2048 Adım/Tur Hassas Konumlama" }
+                    { type: "uln2003", col: 10, id: "uln4", name: "U2: ULN2003 Step Sürücü", info: "Pinler: IN1-IN4(8..11), +5V(12), GND(13) | Çıkış: 5-Pin JST" },
+                    { type: "stepper", col: 21, id: "stp4", name: "M1: 28BYJ-48 Step Motor", info: "5 Telli JST Soketi ile ULN2003'e bağlı (2048 Adım/Tur)" }
                 ],
                 wiresArduino: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
@@ -482,8 +486,13 @@ void loop() {
                     { mcuPin: "D9", bbCol: 9, bbRow: "e", color: "#ff9100", lane: 2 },
                     { mcuPin: "D10", bbCol: 10, bbRow: "e", color: "#ffd600", lane: 3 },
                     { mcuPin: "D11", bbCol: 11, bbRow: "e", color: "#00c853", lane: 4 },
-                    { bbFrom: [12, "e"], bbTo: [18, "e"], color: "#2979ff", zLift: 19 },
-                    { bbFrom: [13, "f"], bbTo: [19, "f"], viaRow: "h", color: "#ff9100", zLift: 16 }
+                    { bbFrom: [12, "topVCC"], bbTo: [12, "e"], color: "#e60000" },
+                    { bbFrom: [13, "botGND"], bbTo: [13, "e"], color: "#222222" },
+                    { fromPt: [728, 155, 19], toPt: [848, 161, 19], lift: 5, color: "#2979ff" },
+                    { fromPt: [728, 163, 19], toPt: [848, 166, 19], lift: 6, color: "#ff4081" },
+                    { fromPt: [728, 171, 19], toPt: [848, 171, 19], lift: 7, color: "#ffd600" },
+                    { fromPt: [728, 179, 19], toPt: [848, 176, 19], lift: 6, color: "#ff9100" },
+                    { fromPt: [728, 187, 19], toPt: [848, 181, 19], lift: 5, color: "#e60000" }
                 ],
                 wiresEsp: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
@@ -492,8 +501,13 @@ void loop() {
                     { mcuPin: "GPIO18", bbCol: 9, bbRow: "e", color: "#ff9100", lane: 3 },
                     { mcuPin: "GPIO5", bbCol: 10, bbRow: "e", color: "#ffd600", lane: 4 },
                     { mcuPin: "GPIO17", bbCol: 11, bbRow: "e", color: "#00c853", lane: 5 },
-                    { bbFrom: [12, "e"], bbTo: [18, "e"], color: "#2979ff", zLift: 19 },
-                    { bbFrom: [13, "f"], bbTo: [19, "f"], viaRow: "h", color: "#ff9100", zLift: 16 }
+                    { bbFrom: [12, "topVCC"], bbTo: [12, "e"], color: "#e60000" },
+                    { bbFrom: [13, "botGND"], bbTo: [13, "e"], color: "#222222" },
+                    { fromPt: [728, 155, 19], toPt: [848, 161, 19], lift: 5, color: "#2979ff" },
+                    { fromPt: [728, 163, 19], toPt: [848, 166, 19], lift: 6, color: "#ff4081" },
+                    { fromPt: [728, 171, 19], toPt: [848, 171, 19], lift: 7, color: "#ffd600" },
+                    { fromPt: [728, 179, 19], toPt: [848, 176, 19], lift: 6, color: "#ff9100" },
+                    { fromPt: [728, 187, 19], toPt: [848, 181, 19], lift: 5, color: "#e60000" }
                 ],
                 arduinoCode: `// Orta Proje 04: 28BYJ-48 Step Motor (Arduino Uno)
 #include <Stepper.h>
@@ -2079,6 +2093,52 @@ void loop() {
                 const cp = project3D(wx + 34, wy + 28, 28);
                 hitboxes.push({ x: cp.x - 34, y: cp.y - 26, w: 68, h: 52, partType: activeId === 2 ? "relay" : null, title: part.name, sub: isActive ? "Kontak: KAPALI (AKTİF)" : "Kontak: AÇIK", hint: activeId === 2 ? "🖱️ Tıklayarak röleyi tetikleyin" : "5V Elektromekanik Röle" });
             }
+            else if (part.type === "l298n") {
+                const wx = BB.wx + 196, wy = BB.wy + 56, ww = 112, wh = 64;
+                // Breadboard'a inen 5 adet kontrol & besleme pini (col 10..14 -> VCC, GND, ENA, IN1, IN2)
+                [10, 11, 12, 13, 14].forEach((pCol, idx) => {
+                    const pHole = getHolePos3D(pCol, "d", 12), pTop = getHolePos3D(pCol, "d", 16);
+                    ctx.strokeStyle = idx === 0 ? "#e60000" : (idx === 1 ? "#333333" : "#ffd600");
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+                });
+                // Kırmızı L298N PCB + Alüminyum Soğutucu + Yeşil OUT1/OUT2 Klemensi
+                draw3DBox(wx, wy, ww, wh, 14, 21, "#c62828", "#8e0000", "#5f0000", "#222");
+                draw3DBox(wx + 12, wy + 10, 44, 34, 21, 34, "#b0bec5", "#78909c", "#546e7a", "#37474f");
+                draw3DBox(wx + 94, wy + 13, 18, 38, 21, 29, "#2e7d32", "#1b5e20", "#103e13", "#0a280c");
+                drawTopCircle3D(wx + 103, wy + 24, 29.3, 3.8, "#cfd8dc", "#37474f", 1);
+                drawTopCircle3D(wx + 103, wy + 42, 29.3, 3.8, "#cfd8dc", "#37474f", 1);
+                drawTopCircle3D(wx + 74, wy + 14, 21.4, 3.2, simState.motorRpm > 0 ? "#ff1744" : "#4a0000", "#111", 1);
+                drawRotatedText3D("L298N", wx + 34, wy + 27, 34.5, "#263238", "bold 8.5px monospace");
+                drawRotatedText3D("OUT1", wx + 80, wy + 24, 21.5, "#fff", "bold 7px monospace");
+                drawRotatedText3D("OUT2", wx + 80, wy + 42, 21.5, "#fff", "bold 7px monospace");
+                drawRotatedText3D("+ G E 1 2", wx + 52, wy + 57, 21.5, "#ffe082", "bold 7.5px monospace");
+                const cp = project3D(wx + ww / 2, wy + wh / 2, 24);
+                hitboxes.push({ x: cp.x - 54, y: cp.y - 30, w: 108, h: 60, title: part.name, sub: part.info, hint: "H-Köprüsü Motor Sürücü Modülü" });
+            }
+            else if (part.type === "uln2003") {
+                const wx = BB.wx + 154, wy = BB.wy + 56, ww = 132, wh = 64;
+                // Breadboard'a inen 6 pin (col 8..13 -> IN1, IN2, IN3, IN4, +5V, GND)
+                [8, 9, 10, 11, 12, 13].forEach((pCol, idx) => {
+                    const pHole = getHolePos3D(pCol, "d", 12), pTop = getHolePos3D(pCol, "d", 16);
+                    ctx.strokeStyle = idx === 4 ? "#e60000" : (idx === 5 ? "#333333" : "#cfd8dc");
+                    ctx.lineWidth = 2.3;
+                    ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+                });
+                // Yeşil/Mavi ULN2003 PCB + Siyah ULN2003APG IC + 4 Faz LED + Sağ 5-Pin JST Soket
+                draw3DBox(wx, wy, ww, wh, 14, 20, "#1b5e20", "#0d3b12", "#07240a", "#2e7d32");
+                draw3DBox(wx + 24, wy + 14, 62, 24, 20, 25, "#212121", "#111", "#000", "#424242");
+                drawRotatedText3D("ULN2003", wx + 55, wy + 26, 25.4, "#b0bec5", "bold 8px monospace");
+                const activePhase = Math.floor(((simState.stepDeg % 360) + 360) / 90) % 4;
+                for (let f = 0; f < 4; f++) {
+                    drawTopCircle3D(wx + 26 + f * 18, wy + 47, 20.4, 3, f === activePhase ? "#ff1744" : "#4a0000", "#111", 0.9);
+                }
+                // Sağdaki Beyaz 5-Pin JST XH Konnektörü (wx + ww - 14 .. wx + ww)
+                draw3DBox(wx + ww - 14, wy + 10, 16, 44, 20, 27, "#eceff1", "#b0bec5", "#90a4ae", "#546e7a");
+                drawRotatedText3D("1 2 3 4 + -", wx + 66, wy + 57, 20.4, "#fff59d", "bold 7px monospace");
+                const cp = project3D(wx + ww / 2, wy + wh / 2, 22);
+                hitboxes.push({ x: cp.x - 62, y: cp.y - 30, w: 124, h: 60, title: part.name, sub: part.info, hint: "4 Fazlı Step Motor Sürücüsü" });
+            }
             else if (part.type === "driver" || part.type === "ic") {
                 const wx = cx - 22, wy = BB.wy + 82;
                 draw3DBox(wx, wy, 64, 52, 13, 28, part.type === "driver" ? "#b71c1c" : "#212121", "#111", "#000", "#757575");
@@ -2086,16 +2146,38 @@ void loop() {
                 const cp = project3D(wx + 32, wy + 26, 24);
                 hitboxes.push({ x: cp.x - 32, y: cp.y - 24, w: 64, h: 48, title: part.name, sub: part.info, hint: "Entegre Güç / Lojik Sürücü" });
             }
-            else if (part.type === "dcmotor" || part.type === "stepper") {
-                const wx = cx - 10, wy = BB.wy + 78;
-                draw3DBox(wx, wy, 56, 48, 14, 34, "#ffb300", "#ff8f00", "#e65100", "#5d4037");
-                drawTopCircle3D(wx + 28, wy + 24, 36, 14, "#eceff1", "#455a64", 1.5);
-                const ang = part.type === "dcmotor" ? (Date.now() * 0.004 * simState.motorDir * (simState.motorRpm / 140)) : (simState.stepDeg * Math.PI / 180);
-                const p0 = project3D(wx + 28, wy + 24, 36.5);
-                const p1 = project3D(wx + 28 + Math.cos(ang)*12, wy + 24 + Math.sin(ang)*12, 36.5);
+            else if (part.type === "dcmotor") {
+                const wx = BB.wx + 430, wy = BB.wy + 64, ww = 76, wh = 52;
+                // Soldaki M+ ve M- Bakır Motor Terminalleri (L298N OUT1/OUT2 kablolarının geldiği noktalar)
+                draw3DBox(wx - 7, wy + 13, 9, 7, 19, 23, "#ffab40", "#e65100", "#bf360c", "#3e2723");
+                draw3DBox(wx - 7, wy + 31, 9, 7, 19, 23, "#ffab40", "#e65100", "#bf360c", "#3e2723");
+                // Sarı Redüktör Kutusu + Gümüş DC Motor Silindiri
+                draw3DBox(wx, wy, ww - 22, wh, 14, 34, "#ffb300", "#ff8f00", "#e65100", "#5d4037");
+                draw3DBox(wx + ww - 22, wy + 8, 22, wh - 16, 15, 32, "#cfd8dc", "#90a4ae", "#78909c", "#37474f");
+                drawTopCircle3D(wx + 26, wy + 26, 36, 14, "#eceff1", "#455a64", 1.5);
+                const ang = Date.now() * 0.004 * simState.motorDir * (simState.motorRpm / 140);
+                const p0 = project3D(wx + 26, wy + 26, 36.5);
+                const p1 = project3D(wx + 26 + Math.cos(ang)*12, wy + 26 + Math.sin(ang)*12, 36.5);
                 ctx.strokeStyle = "#e60000"; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-                hitboxes.push({ x: p0.x - 28, y: p0.y - 24, w: 56, h: 48, title: part.name, sub: part.info, hint: "Elektromekanik Motor" });
+                drawRotatedText3D("M+  M-", wx + 12, wy + 26, 34.4, "#3e2723", "bold 7px monospace");
+                hitboxes.push({ x: p0.x - 36, y: p0.y - 26, w: 72, h: 52, title: part.name, sub: part.info, hint: "Redüktörlü DC Motor" });
+            }
+            else if (part.type === "stepper") {
+                const mcx = BB.wx + 448, mcy = BB.wy + 88;
+                // Sağ/Sol Montaj Kulakları + Mavi Kablo Çıkış Kapağı + Gümüş Metal Gövde + Mil
+                draw3DBox(mcx - 36, mcy - 8, 72, 16, 14, 19, "#b0bec5", "#78909c", "#546e7a", "#37474f");
+                draw3DBox(mcx - 42, mcy - 18, 22, 36, 15, 24, "#1565c0", "#0d47a1", "#082d6b", "#0a192f");
+                drawTopCircle3D(mcx, mcy, 33, 27, "#cfd8dc", "#546e7a", 2);
+                drawTopCircle3D(mcx, mcy, 34, 21, "#eceff1", "#90a4ae", 1);
+                drawTopCircle3D(mcx + 6, mcy, 36.5, 6.5, "#ffd54f", "#f57f17", 1.2);
+                const ang = simState.stepDeg * Math.PI / 180;
+                const p0 = project3D(mcx + 6, mcy, 37);
+                const p1 = project3D(mcx + 6 + Math.cos(ang)*16, mcy + Math.sin(ang)*16, 37);
+                ctx.strokeStyle = "#e60000"; ctx.lineWidth = 3.2;
+                ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                drawRotatedText3D("28BYJ-48", mcx - 2, mcy + 14, 34.4, "#37474f", "bold 7.5px monospace");
+                hitboxes.push({ x: p0.x - 32, y: p0.y - 28, w: 64, h: 56, title: part.name, sub: part.info, hint: "28BYJ-48 5V Unipolar Step Motor" });
             }
             else if (part.type === "buzzer") {
                 [-1, 1].forEach(dc => {
@@ -2201,6 +2283,26 @@ void loop() {
                 [pStart, pEnd].forEach(pt => {
                     ctx.fillStyle = "#111";
                     ctx.fillRect(pt.x - 3, pt.y - 5, 6, 8);
+                });
+            } else if (w.fromPt && w.toPt) {
+                const p1 = project3D(w.fromPt[0], w.fromPt[1], w.fromPt[2]);
+                const p2 = project3D(w.toPt[0], w.toPt[1], w.toPt[2]);
+                const mx = (w.fromPt[0] + w.toPt[0]) / 2;
+                const my = (w.fromPt[1] + w.toPt[1]) / 2;
+                const mz = Math.max(w.fromPt[2], w.toPt[2]) + (w.lift || 6);
+                const pm = project3D(mx, my, mz);
+
+                ctx.strokeStyle = w.color;
+                ctx.lineWidth = 2.8;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.quadraticCurveTo(pm.x, pm.y, p2.x, p2.y);
+                ctx.stroke();
+
+                [p1, p2].forEach(pt => {
+                    ctx.fillStyle = "#111";
+                    ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2); ctx.fill();
                 });
             } else {
                 const p1 = getHolePos3D(w.bbFrom[0], w.bbFrom[1], 12);
@@ -2546,26 +2648,55 @@ void loop() {
                 pctx.beginPath(); pctx.moveTo(sx + 427, 210); pctx.lineTo(sx + 465, 210); pctx.lineTo(sx + 465, 255); pctx.stroke();
                 drawProteusGround(pctx, sx + 465, 255);
             }
-            else if (activeId === 3 || activeId === 4) {
-                const isDc = activeId === 3;
-                const pxPot = drawMcuPin(105, isDc ? (isEsp ? "GPIO34 (HIZ)" : "A0 (HIZ)") : "STEP_CFG", true);
-                const px1 = drawMcuPin(165, isDc ? (isEsp ? "GPIO25 (ENA)" : "D9 (ENA)") : (isEsp ? "GPIO19 (IN1)" : "D8 (IN1)"), true);
-                const px2 = drawMcuPin(225, isDc ? (isEsp ? "GPIO26 (IN1)" : "D8 (IN1)") : (isEsp ? "GPIO18 (IN2)" : "D9 (IN2)"), isDc ? simState.motorDir > 0 : true);
+            else if (activeId === 3) {
+                const pxPot = drawMcuPin(100, isEsp ? "GPIO34 (HIZ)" : "A0 (HIZ)", simState.motorRpm > 128);
+                const pxEna = drawMcuPin(160, isEsp ? "GPIO25 (ENA)" : "D9 (ENA)", simState.motorRpm > 0);
+                const pxIn1 = drawMcuPin(210, isEsp ? "GPIO26 (IN1)" : "D8 (IN1)", simState.motorDir > 0);
+                const pxIn2 = drawMcuPin(260, isEsp ? "GPIO27 (IN2)" : "D7 (IN2)", simState.motorDir < 0);
 
                 pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
-                pctx.beginPath(); pctx.moveTo(pxPot, 105); pctx.lineTo(sx + 80, 105); pctx.stroke();
-                drawProteusModuleBox(pctx, sx + 80, 72, 155, 58, isDc ? "RV1: HIZ POT" : "STEP SIRA", isDc ? `PWM: ${simState.motorRpm}` : "2048 ADIM/TUR", "KONTROL");
-                drawProteusGround(pctx, sx + 157, 130);
+                pctx.beginPath(); pctx.moveTo(pxPot, 100); pctx.lineTo(sx + 75, 100); pctx.stroke();
+                drawProteusModuleBox(pctx, sx + 75, 68, 155, 58, "RV1: 10k HIZ POT", `PWM: ${simState.motorRpm}`, "ANALOG REFERANS");
+                drawProteusVcc(pctx, sx + 152, 68, "+5V");
+                drawProteusGround(pctx, sx + 152, 126);
 
-                pctx.beginPath(); pctx.moveTo(px1, 165); pctx.lineTo(sx + 255, 165); pctx.stroke();
-                pctx.beginPath(); pctx.moveTo(px2, 225); pctx.lineTo(sx + 255, 225); pctx.stroke();
-                drawProteusModuleBox(pctx, sx + 255, 145, 155, 100, isDc ? "U2: L298N" : "U2: ULN2003", isDc ? (simState.motorDir > 0 ? "YON: ILERI" : "YON: GERI") : `ACI: ${simState.stepDeg} DEG`, "GUC SURUCU");
-                drawProteusVcc(pctx, sx + 332, 145, isDc ? "+12V" : "+5V");
-                drawProteusGround(pctx, sx + 332, 245);
+                pctx.beginPath(); pctx.moveTo(pxEna, 160); pctx.lineTo(sx + 255, 160); pctx.stroke();
+                pctx.beginPath(); pctx.moveTo(pxIn1, 210); pctx.lineTo(sx + 255, 210); pctx.stroke();
+                pctx.beginPath(); pctx.moveTo(pxIn2, 260); pctx.lineTo(sx + 255, 260); pctx.stroke();
+                drawProteusModuleBox(pctx, sx + 255, 145, 155, 130, "U2: L298N", simState.motorDir > 0 ? "YON: ILERI" : "YON: GERI", "H-BRIDGE SURUCU");
+                drawProteusVcc(pctx, sx + 332, 145, "+12V");
+                drawProteusGround(pctx, sx + 332, 275);
 
-                pctx.beginPath(); pctx.moveTo(sx + 410, 195); pctx.lineTo(sx + 445, 195); pctx.stroke();
-                drawProteusModuleBox(pctx, sx + 445, 155, 130, 80, isDc ? "M1: DC MOTOR" : "M1: 28BYJ-48", isDc ? `%${Math.round((simState.motorRpm / 255) * 100)} HIZ` : `${simState.stepDeg} DERECE`, "AKTUTOR");
-                drawProteusGround(pctx, sx + 510, 235);
+                pctx.strokeStyle = "#e60000"; pctx.beginPath(); pctx.moveTo(sx + 410, 185); pctx.lineTo(sx + 455, 185); pctx.stroke();
+                pctx.strokeStyle = "#2979ff"; pctx.beginPath(); pctx.moveTo(sx + 410, 225); pctx.lineTo(sx + 455, 225); pctx.stroke();
+                pctx.fillStyle = "#00008b"; pctx.font = "bold 9.5px Consolas, monospace"; pctx.textAlign = "center";
+                pctx.fillText("OUT1", sx + 432, 178); pctx.fillText("OUT2", sx + 432, 218);
+                drawProteusModuleBox(pctx, sx + 455, 160, 130, 90, "M1: DC MOTOR", `%${Math.round((simState.motorRpm / 255) * 100)} HIZ`, simState.motorDir > 0 ? "CW (+)" : "CCW (-)");
+                drawProteusGround(pctx, sx + 520, 250);
+            }
+            else if (activeId === 4) {
+                const pxIn1 = drawMcuPin(115, isEsp ? "GPIO19 (IN1)" : "D8 (IN1)", true);
+                const pxIn2 = drawMcuPin(165, isEsp ? "GPIO18 (IN2)" : "D9 (IN2)", true);
+                const pxIn3 = drawMcuPin(215, isEsp ? "GPIO5 (IN3)" : "D10 (IN3)", true);
+                const pxIn4 = drawMcuPin(265, isEsp ? "GPIO17 (IN4)" : "D11 (IN4)", true);
+
+                pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+                [115, 165, 215, 265].forEach((py, idx) => {
+                    const px = [pxIn1, pxIn2, pxIn3, pxIn4][idx];
+                    pctx.beginPath(); pctx.moveTo(px, py); pctx.lineTo(sx + 165, py); pctx.stroke();
+                });
+                drawProteusModuleBox(pctx, sx + 165, 100, 165, 180, "U2: ULN2003", "4-FAZ DARLINGTON", `ACI: ${simState.stepDeg} DEG`);
+                drawProteusVcc(pctx, sx + 247, 100, "+5V");
+                drawProteusGround(pctx, sx + 247, 280);
+
+                const coilCols = ["#2979ff", "#ff4081", "#ffd600", "#ff9100", "#e60000"];
+                for (let k = 0; k < 5; k++) {
+                    const ky = 140 + k * 24;
+                    pctx.strokeStyle = coilCols[k]; pctx.lineWidth = 2;
+                    pctx.beginPath(); pctx.moveTo(sx + 330, ky); pctx.lineTo(sx + 405, ky); pctx.stroke();
+                }
+                drawProteusModuleBox(pctx, sx + 405, 125, 155, 125, "M1: 28BYJ-48", "5-TELLI STEP", `${simState.stepDeg} DERECE`);
+                drawProteusVcc(pctx, sx + 482, 125, "+5V (COM)");
             }
             else if (activeId === 6) {
                 const pxKp = drawMcuPin(130, isEsp ? "GPIO13..32" : "D2..D9", simState.keypadUnlocked);
