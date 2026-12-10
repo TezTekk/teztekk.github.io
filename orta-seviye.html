@@ -416,8 +416,8 @@ void loop() {
                     { mcuPin: "D7", bbCol: 13, bbRow: "e", color: "#2979ff", lane: 3 },
                     { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
                     { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
-                    { bbFrom: [15, "e"], bbTo: [20, "e"], color: "#e60000" },
-                    { bbFrom: [16, "e"], bbTo: [21, "e"], color: "#222222" }
+                    { bbFrom: [14, "e"], bbTo: [20, "e"], color: "#e60000", zLift: 19 },
+                    { bbFrom: [15, "f"], bbTo: [21, "f"], viaRow: "h", color: "#222222", zLift: 16 }
                 ],
                 wiresEsp: [
                     { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
@@ -428,8 +428,8 @@ void loop() {
                     { mcuPin: "GPIO27", bbCol: 13, bbRow: "e", color: "#2979ff", lane: -5 },
                     { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
                     { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
-                    { bbFrom: [15, "e"], bbTo: [20, "e"], color: "#e60000" },
-                    { bbFrom: [16, "e"], bbTo: [21, "e"], color: "#222222" }
+                    { bbFrom: [14, "e"], bbTo: [20, "e"], color: "#e60000", zLift: 19 },
+                    { bbFrom: [15, "f"], bbTo: [21, "f"], viaRow: "h", color: "#222222", zLift: 16 }
                 ],
                 arduinoCode: `// Orta Proje 03: L298N DC Motor Kontrolu (Arduino Uno)
 void setup() {
@@ -482,8 +482,8 @@ void loop() {
                     { mcuPin: "D9", bbCol: 9, bbRow: "e", color: "#ff9100", lane: 2 },
                     { mcuPin: "D10", bbCol: 10, bbRow: "e", color: "#ffd600", lane: 3 },
                     { mcuPin: "D11", bbCol: 11, bbRow: "e", color: "#00c853", lane: 4 },
-                    { bbFrom: [13, "e"], bbTo: [18, "e"], color: "#2979ff" },
-                    { bbFrom: [14, "e"], bbTo: [19, "e"], color: "#ff9100" }
+                    { bbFrom: [12, "e"], bbTo: [18, "e"], color: "#2979ff", zLift: 19 },
+                    { bbFrom: [13, "f"], bbTo: [19, "f"], viaRow: "h", color: "#ff9100", zLift: 16 }
                 ],
                 wiresEsp: [
                     { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
@@ -492,8 +492,8 @@ void loop() {
                     { mcuPin: "GPIO18", bbCol: 9, bbRow: "e", color: "#ff9100", lane: 3 },
                     { mcuPin: "GPIO5", bbCol: 10, bbRow: "e", color: "#ffd600", lane: 4 },
                     { mcuPin: "GPIO17", bbCol: 11, bbRow: "e", color: "#00c853", lane: 5 },
-                    { bbFrom: [13, "e"], bbTo: [18, "e"], color: "#2979ff" },
-                    { bbFrom: [14, "e"], bbTo: [19, "e"], color: "#ff9100" }
+                    { bbFrom: [12, "e"], bbTo: [18, "e"], color: "#2979ff", zLift: 19 },
+                    { bbFrom: [13, "f"], bbTo: [19, "f"], viaRow: "h", color: "#ff9100", zLift: 16 }
                 ],
                 arduinoCode: `// Orta Proje 04: 28BYJ-48 Step Motor (Arduino Uno)
 #include <Stepper.h>
@@ -2203,10 +2203,31 @@ void loop() {
                     ctx.fillRect(pt.x - 3, pt.y - 5, 6, 8);
                 });
             } else {
-                const p1 = getHolePos3D(w.bbFrom[0], w.bbFrom[1], 12), p2 = getHolePos3D(w.bbTo[0], w.bbTo[1], 12);
-                const m1 = getHolePos3D(w.bbFrom[0], w.bbFrom[1], 17), m2 = getHolePos3D(w.bbTo[0], w.bbTo[1], 17);
-                ctx.strokeStyle = w.color; ctx.lineWidth = 2.8; ctx.lineCap = "round"; ctx.lineJoin = "round";
-                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                const p1 = getHolePos3D(w.bbFrom[0], w.bbFrom[1], 12);
+                const p2 = getHolePos3D(w.bbTo[0], w.bbTo[1], 12);
+                const zH = w.zLift || 17;
+
+                ctx.strokeStyle = w.color;
+                ctx.lineWidth = 2.8;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+
+                if (w.viaRow) {
+                    const c1 = getHolePos3D(w.bbFrom[0], w.viaRow, zH);
+                    const c2 = getHolePos3D(w.bbTo[0], w.viaRow, zH);
+                    ctx.lineTo(c1.x, c1.y);
+                    ctx.lineTo(c2.x, c2.y);
+                } else {
+                    const m1 = getHolePos3D(w.bbFrom[0], w.bbFrom[1], zH);
+                    const m2 = getHolePos3D(w.bbTo[0], w.bbTo[1], zH);
+                    ctx.lineTo(m1.x, m1.y);
+                    ctx.lineTo(m2.x, m2.y);
+                }
+
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
             }
         }
 
@@ -2700,4 +2721,3 @@ void loop() {
     </script>
 </body>
 </html>
-```[cite: 1]
