@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TezTekk | İleri Seviye (360° 3B Simülasyon + Proteus ISIS + BOM & Endüstriyel Sistemler)</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --bg-panel: #1c1c1c;
+            --text-white: #f5f5f5;
+            --text-gray: #a3a3a3;
+            --accent-red: #e60000;
+            --accent-green: #00c853;
+            --accent-blue: #2979ff;
+            --border-color: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-white); line-height: 1.6; overflow-x: hidden; }
+        .top-bar { height: 4px; background-color: var(--accent-red); width: 100%; }
+
+        header { background-color: rgba(10, 10, 10, 0.96); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+        .nav-container { max-width: 1320px; margin: 0 auto; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: 2px; color: var(--text-white); text-decoration: none; }
+        .logo span { color: var(--accent-red); }
+        .level-nav { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+        .nav-pill { color: var(--text-gray); text-decoration: none; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--border-color); padding: 0.45rem 0.9rem; border-radius: 3px; text-transform: uppercase; transition: 0.2s; }
+        .nav-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
+        .nav-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
+
+        .selector-bar { max-width: 1320px; margin: 1.4rem auto 1rem; padding: 0 2rem; }
+        .selector-box { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-red); padding: 0.95rem 1.4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .selector-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .selector-label { font-family: monospace; font-size: 0.82rem; color: var(--accent-red); font-weight: bold; }
+        .proj-dropdown { background: #0d0d0d; color: var(--text-white); border: 1px solid #383838; padding: 0.6rem 1rem; font-size: 0.95rem; font-weight: 700; border-radius: 3px; min-width: 340px; cursor: pointer; }
+        .proj-dropdown:focus { outline: none; border-color: var(--accent-red); }
+        .step-nav { display: flex; gap: 8px; }
+        .step-btn { background: #1c1c1c; border: 1px solid #333; color: var(--text-white); padding: 0.55rem 1rem; font-size: 0.8rem; font-weight: 700; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; }
+        .step-btn:hover { border-color: var(--accent-red); color: var(--accent-red); }
+
+        .num-strip { max-width: 1320px; margin: 0 auto 1.3rem; padding: 0 2rem; display: flex; gap: 6px; flex-wrap: wrap; }
+        .num-pill { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-gray); padding: 5px 11px; font-size: 0.8rem; font-family: monospace; font-weight: bold; cursor: pointer; border-radius: 3px; transition: 0.2s; }
+        .num-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
+        .num-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
+
+        .board-section { max-width: 1320px; margin: 0 auto 1.8rem; padding: 0 2rem; }
+        .board-box { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); border-radius: 4px; overflow: hidden; position: relative; }
+        .board-top { padding: 0.85rem 1.5rem; background: #111; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .board-title { font-family: monospace; font-size: 0.88rem; }
+        .board-title strong { color: var(--accent-red); }
+        .zoom-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .zoom-btn { background: #1e1e1e; border: 1px solid #383838; color: var(--text-white); padding: 5px 11px; font-size: 0.78rem; font-weight: bold; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; }
+        .zoom-btn:hover { border-color: var(--accent-red); color: var(--accent-red); }
+        #circuitCanvas { width: 100%; height: 520px; display: block; cursor: grab; background: radial-gradient(circle at 50% 45%, #1d222b 0%, #0f1116 100%); }
+        #circuitCanvas:active { cursor: grabbing; }
+        .board-bottom { padding: 0.7rem 1.5rem; background: #0e0e0e; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.78rem; color: var(--text-gray); font-family: monospace; }
+
+        .part-tooltip {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            background: rgba(12, 14, 18, 0.96);
+            border: 1px solid var(--accent-red);
+            border-left: 4px solid var(--accent-red);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.78rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.75);
+            display: none;
+            max-width: 280px;
+            line-height: 1.4;
+        }
+        .part-tooltip .tt-title { font-weight: bold; color: #ff5252; font-size: 0.84rem; }
+        .part-tooltip .tt-sub { color: #cfd8dc; font-size: 0.75rem; margin-top: 2px; }
+        .part-tooltip .tt-hint { color: #00e676; font-size: 0.72rem; margin-top: 4px; }
+
+        .single-project-area { max-width: 1320px; margin: 0 auto 4rem; padding: 0 2rem; display: flex; flex-direction: column; gap: 1.8rem; }
+        .project-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-red); }
+        .card-header { padding: 1.3rem 1.8rem; background: #111; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .proj-num { font-family: monospace; font-size: 0.8rem; color: var(--accent-red); font-weight: bold; display: block; }
+        .card-header h1 { font-size: 1.45rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .mcu-switcher { display: flex; align-items: center; gap: 6px; background: #090909; border: 1px solid #2d2d2d; padding: 4px; border-radius: 4px; }
+        .mcu-btn { background: transparent; border: none; color: var(--text-gray); padding: 8px 16px; font-size: 0.82rem; font-weight: 800; font-family: monospace; cursor: pointer; border-radius: 3px; transition: 0.2s; text-transform: uppercase; }
+        .mcu-btn.active { background: var(--accent-red); color: var(--text-white); }
+
+        .card-body { display: grid; grid-template-columns: 1fr 1.2fr; }
+        .sim-side { padding: 1.8rem; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; gap: 1.3rem; }
+        .sim-desc { color: var(--text-gray); font-size: 0.95rem; line-height: 1.65; }
+
+        .pin-strip { display: flex; gap: 7px; flex-wrap: wrap; }
+        .pin-badge { background: #1a1a1a; border: 1px solid #333; padding: 5px 10px; font-size: 0.78rem; font-family: monospace; color: var(--text-white); border-radius: 3px; }
+        .pin-badge span { color: var(--accent-red); font-weight: bold; }
+
+        .sim-panel { background: #0b0b0b; border: 1px solid #292929; padding: 1.3rem; border-radius: 4px; font-family: monospace; }
+        .sim-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 0.9rem; }
+        .sim-row:last-child { margin-bottom: 0; }
+        .sim-btn { background: var(--bg-panel); border: 1px solid #444; color: var(--text-white); padding: 7px 14px; font-size: 0.8rem; font-weight: bold; cursor: pointer; text-transform: uppercase; border-radius: 3px; }
+        .sim-btn:hover { border-color: var(--accent-red); }
+        .sim-btn.active-btn { background: var(--accent-red); border-color: var(--accent-red); }
+
+        .code-side { padding: 1.8rem; background: #0d0d0d; display: flex; flex-direction: column; }
+        .code-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; font-family: monospace; font-size: 0.85rem; color: var(--text-gray); }
+        .copy-btn { background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-white); padding: 6px 14px; font-size: 0.78rem; font-weight: bold; cursor: pointer; border-radius: 3px; }
+        .copy-btn:hover { background: var(--accent-red); border-color: var(--accent-red); }
+        pre { background: #060606; border: 1px solid #222; padding: 1.3rem 1.4rem; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.88rem; color: #e2e8f0; overflow-x: auto; min-height: 330px; max-height: 460px; line-height: 1.65; border-radius: 4px; flex: 1; }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.8rem; }
+        .info-box { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid #ff9100; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
+        .info-box.purpose-box { border-top-color: var(--accent-green); }
+        .info-box-header { background: #111; padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--border-color); font-family: monospace; font-size: 0.88rem; font-weight: bold; letter-spacing: 0.5px; display: flex; justify-content: space-between; align-items: center; }
+        .info-box-header span.tag-amber { color: #ffab40; }
+        .info-box-header span.tag-green { color: var(--accent-green); }
+        .info-box-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; gap: 1.2rem; }
+
+        .bom-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        .bom-table th { text-align: left; padding: 0.65rem 0.8rem; background: #0d0d0d; color: var(--text-gray); font-family: monospace; font-size: 0.78rem; border-bottom: 1px solid #2c2c2c; text-transform: uppercase; }
+        .bom-table td { padding: 0.75rem 0.8rem; border-bottom: 1px solid #202020; vertical-align: top; }
+        .bom-table tr:last-child td { border-bottom: none; }
+        .bom-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .bom-qty { font-family: monospace; font-weight: bold; color: #ffab40; white-space: nowrap; }
+        .bom-name { font-weight: 700; color: var(--text-white); }
+        .bom-spec { color: var(--text-gray); font-size: 0.83rem; }
+
+        .purpose-block { background: #0e0e0e; border: 1px solid #242424; border-left: 3px solid var(--accent-green); padding: 1.1rem 1.3rem; border-radius: 3px; }
+        .purpose-block h3 { font-size: 0.92rem; font-family: monospace; color: var(--accent-green); margin-bottom: 0.5rem; text-transform: uppercase; }
+        .purpose-block p { color: #d4d4d4; font-size: 0.93rem; line-height: 1.65; }
+
+        .usage-block { background: #0e0e0e; border: 1px solid #242424; border-left: 3px solid var(--accent-blue); padding: 1.1rem 1.3rem; border-radius: 3px; }
+        .usage-block h3 { font-size: 0.92rem; font-family: monospace; color: #64b5f6; margin-bottom: 0.65rem; text-transform: uppercase; }
+        .usage-list { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+        .usage-list li { color: #d4d4d4; font-size: 0.91rem; padding-left: 1.2rem; position: relative; line-height: 1.55; }
+        .usage-list li::before { content: "▸"; color: #64b5f6; position: absolute; left: 0; font-weight: bold; }
+
+        .proteus-section { background: var(--bg-card); border: 1px solid #2d3748; border-top: 4px solid #1976d2; border-radius: 4px; overflow: hidden; }
+        .proteus-header { background: #101622; padding: 0.85rem 1.5rem; border-bottom: 1px solid #293241; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-family: monospace; font-size: 0.85rem; }
+        .proteus-badge { display: inline-flex; align-items: center; gap: 8px; color: #64b5f6; font-weight: bold; letter-spacing: 0.5px; }
+        .live-dot { width: 10px; height: 10px; border-radius: 50%; background: #00e676; box-shadow: 0 0 10px #00e676; animation: pulseDot 1.2s infinite; }
+        @keyframes pulseDot { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+        .logic-legend { display: flex; gap: 14px; font-size: 0.78rem; color: #cfd8dc; }
+        .leg-hi { color: #ff5252; font-weight: bold; }
+        .leg-lo { color: #448aff; font-weight: bold; }
+        #proteusCanvas { width: 100%; height: 460px; display: block; background: #f5f2eb; }
+
+        footer { border-top: 1px solid var(--border-color); background: #050505; padding: 2rem; text-align: center; color: var(--text-gray); font-size: 0.85rem; }
+
+        @media (max-width: 960px) {
+            .card-body, .info-grid { grid-template-columns: 1fr; }
+            .sim-side { border-right: none; border-bottom: 1px solid var(--border-color); }
+            .proj-dropdown { min-width: 220px; width: 100%; }
+            pre { min-height: 240px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar"></div>
+
+    <div id="partTooltip" class="part-tooltip">
+        <div class="tt-title" id="ttTitle">Parça Adı</div>
+        <div class="tt-sub" id="ttSub">Pin Bilgisi</div>
+        <div class="tt-hint" id="ttHint">Tıklayarak veya sürükleyerek müdahale edin</div>
+    </div>
+
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo">TEZ<span>TEKK</span></a>
+            <div class="level-nav">
+                <a href="index.html" class="nav-pill">← Ana Sayfa</a>
+                <a href="temel-seviye.html" class="nav-pill">01 // Temel</a>
+                <a href="orta-seviye.html" class="nav-pill">02 // Orta</a>
+                <a href="ileri-seviye.html" class="nav-pill active">03 // İleri (15 Proje)</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="selector-bar">
+        <div class="selector-box">
+            <div class="selector-left">
+                <span class="selector-label">İLERİ SEVİYE PROJE (1-15):</span>
+                <select id="projectSelect" class="proj-dropdown" onchange="loadProject(this.value)"></select>
+            </div>
+            <div class="step-nav">
+                <button class="step-btn" onclick="changeStep(-1)">← Önceki</button>
+                <button class="step-btn" onclick="changeStep(1)">Sonraki →</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="num-strip" id="numStrip"></div>
+
+    <div class="board-section">
+        <div class="board-box">
+            <div class="board-top">
+                <div class="board-title">
+                    <strong>[360° 3B SAHNE]</strong> <span id="simHeaderTitle">İleri Proje 01</span> — Kart: <span id="simHeaderMcu" style="color:#00e676;">Arduino Uno R3</span>
+                </div>
+                <div class="zoom-controls">
+                    <button class="zoom-btn" onclick="rotateYaw(-20)">↺ Sola</button>
+                    <button class="zoom-btn" onclick="rotateYaw(20)">↻ Sağa</button>
+                    <button class="zoom-btn" onclick="adjustZoom(0.15)">+</button>
+                    <button class="zoom-btn" onclick="adjustZoom(-0.15)">-</button>
+                    <button class="zoom-btn" onclick="resetCamera()">⟲ Sıfırla</button>
+                </div>
+            </div>
+            <canvas id="circuitCanvas" oncontextmenu="return false;"></canvas>
+            <div class="board-bottom">
+                <span>🖱️ Sağ Tık Sürükle: 360° Döndür | Sol Tık Parça: Sürükle/Tıkla | Sol Tık Boş Alan: Kaydır</span>
+                <span id="boardTelemetry">AÇI: 0° | ZOOM: %100 | 3B + PANEL + PROTEUS TAM SENKRON</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="single-project-area" id="singleProjectContainer"></div>
+
+    <footer>
+        © 2026 TezTekk // İleri Seviye Endüstriyel Haberleşme, Emniyet Sistemleri, IIoT & Gömülü Ürün Platformu
+    </footer>
+
+    <script>
+        const projectsData = [
+            {
+                id: 1,
+                num: "İLERİ 01 // ENDÜSTRİYEL SAHA HABERLEŞMESİ (RS485)",
+                title: "MAX485 Modbus RTU Endüstriyel Veri Hattı",
+                desc: "Diferansiyel A/B bükümlü çift kablo hattı üzerinde Half-Duplex yön kontrolü (DE/RE) ile 1200 metreye kadar gürültüye dayanıklı Modbus RTU slave register haberleşmesi.",
+                purpose: "Tek uçlu (Single-Ended) UART sinyallerinin fabrika ortamındaki motor ve invertör gürültülerinde bozulmasını önleyen RS485 diferansiyel iletim standardını, 120Ω sonlandırma direncini ve Modbus RTU CRC-16 çerçeve yapısını öğretir.",
+                applications: [
+                    "PLC, SCADA ve HMI operatör panelleri arasında uzun mesafeli saha veri toplama ağları",
+                    "Endüstriyel enerji analizörleri ve dijital elektrik sayaçlarının uzaktan okunması",
+                    "VFD (Frekans İnvertörü) hız sürücülerinin merkezi kontrol odasından yönetimi",
+                    "Bina otomasyonu (BMS) iklimlendirme ve kazan dairesi sensör ağları"
+                ],
+                bom: [
+                    { name: "MAX485 TTL - RS485 Dönüştürücü Modülü", qty: "1 Adet", spec: "5V besleme, A/B diferansiyel hat, DE & RE yön kontrol pinli, 120Ω sonlandırmalı" },
+                    { name: "10kΩ Referans Proses Potansiyometresi", qty: "1 Adet", spec: "Modbus Holding Register (40001) canlı veri simülasyonu" },
+                    { name: "5mm Yeşil TX/RX Veri Paketi LED + 220Ω", qty: "1 Set", spec: "Modbus çerçeve iletim ve CRC onay göstergesi" }
+                ],
+                arduinoPins: ["MAX485 DI: D11 | RO: D10 | DE/RE: D4", "A/B Diferansiyel Bus -> PLC Master", "Proses Sensörü: A0"],
+                espPins: ["MAX485 DI: GPIO 17 | RO: GPIO 16 | DE/RE: GPIO 4", "A/B Diferansiyel Bus -> PLC Master", "Proses Sensörü: GPIO 34"],
+                boardParts: [
+                    { type: "pot", col: 5, id: "advPot1", name: "RV1: Proses Verisi (Reg 40001)", info: "Sürükleyerek Holding Register değerini değiştirin" },
+                    { type: "max485", col: 12, id: "rs485_1", name: "U2: MAX485 RS485 Transceiver", info: "A/B Diferansiyel Hat | 120Ω Sonlandırma" },
+                    { type: "resistor", col1: 20, row1: "d", col2: 23, row2: "d", ohms: "220Ω", name: "R1: 220Ω", info: "TX/RX LED koruma" },
+                    { type: "led", col: 23, row: "e", color: "green", id: "rsLed1", name: "D1: Modbus RTU Frame OK", info: "CRC-16 doğrulandı" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "A0", bbCol: 5, bbRow: "e", color: "#ffd600", lane: -3 },
+                    { mcuPin: "D4", bbCol: 11, bbRow: "e", color: "#ff9100", lane: 1 },
+                    { mcuPin: "D10", bbCol: 12, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "D11", bbCol: 13, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "D13", bbCol: 20, bbRow: "e", color: "#00c853", lane: 4 },
+                    { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [10, "topVCC"], bbTo: [10, "e"], color: "#e60000" },
+                    { bbFrom: [14, "botGND"], bbTo: [14, "e"], color: "#222222" },
+                    { bbFrom: [24, "botGND"], bbTo: [24, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO34", bbCol: 5, bbRow: "e", color: "#ffd600", lane: -2 },
+                    { mcuPin: "GPIO4", bbCol: 11, bbRow: "e", color: "#ff9100", lane: 2 },
+                    { mcuPin: "GPIO16", bbCol: 12, bbRow: "e", color: "#00c853", lane: 3 },
+                    { mcuPin: "GPIO17", bbCol: 13, bbRow: "e", color: "#2979ff", lane: 4 },
+                    { mcuPin: "GPIO2", bbCol: 20, bbRow: "e", color: "#00c853", lane: 5 },
+                    { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [10, "topVCC"], bbTo: [10, "e"], color: "#e60000" },
+                    { bbFrom: [14, "botGND"], bbTo: [14, "e"], color: "#222222" },
+                    { bbFrom: [24, "botGND"], bbTo: [24, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 01: Modbus RTU RS485 Slave (Arduino Uno)
+#include <ModbusRtu.h>
+uint16_t au16data[4] = { 512, 1, 0, 0 };
+Modbus slave(1, Serial, 4); // Slave ID: 1, DE/RE: D4
+
+void setup() {
+  Serial.begin(9600);
+  slave.start();
+}
+
+void loop() {
+  au16data[0] = analogRead(A0); // Holding Register 40001
+  slave.poll(au16data, 4);
+}`,
+                espCode: `// Ileri Proje 01: Modbus RTU RS485 Slave (ESP32)
+#include <ModbusRtu.h>
+uint16_t au16data[4] = { 512, 1, 0, 0 };
+Modbus slave(1, Serial2, 4); // UART2, DE/RE: GPIO 4
+
+void setup() {
+  Serial2.begin(9600, SERIAL_8N1, 16, 17);
+  slave.start();
+}
+
+void loop() {
+  au16data[0] = analogRead(34);
+  slave.poll(au16data, 4);
+}`
+            },
+            {
+                id: 2,
+                num: "İLERİ 02 // OTOMOTİV & MAKİNE AĞI (CAN-BUS)",
+                title: "MCP2515 CAN-Bus Endüstriyel Telemetri Düğümü",
+                desc: "SPI arayüzlü MCP2515 denetleyici ve TJA1050 alıcı-verici ile 500 kbps hızında çoklu master (Multi-Master) öncelikli CAN 2.0B veri paketi gönderimi ve filtrelenmesi.",
+                purpose: "Merkezi master olmadan tüm düğümlerin mesaj kimliğine (COB-ID) göre öncelik kazandığı, yüksek EMI dayanımlı CAN-Bus (Controller Area Network) protokolünü ve hata çerçevesi yönetimini öğretir.",
+                applications: [
+                    "Otomotiv ECU, ABS, motor kontrol ünitesi ve OBD-II araç teşhis sistemleri",
+                    "Elektrikli araç batarya yönetim sistemleri (BMS) ve şarj istasyonu haberleşmesi",
+                    "Endüstriyel robot kolları (CANopen) ve CNC servo eksen senkronizasyonu",
+                    "Tarım makineleri (ISOBUS) ve denizcilik (NMEA 2000) cihaz ağları"
+                ],
+                bom: [
+                    { name: "MCP2515 + TJA1050 CAN-Bus SPI Modülü", qty: "1 Adet", spec: "8MHz kristal osilatörlü, CAN 2.0B, 1 Mbps'ye kadar veri hızı" },
+                    { name: "5mm Mavi CAN Frame LED + 220Ω Direnç", qty: "1 Set", spec: "COB-ID 0x100 telemetri paketi iletim göstergesi" },
+                    { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "MOSI, MISO, SCK, CS, INT ve CAN_H / CAN_L bağlantıları" }
+                ],
+                arduinoPins: ["SPI MOSI: D11 | MISO: D12 | SCK: D13 | CS: D10", "CAN INT: D2 | CAN_H & CAN_L -> Bus"],
+                espPins: ["SPI MOSI: GPIO 23 | MISO: GPIO 19 | SCK: GPIO 18 | CS: GPIO 5", "CAN INT: GPIO 4 | CAN_H & CAN_L -> Bus"],
+                boardParts: [
+                    { type: "canbus", col: 8, id: "can2", name: "U2: MCP2515 CAN-Bus Modülü", info: "COB-ID: 0x100 | 500 kbps CAN_H / CAN_L" },
+                    { type: "resistor", col1: 18, row1: "d", col2: 22, row2: "d", ohms: "220Ω", name: "R1: 220Ω", info: "CAN aktivite LED direnci" },
+                    { type: "led", col: 22, row: "e", color: "blue", id: "canLed", name: "D1: CAN 2.0B Paket Aktif", info: "CAN_H/CAN_L hattında veri akışı" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "D10", bbCol: 7, bbRow: "e", color: "#ff9100", lane: 1 },
+                    { mcuPin: "D11", bbCol: 8, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "D12", bbCol: 9, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "D13", bbCol: 10, bbRow: "e", color: "#ffd600", lane: 4 },
+                    { mcuPin: "D7", bbCol: 18, bbRow: "e", color: "#2979ff", lane: 5 },
+                    { bbFrom: [6, "topVCC"], bbTo: [6, "e"], color: "#e60000" },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
+                    { bbFrom: [23, "botGND"], bbTo: [23, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO5", bbCol: 7, bbRow: "e", color: "#ff9100", lane: 2 },
+                    { mcuPin: "GPIO23", bbCol: 8, bbRow: "e", color: "#00c853", lane: 3 },
+                    { mcuPin: "GPIO19", bbCol: 9, bbRow: "e", color: "#2979ff", lane: 4 },
+                    { mcuPin: "GPIO18", bbCol: 10, bbRow: "e", color: "#ffd600", lane: 5 },
+                    { mcuPin: "GPIO2", bbCol: 18, bbRow: "e", color: "#2979ff", lane: 6 },
+                    { bbFrom: [6, "topVCC"], bbTo: [6, "e"], color: "#e60000" },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
+                    { bbFrom: [23, "botGND"], bbTo: [23, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 02: MCP2515 CAN-Bus Node (Arduino Uno)
+#include <SPI.h>
+#include <mcp2515.h>
+struct can_frame canMsg;
+MCP2515 mcp2515(10);
+
+void setup() {
+  mcp2515.reset();
+  mcp2515.setBitrate(CAN_500KBPS, MCP_8MHZ);
+  mcp2515.setNormalMode();
+}
+
+void loop() {
+  canMsg.can_id  = 0x100; canMsg.can_dlc = 2;
+  canMsg.data[0] = 0x24; canMsg.data[1] = 0x55;
+  mcp2515.sendMessage(&canMsg);
+  delay(250);
+}`,
+                espCode: `// Ileri Proje 02: MCP2515 CAN-Bus Node (ESP32)
+#include <SPI.h>
+#include <mcp2515.h>
+struct can_frame canMsg;
+MCP2515 mcp2515(5);
+
+void setup() {
+  mcp2515.reset();
+  mcp2515.setBitrate(CAN_500KBPS, MCP_8MHZ);
+  mcp2515.setNormalMode();
+}
+
+void loop() {
+  canMsg.can_id  = 0x100; canMsg.can_dlc = 2;
+  canMsg.data[0] = 0x24; canMsg.data[1] = 0x55;
+  mcp2515.sendMessage(&canMsg);
+  delay(250);
+}`
+            },
+            {
+                id: 3,
+                num: "İLERİ 03 // FONKSİYONEL MAKİNE EMNİYETİ (SIL-3 / PLe)",
+                title: "Çift Kanallı Emniyet Rölesi & Acil Stop (E-Stop) Kilitleme",
+                desc: "Yedekli (Redundant) NC çift kontaklı Acil Stop mantar butonu, çapraz kısa devre izleme ve istenmeyen yeniden başlamayı önleyen Manuel Reset (Monitored Reset) emniyet devresi.",
+                purpose: "ISO 13849-1 ve IEC 62061 makine emniyeti standartlarına göre tek kanal arızasında bile enerjiyi kesen çift kanallı (CH1 + CH2) emniyet kilitleme ve kontrollü reset mimarisini öğretir.",
+                applications: [
+                    "Hidrolik presler, CNC işleme merkezleri ve enjeksiyon makinelerinin Acil Stop devreleri",
+                    "Endüstriyel robot hücrelerinin güvenlik kapısı ve ışık perdesi (Safety Light Curtain) izleme üniteleri",
+                    "Yüksek hızlı paketleme, dolum ve konveyör hatlarının operatör koruma sistemleri",
+                    "Vinç, asansör ve ağır sanayi makinelerinin ana kontaktör kesme devreleri"
+                ],
+                bom: [
+                    { name: "Çift Kanallı Mantar Başlıklı Acil Stop (E-Stop)", qty: "1 Adet", spec: "2× NC (Normalde Kapalı) yedekli emniyet kontağı" },
+                    { name: "Manuel Reset Tactile Butonu", qty: "1 Adet", spec: "E-Stop kurulduktan sonra sistemi güvenli başlatma butonu" },
+                    { name: "Çift Kanallı Emniyet Çıkış Röle Modülü", qty: "1 Adet", spec: "K1 & K2 yedekli emniyet kontaktör çıkışı" },
+                    { name: "Yeşil (RUN) & Kırmızı (FAULT/E-STOP) Panel LED + 220Ω", qty: "1 Set", spec: "Emniyet zinciri durumu görsel sinyali" }
+                ],
+                arduinoPins: ["E-Stop CH1: D2 | CH2: D3 | Reset: D4", "Emniyet Çıkışı K1/K2: D7 | RUN LED: D12 | E-STOP LED: D13"],
+                espPins: ["E-Stop CH1: GPIO 18 | CH2: GPIO 19 | Reset: GPIO 4", "Emniyet Çıkışı K1/K2: GPIO 23 | RUN LED: GPIO 2 | E-STOP LED: GPIO 15"],
+                boardParts: [
+                    { type: "estop", col: 5, id: "est3", name: "SW1: Çift Kanallı Acil Stop (E-Stop)", info: "Tıklayarak Acil Stop basın veya kurun" },
+                    { type: "button", col: 10, id: "rstBtn3", name: "SW2: Manuel Emniyet Reset Butonu", info: "E-Stop kurulduktan sonra sistemi devreye alır" },
+                    { type: "relay", col: 16, id: "safRly3", name: "K1/K2: Çift Kanallı Emniyet Rölesi", info: "CH1 && CH2 && RESET sağlandığında çeker" },
+                    { type: "led", col: 23, row: "e", color: "green", id: "safRunLed", name: "D1: Sistem Güvenli (RUN)", info: "Emniyet devresi kapalı ve aktif" },
+                    { type: "led", col: 26, row: "e", color: "red", id: "safErrLed", name: "D2: ACİL STOP / RESET BEKLİYOR", info: "Enerji kesildi" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "D2", bbCol: 5, bbRow: "e", color: "#ffd600", lane: 1 },
+                    { mcuPin: "D4", bbCol: 9, bbRow: "c", color: "#2979ff", lane: 2 },
+                    { mcuPin: "D7", bbCol: 16, bbRow: "e", color: "#ff9100", lane: 3 },
+                    { mcuPin: "D12", bbCol: 23, bbRow: "e", color: "#00c853", lane: 4 },
+                    { mcuPin: "D13", bbCol: 26, bbRow: "e", color: "#e60000", lane: 5 },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "g"], color: "#222222" },
+                    { bbFrom: [15, "topVCC"], bbTo: [15, "e"], color: "#e60000" },
+                    { bbFrom: [17, "botGND"], bbTo: [17, "e"], color: "#222222" },
+                    { bbFrom: [24, "botGND"], bbTo: [24, "e"], color: "#222222" },
+                    { bbFrom: [27, "botGND"], bbTo: [27, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO18", bbCol: 5, bbRow: "e", color: "#ffd600", lane: 2 },
+                    { mcuPin: "GPIO4", bbCol: 9, bbRow: "c", color: "#2979ff", lane: 3 },
+                    { mcuPin: "GPIO23", bbCol: 16, bbRow: "e", color: "#ff9100", lane: 4 },
+                    { mcuPin: "GPIO2", bbCol: 23, bbRow: "e", color: "#00c853", lane: 5 },
+                    { mcuPin: "GPIO15", bbCol: 26, bbRow: "e", color: "#e60000", lane: 6 },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "g"], color: "#222222" },
+                    { bbFrom: [15, "topVCC"], bbTo: [15, "e"], color: "#e60000" },
+                    { bbFrom: [17, "botGND"], bbTo: [17, "e"], color: "#222222" },
+                    { bbFrom: [24, "botGND"], bbTo: [24, "e"], color: "#222222" },
+                    { bbFrom: [27, "botGND"], bbTo: [27, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 03: Cift Kanalli Emniyet Rolesi (Arduino Uno)
+bool sistemAktif = true;
+
+void setup() {
+  pinMode(2, INPUT_PULLUP); pinMode(3, INPUT_PULLUP); pinMode(4, INPUT_PULLUP);
+  pinMode(7, OUTPUT); pinMode(12, OUTPUT); pinMode(13, OUTPUT);
+}
+
+void loop() {
+  bool ch1Ok = (digitalRead(2) == LOW);
+  bool ch2Ok = (digitalRead(3) == LOW);
+  if (!ch1Ok || !ch2Ok) sistemAktif = false;
+  else if (digitalRead(4) == LOW) sistemAktif = true;
+
+  digitalWrite(7, sistemAktif);
+  digitalWrite(12, sistemAktif);
+  digitalWrite(13, !sistemAktif);
+}`,
+                espCode: `// Ileri Proje 03: Cift Kanalli Emniyet Rolesi (ESP32)
+bool sistemAktif = true;
+
+void setup() {
+  pinMode(18, INPUT_PULLUP); pinMode(19, INPUT_PULLUP); pinMode(4, INPUT_PULLUP);
+  pinMode(23, OUTPUT); pinMode(2, OUTPUT); pinMode(15, OUTPUT);
+}
+
+void loop() {
+  bool ch1Ok = (digitalRead(18) == LOW);
+  bool ch2Ok = (digitalRead(19) == LOW);
+  if (!ch1Ok || !ch2Ok) sistemAktif = false;
+  else if (digitalRead(4) == LOW) sistemAktif = true;
+
+  digitalWrite(23, sistemAktif);
+  digitalWrite(2, sistemAktif);
+  digitalWrite(15, !sistemAktif);
+}`
+            },
+            {
+                id: 4,
+                num: "İLERİ 04 // KAPALI ÇEVRİM KONTROL TEORİSİ (PID)",
+                title: "Kapalı Çevrim PID Sıcaklık Kontrolü (SSR + Termokupl)",
+                desc: "Oransal (Kp), İntegral (Ki) ve Türevsel (Kd) kontrol algoritması ile fırın sıcaklığını aşım (Overshoot) yapmadan ±0.2°C hassasiyetle hedef Setpoint değerinde sabitleme.",
+                purpose: "Basit Aç-Kapa (On-Off) termostatların yarattığı sıcaklık salınımlarını ortadan kaldıran PID matematiksel denetleyiciyi ve mekanik aşınmasız Solid State Relay (SSR) zaman oransal sürmeyi öğretir.",
+                applications: [
+                    "Plastik enjeksiyon makinelerinin kovan ve kalıp bölgesi hassas ısıtma kontrolü",
+                    "SMD lehimleme Reflow fırınları ve ısıl işlem tav fırınları",
+                    "Endüstriyel pastörizasyon, distilasyon ve kimyasal reaktör sıcaklık regülasyonu",
+                    "3D yazıcı sıcak tabla (Heated Bed) ve ekstrüder nozzle PID ısı kontrolü"
+                ],
+                bom: [
+                    { name: "MAX6675 + K-Tipi Termokupl Sensör Seti", qty: "1 Set", spec: "0°C – 1024°C ölçüm aralığı, 0.25°C çözünürlük, SPI çıkış" },
+                    { name: "SSR-25DA Zero-Cross Solid State Röle", qty: "1 Adet", spec: "3-32V DC kontrol girişi, 25A 24-380V AC ark üretmeyen anahtarlama" },
+                    { name: "10kΩ Setpoint Ayar Potansiyometresi", qty: "1 Adet", spec: "Hedef sıcaklık (Setpoint: 50°C - 250°C) ayarı" },
+                    { name: "5mm Kırmızı SSR Tetik LED + 220Ω", qty: "1 Set", spec: "PID görev çevrimi (Duty Cycle) görsel göstergesi" }
+                ],
+                arduinoPins: ["MAX6675 SO: D12 | CS: D10 | SCK: D13", "SSR-25DA Kontrol: D9 | Setpoint Pot: A0"],
+                espPins: ["MAX6675 SO: GPIO 19 | CS: GPIO 5 | SCK: GPIO 18", "SSR-25DA Kontrol: GPIO 25 | Setpoint Pot: GPIO 34"],
+                boardParts: [
+                    { type: "pot", col: 5, id: "pidPot4", name: "RV1: Hedef Sıcaklık (Setpoint)", info: "Sürükleyerek hedef sıcaklığı ayarlayın" },
+                    { type: "max6675", col: 11, id: "tc4", name: "U2: MAX6675 + K-Tipi Termokupl", info: "0°C - 1024°C Endüstriyel Sıcaklık Ölçümü" },
+                    { type: "ssr", col: 18, id: "ssr4", name: "SSR1: Solid State Relay (25A)", info: "Zero-Cross Yarı İletken Güç Anahtarı" },
+                    { type: "led", col: 25, row: "e", color: "red", id: "pidLed", name: "D1: Rezistans Isıtıcı Aktif", info: "PID çıkış darbesi" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "A0", bbCol: 5, bbRow: "e", color: "#ffd600", lane: -3 },
+                    { mcuPin: "D10", bbCol: 11, bbRow: "e", color: "#ff9100", lane: 1 },
+                    { mcuPin: "D12", bbCol: 12, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "D13", bbCol: 13, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "D9", bbCol: 18, bbRow: "e", color: "#e60000", lane: 4 },
+                    { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [10, "topVCC"], bbTo: [10, "e"], color: "#e60000" },
+                    { bbFrom: [14, "botGND"], bbTo: [14, "e"], color: "#222222" },
+                    { bbFrom: [19, "botGND"], bbTo: [19, "e"], color: "#222222" },
+                    { bbFrom: [26, "botGND"], bbTo: [26, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO34", bbCol: 5, bbRow: "e", color: "#ffd600", lane: -2 },
+                    { mcuPin: "GPIO5", bbCol: 11, bbRow: "e", color: "#ff9100", lane: 2 },
+                    { mcuPin: "GPIO19", bbCol: 12, bbRow: "e", color: "#00c853", lane: 3 },
+                    { mcuPin: "GPIO18", bbCol: 13, bbRow: "e", color: "#2979ff", lane: 4 },
+                    { mcuPin: "GPIO25", bbCol: 18, bbRow: "e", color: "#e60000", lane: -3 },
+                    { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [10, "topVCC"], bbTo: [10, "e"], color: "#e60000" },
+                    { bbFrom: [14, "botGND"], bbTo: [14, "e"], color: "#222222" },
+                    { bbFrom: [19, "botGND"], bbTo: [19, "e"], color: "#222222" },
+                    { bbFrom: [26, "botGND"], bbTo: [26, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 04: Kapali Cevrim PID Sicaklik (Arduino Uno)
+double Kp = 4.2, Ki = 0.15, Kd = 1.1;
+double integral = 0, sonHata = 0;
+
+void setup() { pinMode(9, OUTPUT); }
+
+void loop() {
+  double hedef = map(analogRead(A0), 0, 1023, 50, 250);
+  double olculen = 145.0; // MAX6675 Termokupl verisi
+  double hata = hedef - olculen;
+  integral += hata * 0.1;
+  double turev = (hata - sonHata) / 0.1;
+  double cikis = constrain(Kp*hata + Ki*integral + Kd*turev, 0, 255);
+  analogWrite(9, cikis);
+  sonHata = hata;
+  delay(100);
+}`,
+                espCode: `// Ileri Proje 04: Kapali Cevrim PID Sicaklik (ESP32)
+double Kp = 4.2, Ki = 0.15, Kd = 1.1;
+double integral = 0, sonHata = 0;
+
+void setup() { pinMode(25, OUTPUT); }
+
+void loop() {
+  double hedef = map(analogRead(34), 0, 4095, 50, 250);
+  double olculen = 145.0; // MAX6675 Termokupl verisi
+  double hata = hedef - olculen;
+  integral += hata * 0.1;
+  double turev = (hata - sonHata) / 0.1;
+  double cikis = constrain(Kp*hata + Ki*integral + Kd*turev, 0, 255);
+  analogWrite(25, cikis);
+  sonHata = hata;
+  delay(100);
+}`
+            },
+            {
+                id: 5,
+                num: "İLERİ 05 // SERVO HAREKET & ENKODER GERİ BESLEME",
+                title: "Enkoderli DC Motor ile Kapalı Çevrim Hız/Konum Kontrolü",
+                desc: "Donanım kesmeleri (Hardware Interrupts) kullanarak motor milindeki quadrature enkoder darbelerini kaçırmadan sayma ve yük değişse bile devri sabit tutma.",
+                purpose: "Açık çevrim PWM kontrolünde motor miline yük bindiğinde devrin düşmesi problemini, mil üzerine bağlı artımlı enkoderden gerçek RPM okuyarak kapalı çevrim düzeltmeyle çözmeyi öğretir.",
+                applications: [
+                    "Otonom mobil robotlarda (AMR / AGV) odometri ve hassas düz çizgi sürüş kontrolü",
+                    "Endüstriyel etiketleme ve kesme makinelerinde senkronize besleme silindirleri",
+                    "Tıbbi santrifüj ve laboratuvar karıştırıcılarında sabit RPM hız regülasyonu",
+                    "Servo motor sürücülerinin temel akım-hız-pozisyon kaskad kontrol halkası"
+                ],
+                bom: [
+                    { name: "12V Enkoderli Redüktörlü DC Motor", qty: "1 Adet", spec: "Hall-Effect A/B faz çıkışlı, 330 PPR yüksek çözünürlüklü enkoder" },
+                    { name: "L298N H-Köprüsü Motor Sürücü", qty: "1 Adet", spec: "PWM hız ve yön kontrol sürücüsü" },
+                    { name: "10kΩ Hedef RPM Potansiyometresi", qty: "1 Adet", spec: "İstenen devir hızı (0 - 300 RPM) referansı" }
+                ],
+                arduinoPins: ["Enkoder Faz A (INT0): D2 | Faz B: D3", "L298N ENA: D9 | IN1: D8 | IN2: D7", "Hedef RPM Pot: A0"],
+                espPins: ["Enkoder Faz A (ISR): GPIO 18 | Faz B: GPIO 19", "L298N ENA: GPIO 25 | IN1: GPIO 26 | IN2: GPIO 27", "Hedef RPM Pot: GPIO 34"],
+                boardParts: [
+                    { type: "pot", col: 5, id: "encMotPot", name: "RV1: Hedef RPM Referansı", info: "Sürükleyerek hedef devri değiştirin" },
+                    { type: "l298n", col: 12, id: "encDrv5", name: "U2: L298N Motor Sürücü", info: "Kapalı çevrim PWM kompanzasyonu" },
+                    { type: "dcmotor", col: 22, id: "encMot5", name: "M1: Enkoderli DC Motor (A/B)", info: "Hardware Interrupt ile anlık RPM ölçümü" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "A0", bbCol: 5, bbRow: "e", color: "#ffd600", lane: -3 },
+                    { mcuPin: "D9", bbCol: 12, bbRow: "e", color: "#ff9100", lane: 1 },
+                    { mcuPin: "D8", bbCol: 13, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "D7", bbCol: 14, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [10, "topVCC"], bbTo: [10, "e"], color: "#e60000" },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
+                    { fromPt: [748, 165, 21], toPt: [864, 165, 21], lift: 8, color: "#e60000" },
+                    { fromPt: [748, 183, 21], toPt: [864, 183, 21], lift: 5, color: "#2979ff" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO34", bbCol: 5, bbRow: "e", color: "#ffd600", lane: -2 },
+                    { mcuPin: "GPIO25", bbCol: 12, bbRow: "e", color: "#ff9100", lane: -3 },
+                    { mcuPin: "GPIO26", bbCol: 13, bbRow: "e", color: "#00c853", lane: -4 },
+                    { mcuPin: "GPIO27", bbCol: 14, bbRow: "e", color: "#2979ff", lane: -5 },
+                    { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [10, "topVCC"], bbTo: [10, "e"], color: "#e60000" },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
+                    { fromPt: [748, 165, 21], toPt: [864, 165, 21], lift: 8, color: "#e60000" },
+                    { fromPt: [748, 183, 21], toPt: [864, 183, 21], lift: 5, color: "#2979ff" }
+                ],
+                arduinoCode: `// Ileri Proje 05: Enkoderli Kapali Cevrim Motor (Arduino Uno)
+volatile long darbeSayisi = 0;
+void isrEnkoder() { darbeSayisi++; }
+
+void setup() {
+  attachInterrupt(digitalPinToInterrupt(2), isrEnkoder, RISING);
+  pinMode(9, OUTPUT); pinMode(8, OUTPUT); pinMode(7, OUTPUT);
+}
+
+void loop() {
+  int hedefRpm = map(analogRead(A0), 0, 1023, 0, 300);
+  digitalWrite(8, HIGH); digitalWrite(7, LOW);
+  analogWrite(9, map(hedefRpm, 0, 300, 0, 255));
+}`,
+                espCode: `// Ileri Proje 05: Enkoderli Kapali Cevrim Motor (ESP32)
+volatile long darbeSayisi = 0;
+void IRAM_ATTR isrEnkoder() { darbeSayisi++; }
+
+void setup() {
+  attachInterrupt(digitalPinToInterrupt(18), isrEnkoder, RISING);
+  pinMode(25, OUTPUT); pinMode(26, OUTPUT); pinMode(27, OUTPUT);
+}
+
+void loop() {
+  int hedefRpm = map(analogRead(34), 0, 4095, 0, 300);
+  digitalWrite(26, HIGH); digitalWrite(27, LOW);
+  analogWrite(25, map(hedefRpm, 0, 300, 0, 255));
+}`
+            },
+            {
+                id: 6,
+                num: "İLERİ 06 // KESTİRİMCİ BAKIM & ATALETSEL ÖLÇÜM (IMU)",
+                title: "MPU6050 6-Eksen IMU Titreşim & Kestirimci Bakım Analizi",
+                desc: "3 eksenli ivmeölçer (Accelerometer) ve 3 eksenli jiroskop (Gyroscope) verilerini I2C üzerinden okuyarak endüstriyel motor rulman titreşim şiddetini (G-Force) ve eğim açısını analiz etme.",
+                purpose: "Endüstri 4.0 kestirimci bakım (Predictive Maintenance) uygulamalarında dönen makinelerin rulman aşınması veya balans bozukluğunu mekanik arıza oluşmadan önce G-ivmesi eşiğiyle tespit etmeyi öğretir.",
+                applications: [
+                    "Endüstriyel asenkron motor, pompa ve fanlarda rulman titreşim analizi",
+                    "Rüzgar türbini kule salınımı ve yapısal sağlık izleme sistemleri",
+                    "İHA, drone ve otonom robotlarda Complementary / Kalman filtreli denge kontrolü",
+                    "Deprem erken uyarı ve sismik ivme kayıt cihazları"
+                ],
+                bom: [
+                    { name: "MPU6050 6-DOF İvmeölçer & Jiroskop Modülü", qty: "1 Adet", spec: "16-bit ADC, ±2g/±16g ivme, ±2000°/s jiroskop, I2C 0x68" },
+                    { name: "Piezo Buzzer + Kırmızı Titreşim İkaz LED + 220Ω", qty: "1 Set", spec: "Titreşim şiddeti 2.5G eşiğini aştığında mekanik arıza alarmı" },
+                    { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "SDA, SCL, INT, VCC ve GND bağlantıları" }
+                ],
+                arduinoPins: ["MPU6050 SDA: A4 | SCL: A5", "Titreşim Alarm LED: D13 | Buzzer: D8"],
+                espPins: ["MPU6050 SDA: GPIO 21 | SCL: GPIO 22", "Titreşim Alarm LED: GPIO 2 | Buzzer: GPIO 19"],
+                boardParts: [
+                    { type: "imu", col: 7, id: "imu6", name: "U2: MPU6050 6-Eksen IMU", info: "Sürükleyerek G-Titreşim şiddetini değiştirin" },
+                    { type: "buzzer", col: 15, id: "imuBuz", name: "BZ1: Rulman Arıza Sireni", info: "Titreşim > 2.5G ise alarm verir" },
+                    { type: "resistor", col1: 19, row1: "d", col2: 22, row2: "d", ohms: "220Ω", name: "R1: 220Ω", info: "LED koruma direnci" },
+                    { type: "led", col: 22, row: "e", color: "red", id: "imuLed", name: "D1: Yüksek Titreşim Uyarısı", info: "Balans / Rulman hatası" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "A4", bbCol: 7, bbRow: "e", color: "#00c853", lane: -3 },
+                    { mcuPin: "A5", bbCol: 8, bbRow: "e", color: "#2979ff", lane: -4 },
+                    { mcuPin: "D8", bbCol: 14, bbRow: "e", color: "#ff9100", lane: 1 },
+                    { mcuPin: "D13", bbCol: 19, bbRow: "e", color: "#e60000", lane: 2 },
+                    { bbFrom: [6, "topVCC"], bbTo: [6, "e"], color: "#e60000" },
+                    { bbFrom: [9, "botGND"], bbTo: [9, "e"], color: "#222222" },
+                    { bbFrom: [16, "botGND"], bbTo: [16, "e"], color: "#222222" },
+                    { bbFrom: [23, "botGND"], bbTo: [23, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO21", bbCol: 7, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "GPIO22", bbCol: 8, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "GPIO19", bbCol: 14, bbRow: "e", color: "#ff9100", lane: 4 },
+                    { mcuPin: "GPIO2", bbCol: 19, bbRow: "e", color: "#e60000", lane: 5 },
+                    { bbFrom: [6, "topVCC"], bbTo: [6, "e"], color: "#e60000" },
+                    { bbFrom: [9, "botGND"], bbTo: [9, "e"], color: "#222222" },
+                    { bbFrom: [16, "botGND"], bbTo: [16, "e"], color: "#222222" },
+                    { bbFrom: [23, "botGND"], bbTo: [23, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 06: MPU6050 Titresim Analizi (Arduino Uno)
+#include <Wire.h>
+void setup() {
+  Wire.begin(); pinMode(8, OUTPUT); pinMode(13, OUTPUT);
+  Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission();
+}
+
+void loop() {
+  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false);
+  Wire.requestFrom(0x68, 6, true);
+  int16_t ax = Wire.read()<<8 | Wire.read();
+  float gForce = abs(ax / 16384.0);
+  digitalWrite(13, gForce > 2.5);
+  if (gForce > 2.5) tone(8, 1600); else noTone(8);
+}`,
+                espCode: `// Ileri Proje 06: MPU6050 Titresim Analizi (ESP32)
+#include <Wire.h>
+void setup() {
+  Wire.begin(21, 22); pinMode(19, OUTPUT); pinMode(2, OUTPUT);
+  Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission();
+}
+
+void loop() {
+  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false);
+  Wire.requestFrom(0x68, 6, true);
+  int16_t ax = Wire.read()<<8 | Wire.read();
+  float gForce = abs(ax / 16384.0);
+  digitalWrite(2, gForce > 2.5);
+  if (gForce > 2.5) tone(19, 1600); else noTone(19);
+}`
+            },
+            {
+                id: 7,
+                num: "İLERİ 07 // ENDÜSTRİYEL TARTIM & DOZAJLAMA (24-BIT ADC)",
+                title: "HX711 Load Cell Endüstriyel Kantar & Dolum Sistemi",
+                desc: "Wheatstone köprüsü yapısındaki yük hücresinden (Load Cell) gelen mikrovolt seviyesindeki gerilim değişimini 24-bit HX711 fark yükselteci ile okuyarak gram hassasiyetinde dolum yapma.",
+                purpose: "Düşük genlikli analog gerinim ölçer (Strain Gauge) sinyallerinin 128x kazançlı enstrümantasyon yükselteci ve 24-bit Sigma-Delta ADC ile dijitalleştirilmesini, dara (Tare) ve kalibrasyon faktörü hesabını öğretir.",
+                applications: [
+                    "Gıda, kimya ve ilaç sanayinde otomatik gravimetrik dolum ve paketleme makineleri",
+                    "Beton santrallerinde çimento, agrega ve katkı maddesi tartım bunkerleri",
+                    "Endüstriyel silo stok seviyesi ve taşıt kantar sistemleri",
+                    "Konveyör bant üzeri dinamik ağırlık kontrol (Checkweigher) istasyonları"
+                ],
+                bom: [
+                    { name: "HX711 24-Bit Load Cell Yükselteç Modülü", qty: "1 Adet", spec: "24-bit Sigma-Delta ADC, 128x programlanabilir kazanç, DT/SCK arayüz" },
+                    { name: "5 kg Alüminyum Yük Hücresi (Load Cell)", qty: "1 Adet", spec: "Tam köprü Strain Gauge (E+, E-, A+, A-)" },
+                    { name: "5V Dolum Vana Rölesi + Yeşil Hedef LED", qty: "1 Set", spec: "Hedef ağırlığa (1000g) ulaşıldığında dolum vanasını kapatır" }
+                ],
+                arduinoPins: ["HX711 DT: D3 | SCK: D2", "Dolum Vana Rölesi: D7 | Tamamlandı LED: D13"],
+                espPins: ["HX711 DT: GPIO 16 | SCK: GPIO 4", "Dolum Vana Rölesi: GPIO 23 | Tamamlandı LED: GPIO 2"],
+                boardParts: [
+                    { type: "loadcell", col: 6, id: "lc7", name: "U2: HX711 + Load Cell Tartım", info: "Sürükleyerek tartılan ağırlığı (0-2000g) değiştirin" },
+                    { type: "relay", col: 15, id: "lcRly", name: "K1: Dolum Vana Rölesi", info: "Ağırlık < 1000g iken dolum vanasını açar" },
+                    { type: "led", col: 23, row: "e", color: "green", id: "lcLed", name: "D1: Hedef Dolum Tamamlandı", info: "Ağırlık >= 1000g" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "D2", bbCol: 6, bbRow: "e", color: "#00c853", lane: 1 },
+                    { mcuPin: "D4", bbCol: 7, bbRow: "e", color: "#2979ff", lane: 2 },
+                    { mcuPin: "D7", bbCol: 15, bbRow: "e", color: "#ff9100", lane: 3 },
+                    { bbFrom: [5, "topVCC"], bbTo: [5, "e"], color: "#e60000" },
+                    { bbFrom: [8, "botGND"], bbTo: [8, "e"], color: "#222222" },
+                    { bbFrom: [14, "topVCC"], bbTo: [14, "e"], color: "#e60000" },
+                    { bbFrom: [16, "botGND"], bbTo: [16, "e"], color: "#222222" },
+                    { bbFrom: [24, "botGND"], bbTo: [24, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO4", bbCol: 6, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "GPIO16", bbCol: 7, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "GPIO23", bbCol: 15, bbRow: "e", color: "#ff9100", lane: 4 },
+                    { bbFrom: [5, "topVCC"], bbTo: [5, "e"], color: "#e60000" },
+                    { bbFrom: [8, "botGND"], bbTo: [8, "e"], color: "#222222" },
+                    { bbFrom: [14, "topVCC"], bbTo: [14, "e"], color: "#e60000" },
+                    { bbFrom: [16, "botGND"], bbTo: [16, "e"], color: "#222222" },
+                    { bbFrom: [24, "botGND"], bbTo: [24, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 07: HX711 Endustriyel Kantar (Arduino Uno)
+#include "HX711.h"
+HX711 scale;
+
+void setup() {
+  scale.begin(3, 2);
+  scale.set_scale(420.0); scale.tare();
+  pinMode(7, OUTPUT);
+}
+
+void loop() {
+  float gram = scale.get_units(5);
+  digitalWrite(7, (gram < 1000.0) ? HIGH : LOW); // 1000g dolum hedefi
+}`,
+                espCode: `// Ileri Proje 07: HX711 Endustriyel Kantar (ESP32)
+#include "HX711.h"
+HX711 scale;
+
+void setup() {
+  scale.begin(16, 4);
+  scale.set_scale(420.0); scale.tare();
+  pinMode(23, OUTPUT);
+}
+
+void loop() {
+  float gram = scale.get_units(5);
+  digitalWrite(23, (gram < 1000.0) ? HIGH : LOW);
+}`
+            },
+            {
+                id: 8,
+                num: "İLERİ 08 // GERÇEK ZAMANLI İŞLETİM SİSTEMİ (RTOS)",
+                title: "FreeRTOS Çok Görevli (Multi-Tasking) Zamanlama Mimarisi",
+                desc: "delay() bloklaması olmadan öncelik tabanlı TaskScheduler / FreeRTOS görevleriyle yüksek hızlı sensör okuma (Core 0) ve haberleşme/arayüz işlemlerini (Core 1) paralel yürütme.",
+                purpose: "Tek döngülü (Super-Loop) programlamada yaşanan gecikmeleri ortadan kaldıran Gerçek Zamanlı İşletim Sistemi (RTOS) kavramlarını, görev önceliklerini, Semafor/Mutex kilitlerini ve deterministik tepki süresini öğretir.",
+                applications: [
+                    "Aynı anda hem motor PID kontrolü hem de Wi-Fi/MQTT veri gönderimi yapan endüstriyel kontrolcüler",
+                    "Uçuş kontrol bilgisayarları ve otonom araç sensör füzyon sistemleri",
+                    "Tıbbi yaşam destek cihazları ve kesintisiz güç kaynakları (UPS) kontrol yazılımları",
+                    "Çok eksenli CNC hareket planlayıcı ve HMI arayüz işlemcileri"
+                ],
+                bom: [
+                    { name: "3× Durum Gösterge LED (Yeşil, Mavi, Kırmızı)", qty: "3 Adet", spec: "Task 1 (100ms), Task 2 (350ms) ve Task 3 (900ms) bağımsız görev göstergeleri" },
+                    { name: "220Ω Karbon Film Direnç", qty: "3 Adet", spec: "Her görev çıkışı için akım sınırlayıcı" },
+                    { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "Bağımsız zaman dilimli çıkış bağlantıları" }
+                ],
+                arduinoPins: ["Task 1 (100ms): D11", "Task 2 (350ms): D12", "Task 3 (900ms): D13"],
+                espPins: ["Core 0 Task 1 (100ms): GPIO 2", "Core 1 Task 2 (350ms): GPIO 4", "Core 1 Task 3 (900ms): GPIO 15"],
+                boardParts: [
+                    { type: "resistor", col1: 7, row1: "d", col2: 10, row2: "d", ohms: "220Ω", name: "R1: 220Ω", info: "Task 1 direnci" },
+                    { type: "led", col: 10, row: "e", color: "green", id: "rtosLed1", name: "D1: Task 1 (100ms - Core 0)", info: "Yüksek öncelikli sensör görevi" },
+                    { type: "resistor", col1: 14, row1: "d", col2: 17, row2: "d", ohms: "220Ω", name: "R2: 220Ω", info: "Task 2 direnci" },
+                    { type: "led", col: 17, row: "e", color: "blue", id: "rtosLed2", name: "D2: Task 2 (350ms - Core 1)", info: "Haberleşme görevi" },
+                    { type: "resistor", col1: 21, row1: "d", col2: 24, row2: "d", ohms: "220Ω", name: "R3: 220Ω", info: "Task 3 direnci" },
+                    { type: "led", col: 24, row: "e", color: "red", id: "rtosLed3", name: "D3: Task 3 (900ms - Watchdog)", info: "Sistem sağlık izleme görevi" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -1 },
+                    { mcuPin: "D11", bbCol: 7, bbRow: "e", color: "#00c853", lane: 1 },
+                    { mcuPin: "D12", bbCol: 14, bbRow: "e", color: "#2979ff", lane: 2 },
+                    { mcuPin: "D13", bbCol: 21, bbRow: "e", color: "#e60000", lane: 3 },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
+                    { bbFrom: [18, "botGND"], bbTo: [18, "e"], color: "#222222" },
+                    { bbFrom: [25, "botGND"], bbTo: [25, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO2", bbCol: 7, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "GPIO4", bbCol: 14, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "GPIO15", bbCol: 21, bbRow: "e", color: "#e60000", lane: 4 },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
+                    { bbFrom: [18, "botGND"], bbTo: [18, "e"], color: "#222222" },
+                    { bbFrom: [25, "botGND"], bbTo: [25, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 08: FreeRTOS Cok Gorevli Yapi (Arduino Uno)
+#include <Arduino_FreeRTOS.h>
+void Task1(void *pv) { pinMode(11,OUTPUT); for(;;){ digitalWrite(11,!digitalRead(11)); vTaskDelay(100/portTICK_PERIOD_MS); } }
+void Task2(void *pv) { pinMode(12,OUTPUT); for(;;){ digitalWrite(12,!digitalRead(12)); vTaskDelay(350/portTICK_PERIOD_MS); } }
+
+void setup() {
+  xTaskCreate(Task1, "Fast", 128, NULL, 2, NULL);
+  xTaskCreate(Task2, "Comm", 128, NULL, 1, NULL);
+}
+void loop() {}`,
+                espCode: `// Ileri Proje 08: Dual-Core FreeRTOS (ESP32)
+void TaskCore0(void *pv) { pinMode(2,OUTPUT); for(;;){ digitalWrite(2,!digitalRead(2)); vTaskDelay(100/portTICK_PERIOD_MS); } }
+void TaskCore1(void *pv) { pinMode(4,OUTPUT); for(;;){ digitalWrite(4,!digitalRead(4)); vTaskDelay(350/portTICK_PERIOD_MS); } }
+
+void setup() {
+  xTaskCreatePinnedToCore(TaskCore0, "Core0", 2048, NULL, 2, NULL, 0);
+  xTaskCreatePinnedToCore(TaskCore1, "Core1", 2048, NULL, 1, NULL, 1);
+}
+void loop() {}`
+            },
+            {
+                id: 9,
+                num: "İLERİ 09 // ENDÜSTRİYEL VERİ KAYDI & KARA KUTU (SD SPI)",
+                title: "MicroSD Kart Kara Kutu (Blackbox) Arıza Kayıt Sistemi",
+                desc: "SPI arayüzlü MicroSD kart modülü ve FAT32 dosya sistemi kullanarak makine sensör verilerini ve arıza kodlarını CSV formatında kalıcı olarak kaydetme.",
+                purpose: "Endüstriyel makinelerde meydana gelen ani arızaların kök neden analizini (Root Cause Analysis) yapabilmek için yüksek hızlı SPI veri yazmayı, dosya tamponlamayı ve kara kutu log mimarisini öğretir.",
+                applications: [
+                    "Demiryolu lokomotifleri, asansörler ve kule vinçlerin kara kutu olay kaydedicileri",
+                    "Güneş enerji santralleri (GES) ve rüzgar türbinlerinin uzun dönem üretim logları",
+                    "Soğuk zincir lojistik araçlarının sıcaklık ve kapı açılma kayıt cihazları",
+                    "Ar-Ge test laboratuvarlarında uzun süreli ömür ve dayanım testi veri kaydedicileri"
+                ],
+                bom: [
+                    { name: "SPI MicroSD Kart Okuyucu Modülü", qty: "1 Adet", spec: "3.3V/5V seviye dönüştürücülü, FAT16/FAT32 uyumlu" },
+                    { name: "Arıza Tetik Butonu + Yazma Aktif LED + 220Ω", qty: "1 Set", spec: "Manuel olay kaydı tetikleme ve SD yazma göstergesi" },
+                    { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "MOSI, MISO, SCK, CS ve besleme bağlantıları" }
+                ],
+                arduinoPins: ["SD MOSI: D11 | MISO: D12 | SCK: D13 | CS: D10", "Kayıt Tetik Butonu: D2 | Yazma LED: D8"],
+                espPins: ["SD MOSI: GPIO 23 | MISO: GPIO 19 | SCK: GPIO 18 | CS: GPIO 5", "Kayıt Tetik Butonu: GPIO 4 | Yazma LED: GPIO 2"],
+                boardParts: [
+                    { type: "sdcard", col: 8, id: "sd9", name: "U2: SPI MicroSD Kara Kutu", info: "BLACKBOX.CSV dosyasına veri kaydeder" },
+                    { type: "button", col: 16, id: "sdBtn9", name: "SW1: Arıza Log Kayıt Tetik", info: "Tıklayarak SD karta yeni kayıt satırı yazın" },
+                    { type: "led", col: 23, row: "e", color: "yellow", id: "sdLed9", name: "D1: SPI SD Yazma İşlemi", info: "Veri yazılıyor" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "D10", bbCol: 7, bbRow: "e", color: "#ff9100", lane: 1 },
+                    { mcuPin: "D11", bbCol: 8, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "D12", bbCol: 9, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "D13", bbCol: 10, bbRow: "e", color: "#ffd600", lane: 4 },
+                    { mcuPin: "D2", bbCol: 15, bbRow: "c", color: "#2979ff", lane: 5 },
+                    { mcuPin: "D8", bbCol: 23, bbRow: "e", color: "#ffd600", lane: 6 },
+                    { bbFrom: [6, "topVCC"], bbTo: [6, "e"], color: "#e60000" },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
+                    { bbFrom: [17, "botGND"], bbTo: [17, "g"], color: "#222222" },
+                    { bbFrom: [24, "botGND"], bbTo: [24, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO5", bbCol: 7, bbRow: "e", color: "#ff9100", lane: 2 },
+                    { mcuPin: "GPIO23", bbCol: 8, bbRow: "e", color: "#00c853", lane: 3 },
+                    { mcuPin: "GPIO19", bbCol: 9, bbRow: "e", color: "#2979ff", lane: 4 },
+                    { mcuPin: "GPIO18", bbCol: 10, bbRow: "e", color: "#ffd600", lane: 5 },
+                    { mcuPin: "GPIO4", bbCol: 15, bbRow: "c", color: "#2979ff", lane: 6 },
+                    { mcuPin: "GPIO2", bbCol: 23, bbRow: "e", color: "#ffd600", lane: 7 },
+                    { bbFrom: [6, "topVCC"], bbTo: [6, "e"], color: "#e60000" },
+                    { bbFrom: [11, "botGND"], bbTo: [11, "e"], color: "#222222" },
+                    { bbFrom: [17, "botGND"], bbTo: [17, "g"], color: "#222222" },
+                    { bbFrom: [24, "botGND"], bbTo: [24, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 09: MicroSD Kara Kutu Kayit (Arduino Uno)
+#include <SPI.h>
+#include <SD.h>
+
+void setup() {
+  SD.begin(10); pinMode(2, INPUT_PULLUP); pinMode(8, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) {
+    digitalWrite(8, HIGH);
+    File f = SD.open("BLACKBOX.CSV", FILE_WRITE);
+    if (f) { f.println("14:32:10,FAULT_OVERCURRENT,28.4A"); f.close(); }
+    delay(300); digitalWrite(8, LOW);
+  }
+}`,
+                espCode: `// Ileri Proje 09: MicroSD Kara Kutu Kayit (ESP32)
+#include <SPI.h>
+#include <SD.h>
+
+void setup() {
+  SD.begin(5); pinMode(4, INPUT_PULLUP); pinMode(2, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(4) == LOW) {
+    digitalWrite(2, HIGH);
+    File f = SD.open("/BLACKBOX.CSV", FILE_WRITE);
+    if (f) { f.println("14:32:10,FAULT_OVERCURRENT,28.4A"); f.close(); }
+    delay(300); digitalWrite(2, LOW);
+  }
+}`
+            },
+            {
+                id: 10,
+                num: "İLERİ 10 // ŞEBEKE ENERJİ KALİTESİ & FAZ KORUMA",
+                title: "3 Fazlı Şebeke Enerji & Gerilim Koruma Rölesi",
+                desc: "L1, L2, L3 faz gerilimlerini ve faz kaybı / düşük-yüksek gerilim limitlerini (340V - 420V) sürekli izleyerek motorları yanmaya karşı koruyan koruma rölesi.",
+                purpose: "3 fazlı endüstriyel motorların tek faza kalması (Phase Loss) veya asimetrik gerilim düşümü durumunda sargıların aşırı akım çekip yanmasını önleyen koruma mantığını öğretir.",
+                applications: [
+                    "Fabrika ana dağıtım panoları ve kompanzasyon sistemleri",
+                    "Dalgıç su pompaları, kompresörler ve soğutma chiller üniteleri",
+                    "Asansör makine daireleri ve yürüyen merdiven güç panoları",
+                    "Jeneratör otomatik transfer şalteri (ATS) şebeke izleme üniteleri"
+                ],
+                bom: [
+                    { name: "ZMPT101B AC Gerilim Sensör Modülü", qty: "1 Adet", spec: "Galvanik izolasyonlu 0-250V AC sinüs gerilim ölçümü" },
+                    { name: "5V Ana Kontaktör Koruma Rölesi", qty: "1 Adet", spec: "Gerilim aralık dışına çıktığında kontaktörü düşürür" },
+                    { name: "Yeşil (Şebeke Normal) & Kırmızı (Faz Hatası) LED", qty: "1 Set", spec: "Enerji kalitesi durum göstergesi" }
+                ],
+                arduinoPins: ["Faz Gerilim Sensörü: A0", "Kontaktör Rölesi: D7 | Normal LED: D12 | Hata LED: D13"],
+                espPins: ["Faz Gerilim Sensörü: GPIO 34", "Kontaktör Rölesi: GPIO 23 | Normal LED: GPIO 2 | Hata LED: GPIO 15"],
+                boardParts: [
+                    { type: "zmpt", col: 6, id: "ac10", name: "U2: ZMPT101B Şebeke Sensörü", info: "Sürükleyerek faz gerilimini (310V-440V) değiştirin" },
+                    { type: "relay", col: 14, id: "acRly", name: "K1: Ana Kontaktör Koruma Rölesi", info: "340V-420V aralığında çeker" },
+                    { type: "led", col: 21, row: "e", color: "green", id: "acOkLed", name: "D1: Şebeke Sağlıklı (L1-L2-L3)", info: "Nominal 380V AC" },
+                    { type: "led", col: 25, row: "e", color: "red", id: "acErrLed", name: "D2: Düşük/Yüksek Gerilim Hatası", info: "Kontaktör kesildi" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "A0", bbCol: 6, bbRow: "e", color: "#ffd600", lane: -3 },
+                    { mcuPin: "D7", bbCol: 14, bbRow: "e", color: "#ff9100", lane: 1 },
+                    { mcuPin: "D12", bbCol: 21, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "D13", bbCol: 25, bbRow: "e", color: "#e60000", lane: 3 },
+                    { bbFrom: [5, "topVCC"], bbTo: [5, "e"], color: "#e60000" },
+                    { bbFrom: [7, "botGND"], bbTo: [7, "e"], color: "#222222" },
+                    { bbFrom: [13, "topVCC"], bbTo: [13, "e"], color: "#e60000" },
+                    { bbFrom: [15, "botGND"], bbTo: [15, "e"], color: "#222222" },
+                    { bbFrom: [22, "botGND"], bbTo: [22, "e"], color: "#222222" },
+                    { bbFrom: [26, "botGND"], bbTo: [26, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO34", bbCol: 6, bbRow: "e", color: "#ffd600", lane: -2 },
+                    { mcuPin: "GPIO23", bbCol: 14, bbRow: "e", color: "#ff9100", lane: 2 },
+                    { mcuPin: "GPIO2", bbCol: 21, bbRow: "e", color: "#00c853", lane: 3 },
+                    { mcuPin: "GPIO15", bbCol: 25, bbRow: "e", color: "#e60000", lane: 4 },
+                    { bbFrom: [5, "topVCC"], bbTo: [5, "e"], color: "#e60000" },
+                    { bbFrom: [7, "botGND"], bbTo: [7, "e"], color: "#222222" },
+                    { bbFrom: [13, "topVCC"], bbTo: [13, "e"], color: "#e60000" },
+                    { bbFrom: [15, "botGND"], bbTo: [15, "e"], color: "#222222" },
+                    { bbFrom: [22, "botGND"], bbTo: [22, "e"], color: "#222222" },
+                    { bbFrom: [26, "botGND"], bbTo: [26, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 10: 3 Fazli Gerilim Koruma Rolesi (Arduino Uno)
+void setup() { pinMode(7, OUTPUT); pinMode(12, OUTPUT); pinMode(13, OUTPUT); }
+
+void loop() {
+  int volt = map(analogRead(A0), 0, 1023, 300, 450);
+  bool saglikli = (volt >= 340 && volt <= 420);
+  digitalWrite(7, saglikli);
+  digitalWrite(12, saglikli);
+  digitalWrite(13, !saglikli);
+}`,
+                espCode: `// Ileri Proje 10: 3 Fazli Gerilim Koruma Rolesi (ESP32)
+void setup() { pinMode(23, OUTPUT); pinMode(2, OUTPUT); pinMode(15, OUTPUT); }
+
+void loop() {
+  int volt = map(analogRead(34), 0, 4095, 300, 450);
+  bool saglikli = (volt >= 340 && volt <= 420);
+  digitalWrite(23, saglikli);
+  digitalWrite(2, saglikli);
+  digitalWrite(15, !saglikli);
+}`
+            },
+            {
+                id: 11,
+                num: "İLERİ 11 // PROSES KONTROL & ORANSAL AKTÜATÖR",
+                title: "Ultrasonik Sıvı Seviye & Oransal Vana Tank Kontrolü",
+                desc: "Temassız ultrasonik mesafe sensörü ile tank doluluk yüzdesini hesaplayıp oransal kontrol vanasını (Servo / 0-10V aktüatör) %0–%100 açıklıkta modüle etme.",
+                purpose: "Sadece tam açık veya tam kapalı çalışan selenoid vanaların aksine sıvı seviyesine göre akış debisini kademeli kısan oransal kontrol (Proportional Valve) proses otomasyonunu öğretir.",
+                applications: [
+                    "İçme suyu arıtma tesisleri ve belediye ana su deposu seviye regülasyonu",
+                    "Kimya ve petrokimya tesislerindeki karıştırma reaktörü sıvı besleme kontrolü",
+                    "Buhar kazanlarında besi suyu seviye kontrol sistemleri",
+                    "Gıda ve içecek üretim hatlarındaki denge tankı seviye otomasyonu"
+                ],
+                bom: [
+                    { name: "HC-SR04 Ultrasonik Seviye Sensörü", qty: "1 Adet", spec: "2cm – 400cm temassız sıvı yüzeyi mesafe ölçümü" },
+                    { name: "Oransal Vana Aktüatörü (SG90 / MG90S Metal Dişli)", qty: "1 Adet", spec: "0° (Tam Kapalı) – 90° (Tam Açık) oransal kelebek vana kontrolü" },
+                    { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "TRIG, ECHO, PWM vana sinyali ve besleme bağlantıları" }
+                ],
+                arduinoPins: ["Ultrasonik TRIG: D5 | ECHO: D6", "Oransal Vana PWM: D9"],
+                espPins: ["Ultrasonik TRIG: GPIO 18 | ECHO: GPIO 19", "Oransal Vana PWM: GPIO 13"],
+                boardParts: [
+                    { type: "ultrasonic", col: 6, id: "us11", name: "U2: HC-SR04 Tank Seviye Sensörü", info: "Sürükleyerek tank doluluğunu (%0-%100) değiştirin" },
+                    { type: "servo", col: 17, id: "valve11", name: "V1: Oransal Kontrol Vanası", info: "Doluluğa göre vana açıklığını (%0-%100) ayarlar" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "D5", bbCol: 6, bbRow: "e", color: "#00c853", lane: 1 },
+                    { mcuPin: "D6", bbCol: 7, bbRow: "e", color: "#2979ff", lane: 2 },
+                    { mcuPin: "D9", bbCol: 16, bbRow: "e", color: "#ff9100", lane: 3 },
+                    { bbFrom: [5, "topVCC"], bbTo: [5, "e"], color: "#e60000" },
+                    { bbFrom: [8, "botGND"], bbTo: [8, "e"], color: "#222222" },
+                    { bbFrom: [17, "topVCC"], bbTo: [17, "e"], color: "#e60000" },
+                    { bbFrom: [18, "botGND"], bbTo: [18, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO18", bbCol: 6, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "GPIO19", bbCol: 7, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "GPIO13", bbCol: 16, bbRow: "e", color: "#ff9100", lane: -2 },
+                    { bbFrom: [5, "topVCC"], bbTo: [5, "e"], color: "#e60000" },
+                    { bbFrom: [8, "botGND"], bbTo: [8, "e"], color: "#222222" },
+                    { bbFrom: [17, "topVCC"], bbTo: [17, "e"], color: "#e60000" },
+                    { bbFrom: [18, "botGND"], bbTo: [18, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 11: Tank Seviye & Oransal Vana (Arduino Uno)
+#include <Servo.h>
+Servo vana;
+
+void setup() { pinMode(5, OUTPUT); pinMode(6, INPUT); vana.attach(9); }
+
+void loop() {
+  digitalWrite(5, HIGH); delayMicroseconds(10); digitalWrite(5, LOW);
+  long sure = pulseIn(6, HIGH);
+  int doluluk = constrain(map(sure * 0.034 / 2, 5, 100, 100, 0), 0, 100);
+  vana.write(map(100 - doluluk, 0, 100, 0, 90)); // Oransal aciklik
+  delay(100);
+}`,
+                espCode: `// Ileri Proje 11: Tank Seviye & Oransal Vana (ESP32)
+#include <ESP32Servo.h>
+Servo vana;
+
+void setup() { pinMode(18, OUTPUT); pinMode(19, INPUT); vana.attach(13); }
+
+void loop() {
+  digitalWrite(18, HIGH); delayMicroseconds(10); digitalWrite(18, LOW);
+  long sure = pulseIn(19, HIGH);
+  int doluluk = constrain(map(sure * 0.034 / 2, 5, 100, 100, 0), 0, 100);
+  vana.write(map(100 - doluluk, 0, 100, 0, 90));
+  delay(100);
+}`
+            },
+            {
+                id: 12,
+                num: "İLERİ 12 // CNC & ROBO-EKSEN REFERANSLAMA (HOMING)",
+                title: "Step Motor + Limit Switch Referanslama (Homing) Kontrolcüsü",
+                desc: "Makine enerjilendiğinde ekseni mekanik sınır anahtarına (Limit Switch) doğru sürerek sıfır koordinatını (Home 0.00 mm) bulan ve çarpışmayı önleyen CNC hareket kontrolcüsü.",
+                purpose: "Artımlı adım motorlarının enerji kesintisi sonrası konumunu kaybetmesi sorununu, mekanik veya endüktif Limit Switch ile sıfır noktası kalibrasyonu (Homing Sequence) yaparak çözmeyi öğretir.",
+                applications: [
+                    "CNC freze, torna, plazma kesim ve lazer gravür tezgahlarının X-Y-Z sıfırlama eksenleri",
+                    "3D yazıcıların baskı kafası (Extruder) başlangıç noktası kalibrasyonu",
+                    "Kartezyen pick-and-place dizgi robotları ve otomatik depolama sistemleri (AS/RS)",
+                    "Otomatik kayar kapı ve bariyerlerin alt/üst sınır anahtarı durdurma devreleri"
+                ],
+                bom: [
+                    { name: "28BYJ-48 Step Motor + ULN2003 Sürücü", qty: "1 Set", spec: "Hassas lineer kızak tahrik motoru" },
+                    { name: "Makaralı Mikro Limit Switch (Sınır Anahtarı)", qty: "1 Adet", spec: "Home (0° / 0mm) mekanik referans sensörü" },
+                    { name: "5mm Yeşil Home Tamamlandı LED + 220Ω", qty: "1 Set", spec: "Referans sıfırlama tamamlandı göstergesi" }
+                ],
+                arduinoPins: ["Limit Switch: D2 (INPUT_PULLUP)", "Step IN1..IN4: D8, D9, D10, D11 | Home LED: D13"],
+                espPins: ["Limit Switch: GPIO 4 (INPUT_PULLUP)", "Step IN1..IN4: GPIO 19, 18, 5, 17 | Home LED: GPIO 2"],
+                boardParts: [
+                    { type: "limitsw", col: 5, id: "lim12", name: "SW1: Mekanik Limit Switch (Home)", info: "Tıklayarak ekseni sıfır noktasına (0°) getirin" },
+                    { type: "uln2003", col: 10, id: "uln12", name: "U2: ULN2003 Step Sürücü", info: "CNC Eksen Sürücü Katı" },
+                    { type: "stepper", col: 21, id: "stp12", name: "M1: Lineer Eksen Step Motoru", info: "Homing sonrası hedef konuma ilerler" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "D2", bbCol: 5, bbRow: "e", color: "#ffd600", lane: 1 },
+                    { mcuPin: "D8", bbCol: 8, bbRow: "e", color: "#e60000", lane: 2 },
+                    { mcuPin: "D9", bbCol: 9, bbRow: "e", color: "#ff9100", lane: 3 },
+                    { mcuPin: "D10", bbCol: 10, bbRow: "e", color: "#ffd600", lane: 4 },
+                    { mcuPin: "D11", bbCol: 11, bbRow: "e", color: "#00c853", lane: 5 },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [12, "topVCC"], bbTo: [12, "e"], color: "#e60000" },
+                    { bbFrom: [13, "botGND"], bbTo: [13, "e"], color: "#222222" },
+                    { fromPt: [728, 155, 19], toPt: [848, 161, 19], lift: 5, color: "#2979ff" },
+                    { fromPt: [728, 163, 19], toPt: [848, 166, 19], lift: 6, color: "#ff4081" },
+                    { fromPt: [728, 171, 19], toPt: [848, 171, 19], lift: 7, color: "#ffd600" },
+                    { fromPt: [728, 179, 19], toPt: [848, 176, 19], lift: 6, color: "#ff9100" },
+                    { fromPt: [728, 187, 19], toPt: [848, 181, 19], lift: 5, color: "#e60000" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO4", bbCol: 5, bbRow: "e", color: "#ffd600", lane: 2 },
+                    { mcuPin: "GPIO19", bbCol: 8, bbRow: "e", color: "#e60000", lane: 3 },
+                    { mcuPin: "GPIO18", bbCol: 9, bbRow: "e", color: "#ff9100", lane: 4 },
+                    { mcuPin: "GPIO5", bbCol: 10, bbRow: "e", color: "#ffd600", lane: 5 },
+                    { mcuPin: "GPIO17", bbCol: 11, bbRow: "e", color: "#00c853", lane: 6 },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [12, "topVCC"], bbTo: [12, "e"], color: "#e60000" },
+                    { bbFrom: [13, "botGND"], bbTo: [13, "e"], color: "#222222" },
+                    { fromPt: [728, 155, 19], toPt: [848, 161, 19], lift: 5, color: "#2979ff" },
+                    { fromPt: [728, 163, 19], toPt: [848, 166, 19], lift: 6, color: "#ff4081" },
+                    { fromPt: [728, 171, 19], toPt: [848, 171, 19], lift: 7, color: "#ffd600" },
+                    { fromPt: [728, 179, 19], toPt: [848, 176, 19], lift: 6, color: "#ff9100" },
+                    { fromPt: [728, 187, 19], toPt: [848, 181, 19], lift: 5, color: "#e60000" }
+                ],
+                arduinoCode: `// Ileri Proje 12: Step + Limit Switch Homing (Arduino Uno)
+#include <Stepper.h>
+Stepper eksen(2048, 8, 10, 9, 11);
+
+void setup() {
+  pinMode(2, INPUT_PULLUP); eksen.setSpeed(12);
+  while (digitalRead(2) == HIGH) { eksen.step(-5); } // Home noktasina git
+}
+void loop() {}`,
+                espCode: `// Ileri Proje 12: Step + Limit Switch Homing (ESP32)
+#include <Stepper.h>
+Stepper eksen(2048, 19, 5, 18, 17);
+
+void setup() {
+  pinMode(4, INPUT_PULLUP); eksen.setSpeed(12);
+  while (digitalRead(4) == HIGH) { eksen.step(-5); }
+}
+void loop() {}`
+            },
+            {
+                id: 13,
+                num: "İLERİ 13 // ENDÜSTRİYEL NESNELERİN İNTERNETİ (IIoT MQTT)",
+                title: "Wi-Fi / MQTT Endüstriyel IoT Bulut Telemetri İstasyonu",
+                desc: "TCP/IP ağı üzerinden MQTT Broker sunucusuna JSON formatında canlı üretim telemetrisi yayınlayan (Publish) ve buluttan gelen uzaktan komutlara abone olan (Subscribe) IIoT ağ geçidi.",
+                purpose: "Düşük bant genişliği ve yüksek gecikmeli ağlarda bile güvenilir teslimat sağlayan (QoS 0/1/2) Publish-Subscribe tabanlı MQTT protokolünü ve Endüstri 4.0 bulut entegrasyonunu öğretir.",
+                applications: [
+                    "Coğrafi olarak dağınık su kuyuları, trafo merkezleri ve baz istasyonlarının uzaktan izlenmesi",
+                    "Akıllı fabrika OEE (Genel Ekipman Etkinliği) ve enerji tüketimi bulut panoları",
+                    "Akıllı tarım arazilerinde bulut tabanlı meteoroloji ve sulama kontrol sistemleri",
+                    "Soğuk hava depoları ve akıllı bina enerji yönetim sistemleri (EMS)"
+                ],
+                bom: [
+                    { name: "ESP8266 / ESP32 Wi-Fi IoT Ağ Geçidi Modülü", qty: "1 Adet", spec: "802.11 b/g/n Wi-Fi, TLS/SSL şifreli MQTT istemcisi" },
+                    { name: "10kΩ Telemetri Sensör Simülatörü", qty: "1 Adet", spec: "teztekk/fabrika/hat1/veri topic'ine basılan JSON yükü" },
+                    { name: "Mavi (Broker Bağlı) & Yeşil (Uzaktan Röle) LED", qty: "1 Set", spec: "Bulut bağlantı durumu ve uzaktan komut çıkışı" }
+                ],
+                arduinoPins: ["ESP-01 Wi-Fi TX: D10 | RX: D11", "Sensör Girişi: A0 | Bulut Çıkışı: D13"],
+                espPins: ["Dahili 2.4GHz Wi-Fi Modem", "Sensör Girişi: GPIO 34 | Broker LED: GPIO 2 | Çıkış: GPIO 4"],
+                boardParts: [
+                    { type: "pot", col: 5, id: "iotPot13", name: "RV1: Hat Üretim Telemetrisi", info: "Sürükleyerek JSON payload değerini değiştirin" },
+                    { type: "wifi", col: 12, id: "wifi13", name: "U2: Wi-Fi / MQTT IIoT Gateway", info: "Broker: broker.teztekk.io | QoS 1" },
+                    { type: "led", col: 21, row: "e", color: "blue", id: "iotConnLed", name: "D1: MQTT Broker Bağlı", info: "TCP/IP Oturumu Aktif" },
+                    { type: "led", col: 25, row: "e", color: "green", id: "iotCmdLed", name: "D2: Bulut Uzaktan Komut Çıkışı", info: "Subscribe Topic Aktif" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "A0", bbCol: 5, bbRow: "e", color: "#ffd600", lane: -3 },
+                    { mcuPin: "D10", bbCol: 12, bbRow: "e", color: "#00c853", lane: 1 },
+                    { mcuPin: "D11", bbCol: 13, bbRow: "e", color: "#2979ff", lane: 2 },
+                    { mcuPin: "D12", bbCol: 21, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "D13", bbCol: 25, bbRow: "e", color: "#00c853", lane: 4 },
+                    { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [11, "topVCC"], bbTo: [11, "e"], color: "#e60000" },
+                    { bbFrom: [14, "botGND"], bbTo: [14, "e"], color: "#222222" },
+                    { bbFrom: [22, "botGND"], bbTo: [22, "e"], color: "#222222" },
+                    { bbFrom: [26, "botGND"], bbTo: [26, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "3V3", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO34", bbCol: 5, bbRow: "e", color: "#ffd600", lane: -2 },
+                    { mcuPin: "GPIO16", bbCol: 12, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "GPIO17", bbCol: 13, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "GPIO2", bbCol: 21, bbRow: "e", color: "#2979ff", lane: 4 },
+                    { mcuPin: "GPIO4", bbCol: 25, bbRow: "e", color: "#00c853", lane: 5 },
+                    { bbFrom: [4, "topVCC"], bbTo: [4, "e"], color: "#e60000" },
+                    { bbFrom: [6, "botGND"], bbTo: [6, "e"], color: "#222222" },
+                    { bbFrom: [11, "topVCC"], bbTo: [11, "e"], color: "#e60000" },
+                    { bbFrom: [14, "botGND"], bbTo: [14, "e"], color: "#222222" },
+                    { bbFrom: [22, "botGND"], bbTo: [22, "e"], color: "#222222" },
+                    { bbFrom: [26, "botGND"], bbTo: [26, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 13: IIoT MQTT Telemetri (Arduino + ESP-01)
+#include <SoftwareSerial.h>
+SoftwareSerial esp(10, 11);
+
+void setup() { esp.begin(9600); pinMode(13, OUTPUT); }
+
+void loop() {
+  int val = analogRead(A0);
+  esp.print("{\"hat\":\"HAT-1\",\"deger\":"); esp.print(val); esp.println("}");
+  delay(1000);
+}`,
+                espCode: `// Ileri Proje 13: IIoT MQTT Telemetri (ESP32 Native)
+#include <WiFi.h>
+#include <PubSubClient.h>
+WiFiClient espClient; PubSubClient client(espClient);
+
+void setup() {
+  WiFi.begin("TEZTEKK_FABRIKA", "sifre123");
+  client.setServer("broker.teztekk.io", 1883);
+}
+
+void loop() {
+  String json = "{\"hat\":\"HAT-1\",\"val\":" + String(analogRead(34)) + "}";
+  client.publish("teztekk/fabrika/telemetri", json.c_str());
+  delay(1000);
+}`
+            },
+            {
+                id: 14,
+                num: "İLERİ 14 // ENDÜSTRİYEL OPERATÖR PANELİ (HMI UART)",
+                title: "Nextion / TFT Dokunmatik HMI Operatör Paneli Haberleşmesi",
+                desc: "Akıllı dokunmatik TFT HMI ekran ile 115200 baud UART üzerinden sayfa geçişleri, dokunmatik buton olayları ve canlı grafik/gösterge (Gauge) senkronizasyonu.",
+                purpose: "Gömülü işlemciyi grafik çizim yükünden kurtararak arayüz işlemcisini ayıran endüstriyel HMI (Human-Machine Interface) mimarisini ve iki yönlü seri komut protokolünü öğretir.",
+                applications: [
+                    "CNC tezgahları, lazer kesim ve plastik enjeksiyon makinelerinin dokunmatik kontrol ekranları",
+                    "Tıbbi analiz cihazları, diyaliz makineleri ve sterilizasyon otoklav panelleri",
+                    "Elektrikli araç şarj istasyonları ve akıllı otomat kullanıcı arayüzleri",
+                    "Endüstriyel fırın ve iklimlendirme reçete seçim ekranları"
+                ],
+                bom: [
+                    { name: "3.5\" Nextion / Akıllı Dokunmatik TFT HMI Ekran", qty: "1 Adet", spec: "480×320 çözünürlük, dahili grafik işlemcili UART HMI" },
+                    { name: "5V Makine Ana Rölesi + Yeşil Start LED", qty: "1 Set", spec: "Dokunmatik ekrandaki START/STOP butonlarıyla yönetilir" },
+                    { name: "Breadboard & Jumper Kablo", qty: "1 Set", spec: "TX, RX, +5V ve GND 4 telli HMI kablosu" }
+                ],
+                arduinoPins: ["HMI TX: D10 | RX: D11 | +5V & GND", "Makine Rölesi: D7 | Çalışıyor LED: D13"],
+                espPins: ["HMI TX2: GPIO 17 | RX2: GPIO 16 | +5V & GND", "Makine Rölesi: GPIO 23 | Çalışıyor LED: GPIO 2"],
+                boardParts: [
+                    { type: "hmi", col: 6, id: "hmi14", name: "HMI1: Dokunmatik TFT Operatör Paneli", info: "Tıklayarak ekrandaki START/STOP butonuna basın" },
+                    { type: "relay", col: 17, id: "hmiRly", name: "K1: Makine Güç Rölesi", info: "HMI dokunmatik komutuyla tetiklenir" },
+                    { type: "led", col: 24, row: "e", color: "green", id: "hmiLed", name: "D1: Üretim Hattı Aktif", info: "HMI START komutu alındı" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "D10", bbCol: 6, bbRow: "e", color: "#00c853", lane: 1 },
+                    { mcuPin: "D11", bbCol: 7, bbRow: "e", color: "#2979ff", lane: 2 },
+                    { mcuPin: "D7", bbCol: 17, bbRow: "e", color: "#ff9100", lane: 3 },
+                    { bbFrom: [5, "topVCC"], bbTo: [5, "e"], color: "#e60000" },
+                    { bbFrom: [8, "botGND"], bbTo: [8, "e"], color: "#222222" },
+                    { bbFrom: [16, "topVCC"], bbTo: [16, "e"], color: "#e60000" },
+                    { bbFrom: [18, "botGND"], bbTo: [18, "e"], color: "#222222" },
+                    { bbFrom: [25, "botGND"], bbTo: [25, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO16", bbCol: 6, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "GPIO17", bbCol: 7, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "GPIO23", bbCol: 17, bbRow: "e", color: "#ff9100", lane: 4 },
+                    { bbFrom: [5, "topVCC"], bbTo: [5, "e"], color: "#e60000" },
+                    { bbFrom: [8, "botGND"], bbTo: [8, "e"], color: "#222222" },
+                    { bbFrom: [16, "topVCC"], bbTo: [16, "e"], color: "#e60000" },
+                    { bbFrom: [18, "botGND"], bbTo: [18, "e"], color: "#222222" },
+                    { bbFrom: [25, "botGND"], bbTo: [25, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 14: Nextion TFT HMI Haberlesmesi (Arduino Uno)
+#include <SoftwareSerial.h>
+SoftwareSerial hmi(10, 11);
+
+void setup() { hmi.begin(9600); pinMode(7, OUTPUT); }
+
+void loop() {
+  if (hmi.available()) {
+    byte cmd = hmi.read();
+    if (cmd == 0x01) digitalWrite(7, HIGH);
+    if (cmd == 0x00) digitalWrite(7, LOW);
+  }
+}`,
+                espCode: `// Ileri Proje 14: Nextion TFT HMI Haberlesmesi (ESP32)
+void setup() { Serial2.begin(115200, SERIAL_8N1, 16, 17); pinMode(23, OUTPUT); }
+
+void loop() {
+  if (Serial2.available()) {
+    byte cmd = Serial2.read();
+    if (cmd == 0x01) digitalWrite(23, HIGH);
+    if (cmd == 0x00) digitalWrite(23, LOW);
+  }
+}`
+            },
+            {
+                id: 15,
+                num: "İLERİ 15 // AMİRAL GEMİSİ FİNAL ÜRÜNÜ (DONANIM + C# .EXE)",
+                title: "Özel Ekranlı Makro & Makine Kontrol Konsolu (Stream Deck)",
+                desc: "ESP32 + 2.8\" Ana TFT Ekran + 3× Mekanik Tuş & Mini OLED + Döner Enkoder + Adreslenebilir RGB LED şeridi ve C# Masaüstü (.exe) çift yönlü haberleşme mimarisi.",
+                purpose: "Tekil sensör/aktüatör devrelerinden tam teşekküllü endüstriyel ürün mühendisliğine geçişi sağlar: SPI TFT ekran, I2C Multiplexer (TCA9548A) ile çoklu OLED kontrolü, mekanik tuş matrisi ve C# Windows uygulaması entegrasyonunu birleştirir.",
+                applications: [
+                    "CAD/CAM, SolidWorks, AutoCAD ve PLC programlama yazılımları için fiziksel kısayol konsolu",
+                    "Yayıncı, video kurgu ve ses stüdyoları için dinamik ikonlu Stream Deck kontrolcüsü",
+                    "CNC ve laboratuvar cihazları için profil değiştirebilen çok ekranlı operatör konsolu",
+                    "Endüstriyel SCADA operatör masalarında tek tuşla reçete ve kamera geçiş ünitesi"
+                ],
+                bom: [
+                    { name: "ESP32 DevKit V1 + 2.8\" ILI9341 SPI TFT Ekran", qty: "1 Set", spec: "320×240 renkli ana profil ve telemetri ekranı" },
+                    { name: "3× Mekanik Switch + 3× 0.91\" OLED (TCA9548A)", qty: "1 Set", spec: "Her tuşun altında kendi dinamik ikonunu gösteren mini OLED" },
+                    { name: "KY-040 Rotary Enkoder + WS2812B RGB Şerit", qty: "1 Set", spec: "Profil değiştirme kadranı ve duruma göre renklenen RGB bar" },
+                    { name: "TezTekk C# Masaüstü Kontrol Yazılımı (.exe)", qty: "1 Yazılım", spec: "USB Serial üzerinden canlı ikon, profil ve makro senkronizasyonu" }
+                ],
+                arduinoPins: ["TFT SPI: D10, D11, D13", "3× Makro Tuş: D2, D3, D4 | Enkoder: D5, D6", "WS2812B RGB: D9"],
+                espPins: ["2.8\" TFT SPI: GPIO 5, 23, 18, 15, 2", "I2C OLED Mux: GPIO 21 (SDA), 22 (SCL)", "3× Tuş: GPIO 12, 14, 27 | Enkoder: 32, 33 | RGB: 25"],
+                boardParts: [
+                    { type: "macroconsole", col: 8, id: "mac15", name: "DEV1: Özel Ekranlı Makro Konsol", info: "Tıklayarak profil değiştirin veya makro tuşlarını tetikleyin" }
+                ],
+                wiresArduino: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: -2 },
+                    { mcuPin: "D10", bbCol: 8, bbRow: "e", color: "#ff9100", lane: 1 },
+                    { mcuPin: "D11", bbCol: 9, bbRow: "e", color: "#00c853", lane: 2 },
+                    { mcuPin: "D13", bbCol: 10, bbRow: "e", color: "#2979ff", lane: 3 },
+                    { mcuPin: "D2", bbCol: 12, bbRow: "e", color: "#ffd600", lane: 4 },
+                    { mcuPin: "D9", bbCol: 14, bbRow: "e", color: "#e60000", lane: 5 },
+                    { bbFrom: [7, "topVCC"], bbTo: [7, "e"], color: "#e60000" },
+                    { bbFrom: [15, "botGND"], bbTo: [15, "e"], color: "#222222" }
+                ],
+                wiresEsp: [
+                    { mcuPin: "5V", bbCol: 3, bbRow: "topVCC", color: "#e60000", lane: -1 },
+                    { mcuPin: "GND", bbCol: 4, bbRow: "botGND", color: "#222222", lane: 1 },
+                    { mcuPin: "GPIO5", bbCol: 8, bbRow: "e", color: "#ff9100", lane: 2 },
+                    { mcuPin: "GPIO23", bbCol: 9, bbRow: "e", color: "#00c853", lane: 3 },
+                    { mcuPin: "GPIO18", bbCol: 10, bbRow: "e", color: "#2979ff", lane: 4 },
+                    { mcuPin: "GPIO21", bbCol: 12, bbRow: "e", color: "#ffd600", lane: 5 },
+                    { mcuPin: "GPIO25", bbCol: 14, bbRow: "e", color: "#e60000", lane: -2 },
+                    { bbFrom: [7, "topVCC"], bbTo: [7, "e"], color: "#e60000" },
+                    { bbFrom: [15, "botGND"], bbTo: [15, "e"], color: "#222222" }
+                ],
+                arduinoCode: `// Ileri Proje 15: Ozel Ekranli Makro Konsol (Arduino / C# Serial)
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, INPUT_PULLUP); pinMode(3, INPUT_PULLUP); pinMode(4, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(2) == LOW) { Serial.println("CMD:MACRO_1_CAD_EXTRUDE"); delay(220); }
+  if (digitalRead(3) == LOW) { Serial.println("CMD:MACRO_2_BUILD_HEX"); delay(220); }
+  if (digitalRead(4) == LOW) { Serial.println("CMD:MACRO_3_SCADA_VIEW"); delay(220); }
+}`,
+                espCode: `// Ileri Proje 15: Ozel Ekranli Makro Konsol (ESP32 + TFT + 3xOLED + C#)
+#include <Wire.h>
+#include <TFT_eSPI.h>
+TFT_eSPI tft = TFT_eSPI();
+int aktifProfil = 1;
+
+void setup() {
+  Serial.begin(115200); Wire.begin(21, 22);
+  tft.init(); tft.setRotation(1);
+  pinMode(12, INPUT_PULLUP); pinMode(14, INPUT_PULLUP); pinMode(27, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(12) == LOW) { Serial.println("{\"key\":1,\"profil\":" + String(aktifProfil) + "}"); delay(200); }
+  if (digitalRead(14) == LOW) { Serial.println("{\"key\":2,\"profil\":" + String(aktifProfil) + "}"); delay(200); }
+  if (digitalRead(27) == LOW) { Serial.println("{\"key\":3,\"profil\":" + String(aktifProfil) + "}"); delay(200); }
+}`
+            }
+        ];
+
+        let simState = {
+            rsVal: 512, rsTxCount: 14,
+            canFrames: 42, canActive: true,
+            estopPressed: false, safetyRun: true,
+            pidSetpoint: 180, pidTemp: 178,
+            encRpm: 165,
+            imuG: 0.8,
+            loadGrams: 640,
+            rtosTick: 0,
+            sdLogs: 12, sdWriting: false,
+            gridVolt: 382,
+            tankPct: 45,
+            homed: false, stepDeg: 180,
+            iotVal: 620, iotCmd: false,
+            hmiRunning: true,
+            macroProfile: 1, macroLastKey: 1
+        };
+
+        let activeId = 1;
+        let currentMcu = 'arduino';
+        let loopTimer = null;
+        let hoveredHitbox = null;
+        let activeDragPart = null;
+        let hitboxes = [];
+
+        const projectSelect = document.getElementById('projectSelect');
+        const numStrip = document.getElementById('numStrip');
+        const singleContainer = document.getElementById('singleProjectContainer');
+        const tooltipEl = document.getElementById('partTooltip');
+
+        projectsData.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${String(p.id).padStart(2,'0')} // ${p.title}`;
+            projectSelect.appendChild(opt);
+
+            const pill = document.createElement('button');
+            pill.className = 'num-pill';
+            pill.id = `pill-${p.id}`;
+            pill.textContent = String(p.id).padStart(2,'0');
+            pill.onclick = () => loadProject(p.id);
+            numStrip.appendChild(pill);
+        });
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function changeStep(delta) {
+            let next = activeId + delta;
+            if (next < 1) next = projectsData.length;
+            if (next > projectsData.length) next = 1;
+            loadProject(next);
+        }
+
+        function loadProject(id) {
+            activeId = parseInt(id);
+            projectSelect.value = activeId;
+
+            projectsData.forEach(p => {
+                document.getElementById(`pill-${p.id}`).classList.toggle('active', p.id === activeId);
+            });
+
+            if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+
+            simState = {
+                rsVal: 512, rsTxCount: 14,
+                canFrames: 42, canActive: true,
+                estopPressed: false, safetyRun: true,
+                pidSetpoint: 180, pidTemp: 178,
+                encRpm: 165,
+                imuG: 0.8,
+                loadGrams: 640,
+                rtosTick: 0,
+                sdLogs: 12, sdWriting: false,
+                gridVolt: 382,
+                tankPct: 45,
+                homed: false, stepDeg: 180,
+                iotVal: 620, iotCmd: false,
+                hmiRunning: true,
+                macroProfile: 1, macroLastKey: 1
+            };
+
+            const p = projectsData.find(x => x.id === activeId);
+            const isEsp = currentMcu === 'esp32';
+            const pins = isEsp ? p.espPins : p.arduinoPins;
+            const code = isEsp ? p.espCode : p.arduinoCode;
+
+            const mcuBomItem = isEsp
+                ? { name: "ESP32 DevKit V1 (30 Pin)", qty: "1 Adet", spec: "Dual-Core 240MHz Wi-Fi + Bluetooth Geliştirme Kartı (3.3V)" }
+                : { name: "Arduino Uno R3", qty: "1 Adet", spec: "ATmega328P Mikrodenetleyici Geliştirme Kartı (5V)" };
+
+            const fullBom = [mcuBomItem, ...p.bom];
+
+            document.getElementById('simHeaderTitle').textContent = `İleri Proje ${String(p.id).padStart(2,'0')}: ${p.title}`;
+            document.getElementById('simHeaderMcu').textContent = isEsp ? 'ESP32 DevKit V1' : 'Arduino Uno R3';
+
+            singleContainer.innerHTML = `
+                <div class="project-card">
+                    <div class="card-header">
+                        <div>
+                            <span class="proj-num">${p.num}</span>
+                            <h1>${p.title}</h1>
+                        </div>
+                        <div class="mcu-switcher">
+                            <button class="mcu-btn ${!isEsp ? 'active' : ''}" onclick="setMcu('arduino')">Arduino Uno</button>
+                            <button class="mcu-btn ${isEsp ? 'active' : ''}" onclick="setMcu('esp32')">ESP32</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="sim-side">
+                            <div>
+                                <p class="sim-desc">${p.desc}</p>
+                                <div style="margin-top:1rem; font-size:0.78rem; color:var(--text-gray); font-family:monospace; margin-bottom:0.45rem;">
+                                    BREADBOARD & KART PİN BAĞLANTILARI (<span style="color:var(--accent-red);">${isEsp ? 'ESP32' : 'ARDUINO UNO'}</span>):
+                                </div>
+                                <div class="pin-strip">
+                                    ${pins.map(pin => `<div class="pin-badge"><span>●</span> ${pin}</div>`).join('')}
+                                </div>
+                            </div>
+                            <div class="sim-panel">
+                                ${buildSimUI(p.id)}
+                            </div>
+                        </div>
+                        <div class="code-side">
+                            <div class="code-top">
+                                <span>📄 Ileri_Proje_${String(p.id).padStart(2,'0')}_${isEsp ? 'ESP32' : 'Arduino'}.ino</span>
+                                <button class="copy-btn" onclick="copyCurrentCode(this)">Kodu Kopyala</button>
+                            </div>
+                            <pre id="activeCodeBlock">${escapeHtml(code)}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-box">
+                        <div class="info-box-header">
+                            <span class="tag-amber">📦 PROJEDE KULLANILAN PARÇALAR LİSTESİ (BOM)</span>
+                            <span style="color:#888; font-size:0.75rem;">${fullBom.length} Kalem</span>
+                        </div>
+                        <div class="info-box-body" style="padding:0;">
+                            <table class="bom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Bileşen / Parça</th>
+                                        <th>Adet</th>
+                                        <th>Teknik Özellik & Görevi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${fullBom.map(item => `
+                                        <tr>
+                                            <td class="bom-name">${item.name}</td>
+                                            <td class="bom-qty">${item.qty}</td>
+                                            <td class="bom-spec">${item.spec}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="info-box purpose-box">
+                        <div class="info-box-header">
+                            <span class="tag-green">🎯 PROJENİN AMACI & GERÇEK HAYAT KULLANIM ALANLARI</span>
+                        </div>
+                        <div class="info-box-body">
+                            <div class="purpose-block">
+                                <h3>⚙️ Projenin Mühendislik Amacı</h3>
+                                <p>${p.purpose}</p>
+                            </div>
+                            <div class="usage-block">
+                                <h3>🏭 Nerelerde Kullanılır? (Endüstri & Günlük Hayat)</h3>
+                                <ul class="usage-list">
+                                    ${p.applications.map(app => `<li>${app}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="proteus-section">
+                    <div class="proteus-header">
+                        <div class="proteus-badge"><span class="live-dot"></span> PROTEUS ISIS ŞEMATİK ÇİZİM (.DSN) — İLERİ PROJE ${String(p.id).padStart(2,'0')} (IEEE/IEC STANDART)</div>
+                        <div class="logic-legend">
+                            <span>LOJİK SEVİYELERİ:</span>
+                            <span class="leg-hi">■ HIGH (1 / +V)</span>
+                            <span class="leg-lo">■ LOW (0 / GND)</span>
+                        </div>
+                    </div>
+                    <canvas id="proteusCanvas"></canvas>
+                </div>
+            `;
+
+            initSimBehavior(p.id);
+        }
+
+        function setMcu(mcu) { currentMcu = mcu; loadProject(activeId); }
+        function copyCurrentCode(btn) {
+            navigator.clipboard.writeText(document.getElementById('activeCodeBlock').textContent);
+            btn.textContent = 'Kopyalandı ✓';
+            setTimeout(() => btn.textContent = 'Kodu Kopyala', 1500);
+        }
+
+        function buildSimUI(id) {
+            switch(id) {
+                case 1:
+                    return `<div class="sim-row"><span>MODBUS RTU (SLAVE 01): <strong id="a1-t" style="color:var(--accent-green);">REG 40001 = 512 | CRC OK</strong></span>
+                            <button class="sim-btn active-btn" onclick="a1Poll()">📡 PLC Poll İsteği</button></div>
+                            <input type="range" id="a1-sl" min="0" max="1023" value="512" style="width:100%; accent-color:var(--accent-red);" oninput="a1Val(this.value)">`;
+                case 2:
+                    return `<div class="sim-row"><span>CAN-BUS (COB-ID 0x100): <strong id="a2-t" style="color:#64b5f6;">500 kbps | 42 PAKET</strong></span>
+                            <button class="sim-btn active-btn" onclick="a2Send()">📤 CAN Frame Gönder</button></div>`;
+                case 3:
+                    return `<div class="sim-row"><span>EMNİYET ZİNCİRİ (SIL-3): <strong id="a3-t" style="color:var(--accent-green);">CH1+CH2 KAPALI — SİSTEM RUN</strong></span>
+                            <div><button class="sim-btn active-btn" onclick="a3Estop()">🛑 E-Stop Bas/Kur</button> <button class="sim-btn" onclick="a3Reset()">🔄 Manuel Reset</button></div></div>`;
+                case 4:
+                    return `<div class="sim-row"><span>PID FIRIN KONTROL: <strong id="a4-t" style="color:#ffab40;">HEDEF: 180°C | ÖLÇÜLEN: 178°C</strong></span></div>
+                            <input type="range" id="a4-sl" min="50" max="250" value="180" style="width:100%; accent-color:var(--accent-red);" oninput="a4Set(this.value)">`;
+                case 5:
+                    return `<div class="sim-row"><span>ENKODER KAPALI ÇEVRİM: <strong id="a5-t" style="color:var(--accent-green);">HEDEF: 165 RPM (330 PPR)</strong></span></div>
+                            <input type="range" id="a5-sl" min="0" max="300" value="165" style="width:100%; accent-color:var(--accent-red);" oninput="a5Rpm(this.value)">`;
+                case 6:
+                    return `<div class="sim-row"><span>MPU6050 RULMAN TİTREŞİM: <strong id="a6-t" style="color:var(--accent-green);">0.80 G (NORMAL ÇALIŞMA)</strong></span></div>
+                            <input type="range" id="a6-sl" min="1" max="40" value="8" style="width:100%; accent-color:var(--accent-red);" oninput="a6Vib(this.value)">`;
+                case 7:
+                    return `<div class="sim-row"><span>HX711 KANTAR DOLUM: <strong id="a7-t" style="color:#64b5f6;">640 g / 1000 g (VANA AÇIK)</strong></span></div>
+                            <input type="range" id="a7-sl" min="0" max="1500" value="640" style="width:100%; accent-color:var(--accent-red);" oninput="a7Weight(this.value)">`;
+                case 8:
+                    return `<div class="sim-row"><span>FREERTOS DUAL-CORE: <strong id="a8-t" style="color:var(--accent-green);">CORE 0 & CORE 1 AKTİF</strong></span>
+                            <button class="sim-btn active-btn" onclick="a8Step()">⚡ Görev Zamanlayıcı Tetikle</button></div>`;
+                case 9:
+                    return `<div class="sim-row"><span>SD KART KARA KUTU: <strong id="a9-t" style="color:#ffab40;">BLACKBOX.CSV (12 KAYIT)</strong></span>
+                            <button class="sim-btn active-btn" onclick="a9Log()">💾 Arıza Logu Yaz</button></div>`;
+                case 10:
+                    return `<div class="sim-row"><span>3 FAZ ŞEBEKE GERİLİMİ: <strong id="a10-t" style="color:var(--accent-green);">382V AC (FAZLAR NORMAL)</strong></span></div>
+                            <input type="range" id="a10-sl" min="300" max="450" value="382" style="width:100%; accent-color:var(--accent-red);" oninput="a10Volt(this.value)">`;
+                case 11:
+                    return `<div class="sim-row"><span>TANK DOLULUK & ORANSAL VANA: <strong id="a11-t" style="color:#64b5f6;">%45 DOLU | VANA %55 AÇIK</strong></span></div>
+                            <input type="range" id="a11-sl" min="0" max="100" value="45" style="width:100%; accent-color:var(--accent-red);" oninput="a11Tank(this.value)">`;
+                case 12:
+                    return `<div class="sim-row"><span>CNC EKSEN HOMING: <strong id="a12-t" style="color:#ffab40;">KONUM: 180° (REFERANS BEKLİYOR)</strong></span>
+                            <button class="sim-btn active-btn" onclick="a12Home()">🏠 Limit Switch Home (0°)</button></div>`;
+                case 13:
+                    return `<div class="sim-row"><span>IIoT MQTT BROKER: <strong id="a13-t" style="color:var(--accent-green);">JSON YAYINLANIYOR (VAL: 620)</strong></span>
+                            <button class="sim-btn" onclick="a13Cmd()">☁️ Bulut Komutu Gönder</button></div>
+                            <input type="range" id="a13-sl" min="0" max="1023" value="620" style="width:100%; accent-color:var(--accent-red);" oninput="a13Val(this.value)">`;
+                case 14:
+                    return `<div class="sim-row"><span>NEXTION TFT HMI: <strong id="a14-t" style="color:var(--accent-green);">EKRAN DURUMU: ÜRETİM AKTİF</strong></span>
+                            <button class="sim-btn active-btn" onclick="a14Toggle()">🖥️ HMI START / STOP Dokun</button></div>`;
+                case 15:
+                    return `<div class="sim-row"><span>MAKRO KONSOL + C# .EXE: <strong id="a15-t" style="color:#64b5f6;">PROFİL 1 (CAD) | TUŞ [1]</strong></span>
+                            <div><button class="sim-btn" onclick="a15Key(1)">Tuş [1]</button> <button class="sim-btn" onclick="a15Key(2)">Tuş [2]</button> <button class="sim-btn active-btn" onclick="a15Prof()">🔄 Profil Değiştir</button></div></div>`;
+            }
+        }
+
+        function initSimBehavior(id) {
+            if (id === 8) {
+                loopTimer = setInterval(() => { simState.rtosTick++; }, 100);
+            }
+        }
+
+        function a1Val(v) {
+            v = Math.max(0, Math.min(1023, Math.round(v))); simState.rsVal = v;
+            const t = document.getElementById('a1-t'), sl = document.getElementById('a1-sl');
+            if (t) t.textContent = `REG 40001 = ${v} | CRC OK`;
+            if (sl) sl.value = v;
+        }
+        function a1Poll() { simState.rsTxCount++; a1Val(simState.rsVal); }
+
+        function a2Send() {
+            simState.canFrames++; simState.canActive = !simState.canActive;
+            const t = document.getElementById('a2-t');
+            if (t) t.textContent = `500 kbps | ${simState.canFrames} PAKET GÖNDERİLDİ`;
+        }
+
+        function a3Estop() {
+            simState.estopPressed = !simState.estopPressed;
+            if (simState.estopPressed) simState.safetyRun = false;
+            const t = document.getElementById('a3-t');
+            if (t) {
+                if (simState.estopPressed) { t.textContent = '🚨 ACİL STOP BASILI (ENERJİ KESİLDİ)'; t.style.color = '#ff5252'; }
+                else if (!simState.safetyRun) { t.textContent = '⚠️ E-STOP KURULDU — MANUEL RESET BEKLİYOR'; t.style.color = '#ffab40'; }
+                else { t.textContent = 'CH1+CH2 KAPALI — SİSTEM RUN'; t.style.color = '#00e676'; }
+            }
+        }
+        function a3Reset() {
+            if (!simState.estopPressed) {
+                simState.safetyRun = true;
+                const t = document.getElementById('a3-t');
+                if (t) { t.textContent = 'CH1+CH2 KAPALI — SİSTEM RUN'; t.style.color = '#00e676'; }
+            }
+        }
+
+        function a4Set(v) {
+            v = Math.max(50, Math.min(250, Math.round(v))); simState.pidSetpoint = v;
+            const t = document.getElementById('a4-t'), sl = document.getElementById('a4-sl');
+            if (t) t.textContent = `HEDEF: ${v}°C | ÖLÇÜLEN: ${simState.pidTemp}°C (${v > simState.pidTemp ? 'SSR ISITIYOR' : 'DENGE'})`;
+            if (sl) sl.value = v;
+        }
+
+        function a5Rpm(v) {
+            v = Math.max(0, Math.min(300, Math.round(v))); simState.encRpm = v;
+            const t = document.getElementById('a5-t'), sl = document.getElementById('a5-sl');
+            if (t) t.textContent = `HEDEF: ${v} RPM (330 PPR ENKODER)`;
+            if (sl) sl.value = v;
+        }
+
+        function a6Vib(v) {
+            const g = (Math.max(1, Math.min(40, Math.round(v))) / 10).toFixed(2);
+            simState.imuG = parseFloat(g);
+            const alarm = simState.imuG > 2.5;
+            const t = document.getElementById('a6-t'), sl = document.getElementById('a6-sl');
+            if (t) { t.textContent = `${g} G (${alarm ? '🚨 RULMAN TİTREŞİM ALARMI!' : 'NORMAL ÇALIŞMA'})`; t.style.color = alarm ? '#ff5252' : '#00e676'; }
+            if (sl) sl.value = Math.round(simState.imuG * 10);
+        }
+
+        function a7Weight(g) {
+            g = Math.max(0, Math.min(1500, Math.round(g))); simState.loadGrams = g;
+            const done = g >= 1000;
+            const t = document.getElementById('a7-t'), sl = document.getElementById('a7-sl');
+            if (t) { t.textContent = `${g} g / 1000 g (${done ? '✅ DOLUM TAMAMLANDI' : 'VANA AÇIK'})`; t.style.color = done ? '#00e676' : '#64b5f6'; }
+            if (sl) sl.value = g;
+        }
+
+        function a8Step() { simState.rtosTick += 4; }
+
+        function a9Log() {
+            simState.sdLogs++; simState.sdWriting = true;
+            const t = document.getElementById('a9-t');
+            if (t) t.textContent = `BLACKBOX.CSV (${simState.sdLogs} KAYIT YAZILDI)`;
+            setTimeout(() => { simState.sdWriting = false; }, 500);
+        }
+
+        function a10Volt(v) {
+            v = Math.max(300, Math.min(450, Math.round(v))); simState.gridVolt = v;
+            const ok = (v >= 340 && v <= 420);
+            const t = document.getElementById('a10-t'), sl = document.getElementById('a10-sl');
+            if (t) { t.textContent = `${v}V AC (${ok ? 'FAZLAR NORMAL' : '⚠️ GERİLİM HATASI - KESİLDİ'})`; t.style.color = ok ? '#00e676' : '#ff5252'; }
+            if (sl) sl.value = v;
+        }
+
+        function a11Tank(pct) {
+            pct = Math.max(0, Math.min(100, Math.round(pct))); simState.tankPct = pct;
+            const valveOpen = 100 - pct;
+            const t = document.getElementById('a11-t'), sl = document.getElementById('a11-sl');
+            if (t) { t.textContent = `%${pct} DOLU | ORANSAL VANA %${valveOpen} AÇIK`; t.style.color = '#64b5f6'; }
+            if (sl) sl.value = pct;
+        }
+
+        function a12Home() {
+            simState.homed = !simState.homed;
+            simState.stepDeg = simState.homed ? 0 : 180;
+            const t = document.getElementById('a12-t');
+            if (t) { t.textContent = simState.homed ? 'KONUM: 0° (HOME REFERANS TAMAM)' : 'KONUM: 180° (EKSEN HAREKETLİ)'; t.style.color = simState.homed ? '#00e676' : '#ffab40'; }
+        }
+
+        function a13Val(v) {
+            v = Math.max(0, Math.min(1023, Math.round(v))); simState.iotVal = v;
+            const t = document.getElementById('a13-t'), sl = document.getElementById('a13-sl');
+            if (t) t.textContent = `JSON YAYINLANIYOR (VAL: ${v})`;
+            if (sl) sl.value = v;
+        }
+        function a13Cmd() { simState.iotCmd = !simState.iotCmd; }
+
+        function a14Toggle() {
+            simState.hmiRunning = !simState.hmiRunning;
+            const t = document.getElementById('a14-t');
+            if (t) { t.textContent = simState.hmiRunning ? 'EKRAN DURUMU: ÜRETİM AKTİF' : 'EKRAN DURUMU: DURDURULDU'; t.style.color = simState.hmiRunning ? '#00e676' : '#ff5252'; }
+        }
+
+        function a15Key(k) {
+            simState.macroLastKey = k;
+            const t = document.getElementById('a15-t');
+            const pNames = ["", "CAD/SOLIDWORKS", "PLC/TIA PORTAL", "SCADA/C# EXE"];
+            if (t) t.textContent = `PROFİL ${simState.macroProfile} (${pNames[simState.macroProfile]}) | TUŞ [${k}] TETİKLENDİ`;
+        }
+        function a15Prof() {
+            simState.macroProfile = (simState.macroProfile % 3) + 1;
+            a15Key(simState.macroLastKey);
+        }
+
+        function drawRoundRect(c, x, y, w, h, r, fill, stroke, lw = 1) {
+            c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+            c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h);
+            c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+            if (fill) { c.fillStyle = fill; c.fill(); }
+            if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+        }
+
+        const canvas = document.getElementById('circuitCanvas');
+        const ctx = canvas.getContext('2d');
+        let zoom = 1.0, panX = 0, panY = 0;
+        let camYaw = 0;
+        let camPitch = 0.52;
+        let isDraggingCamera = false, isRotatingCamera = false, lastX = 0, lastY = 0;
+
+        function updateTelemetry() {
+            const deg = ((Math.round(camYaw) % 360) + 360) % 360;
+            document.getElementById('boardTelemetry').textContent = `AÇI: ${deg}° | ZOOM: %${Math.round(zoom*100)} | 3B + PANEL + PROTEUS TAM SENKRON`;
+        }
+        function rotateYaw(deltaDeg) { camYaw += deltaDeg; updateTelemetry(); }
+        function adjustZoom(d) { zoom = Math.min(2.2, Math.max(0.6, zoom + d)); updateTelemetry(); }
+        function resetCamera() { zoom = 1.0; panX = 0; panY = 0; camYaw = 0; camPitch = 0.52; updateTelemetry(); }
+
+        function fitCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = 520;
+        }
+        window.addEventListener('resize', fitCanvas);
+        fitCanvas();
+
+        function project3D(wx, wy, wz = 0) {
+            const cx = 575, cy = 240;
+            const dx = wx - cx;
+            const dy = wy - cy;
+            const rad = camYaw * Math.PI / 180;
+            const cosA = Math.cos(rad);
+            const sinA = Math.sin(rad);
+
+            const rx = dx * cosA - dy * sinA;
+            const ry = dx * sinA + dy * cosA;
+
+            const tiltY = Math.sin(camPitch);
+            const liftZ = Math.cos(camPitch);
+
+            return {
+                x: cx + rx,
+                y: cy + ry * tiltY - wz * liftZ,
+                depth: ry
+            };
+        }
+
+        function drawRotatedText3D(text, wx, wy, wz, color, font = "bold 9.5px monospace") {
+            const pCenter = project3D(wx, wy, wz);
+            const pRight = project3D(wx + 20, wy, wz);
+            const pDown = project3D(wx, wy + 20, wz);
+
+            const ux = (pRight.x - pCenter.x) / 20;
+            const uy = (pRight.y - pCenter.y) / 20;
+            const vx = (pDown.x - pCenter.x) / 20;
+            const vy = (pDown.y - pCenter.y) / 20;
+
+            ctx.save();
+            ctx.transform(ux, uy, vx, vy, pCenter.x, pCenter.y);
+            ctx.fillStyle = color;
+            ctx.font = font;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(text, 0, 0);
+            ctx.restore();
+        }
+
+        function draw3DBox(wx, wy, ww, wh, zBottom, zTop, topCol, frontCol, sideCol, strokeCol = "#111") {
+            const p1 = project3D(wx, wy, zTop);
+            const p2 = project3D(wx + ww, wy, zTop);
+            const p3 = project3D(wx + ww, wy + wh, zTop);
+            const p4 = project3D(wx, wy + wh, zTop);
+
+            const b1 = project3D(wx, wy, zBottom);
+            const b2 = project3D(wx + ww, wy, zBottom);
+            const b3 = project3D(wx + ww, wy + wh, zBottom);
+            const b4 = project3D(wx, wy + wh, zBottom);
+
+            const faces = [
+                { pts: [p4, p3, b3, b4], col: frontCol, d: (p4.depth + p3.depth)/2 },
+                { pts: [p2, p1, b1, b2], col: frontCol, d: (p2.depth + p1.depth)/2 },
+                { pts: [p3, p2, b2, b3], col: sideCol,  d: (p3.depth + p2.depth)/2 },
+                { pts: [p1, p4, b4, b1], col: sideCol,  d: (p1.depth + p4.depth)/2 }
+            ];
+            faces.sort((a, b) => a.d - b.d);
+
+            faces.forEach(f => {
+                ctx.beginPath();
+                ctx.moveTo(f.pts[0].x, f.pts[0].y);
+                ctx.lineTo(f.pts[1].x, f.pts[1].y);
+                ctx.lineTo(f.pts[2].x, f.pts[2].y);
+                ctx.lineTo(f.pts[3].x, f.pts[3].y);
+                ctx.closePath();
+                ctx.fillStyle = f.col; ctx.fill();
+                if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1; ctx.stroke(); }
+            });
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+            ctx.closePath();
+            ctx.fillStyle = topCol; ctx.fill();
+            if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.2; ctx.stroke(); }
+        }
+
+        function drawTopCircle3D(cx, cy, wz, radius, fillCol, strokeCol, lw = 1.5, segments = 24) {
+            ctx.beginPath();
+            for (let i = 0; i <= segments; i++) {
+                const a = (i / segments) * Math.PI * 2;
+                const pt = project3D(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius, wz);
+                if (i === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.closePath();
+            if (fillCol) { ctx.fillStyle = fillCol; ctx.fill(); }
+            if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = lw; ctx.stroke(); }
+        }
+
+        function drawTopQuad3D(x1, y1, x2, y2, wz, fillCol, strokeCol, lw = 1) {
+            const p1 = project3D(x1, y1, wz), p2 = project3D(x2, y1, wz);
+            const p3 = project3D(x2, y2, wz), p4 = project3D(x1, y2, wz);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+            ctx.closePath();
+            if (fillCol) { ctx.fillStyle = fillCol; ctx.fill(); }
+            if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = lw; ctx.stroke(); }
+        }
+
+        const BB = { wx: 440, wy: 85, cols: 30, pitch: 20 };
+        const rowMap = {
+            topVCC: 22, topGND: 38,
+            a: 68, b: 86, c: 104, d: 122, e: 140,
+            f: 176, g: 194, h: 212, i: 230, j: 248,
+            botVCC: 278, botGND: 294
+        };
+        function getHolePos3D(col, row, z = 12) {
+            return project3D(BB.wx + 28 + (col - 1) * BB.pitch, BB.wy + rowMap[row], z);
+        }
+
+        const ardWorldPins = {
+            D13: { wx: 185, wy: 108 }, D12: { wx: 198, wy: 108 }, D11: { wx: 211, wy: 108 },
+            D10: { wx: 224, wy: 108 }, D9:  { wx: 237, wy: 108 }, D8:  { wx: 250, wy: 108 },
+            D7:  { wx: 270, wy: 108 }, D6:  { wx: 283, wy: 108 }, D5:  { wx: 296, wy: 108 },
+            D4:  { wx: 309, wy: 108 }, D2:  { wx: 335, wy: 108 },
+            "5V":{ wx: 218, wy: 312 }, GND: { wx: 233, wy: 312 }, A0:  { wx: 285, wy: 312 },
+            A1:  { wx: 298, wy: 312 }, A4:  { wx: 324, wy: 312 }, A5:  { wx: 337, wy: 312 }
+        };
+
+        const espWorldPins = {
+            GPIO15: { wx: 140, wy: 132 }, GPIO2:  { wx: 158, wy: 132 }, GPIO4:  { wx: 176, wy: 132 },
+            GPIO16: { wx: 194, wy: 132 }, GPIO17: { wx: 212, wy: 132 }, GPIO5:  { wx: 230, wy: 132 },
+            GPIO18: { wx: 248, wy: 132 }, GPIO19: { wx: 266, wy: 132 }, GPIO21: { wx: 284, wy: 132 },
+            GPIO22: { wx: 302, wy: 132 }, GPIO23: { wx: 320, wy: 132 }, GND:    { wx: 338, wy: 132 },
+            "3V3":  { wx: 140, wy: 292 }, GPIO34: { wx: 162, wy: 292 }, GPIO35: { wx: 184, wy: 292 },
+            GPIO25: { wx: 206, wy: 292 }, GPIO26: { wx: 228, wy: 292 }, GPIO27: { wx: 250, wy: 292 },
+            GPIO14: { wx: 272, wy: 292 }, GPIO13: { wx: 294, wy: 292 }, "5V":   { wx: 338, wy: 292 }
+        };
+
+        function drawArduinoUno3D() {
+            const wx = 85, wy = 98, ww = 285, wh = 225;
+            draw3DBox(wx, wy, ww, wh, 0, 8, "#007387", "#004d5c", "#003b47", "#0097a7");
+            draw3DBox(wx - 22, wy + 26, 52, 54, 8, 22, "#eceff1", "#b0bec5", "#78909c", "#546e7a");
+            draw3DBox(wx - 16, wy + 146, 46, 46, 8, 18, "#263238", "#111", "#000", "#37474f");
+            draw3DBox(wx + 12, wy + 8, 22, 22, 8, 12, "#e0e0e0", "#9e9e9e", "#757575", "#424242");
+            drawTopCircle3D(wx + 23, wy + 19, 12.5, 5, "#e60000", "#8e0000", 1);
+
+            draw3DBox(wx + 115, wy + 124, 132, 34, 8, 13, "#212121", "#111", "#000", "#424242");
+            drawRotatedText3D("ATMEGA328P-PU", wx + 181, wy + 141, 13.5, "#b0bec5", "bold 9px monospace");
+            drawRotatedText3D("ARDUINO UNO R3", wx + 155, wy + 72, 8.5, "#ffffff", "bold 11px monospace");
+
+            draw3DBox(wx + 92, wy + 3, 178, 16, 8, 16, "#181818", "#0d0d0d", "#000", "#333");
+            const topLabels = [
+                ["D13", 185], ["D12", 198], ["D11", 211], ["D10", 224], ["D9", 237], ["D8", 250],
+                ["D7", 270], ["D6", 283], ["D5", 296], ["D4", 309], ["D2", 335]
+            ];
+            ctx.font = "bold 7.5px monospace"; ctx.textAlign = "center";
+            topLabels.forEach(([lbl, px]) => {
+                const hp = project3D(px, wy + 10, 16.5);
+                ctx.fillStyle = "#000"; ctx.fillRect(hp.x - 2.5, hp.y - 2.5, 5, 5);
+                ctx.strokeStyle = "#ffd600"; ctx.lineWidth = 0.8; ctx.strokeRect(hp.x - 2.5, hp.y - 2.5, 5, 5);
+                const tp = project3D(px, wy + 29, 8.5);
+                ctx.fillStyle = "#e0f7fa"; ctx.fillText(lbl, tp.x, tp.y);
+            });
+
+            draw3DBox(wx + 115, wy + 206, 155, 16, 8, 16, "#181818", "#0d0d0d", "#000", "#333");
+            const botLabels = [["5V", 218], ["GND", 233], ["A0", 285], ["A1", 298], ["A4", 324], ["A5", 337]];
+            botLabels.forEach(([lbl, px]) => {
+                const hp = project3D(px, wy + 214, 16.5);
+                ctx.fillStyle = "#000"; ctx.fillRect(hp.x - 2.5, hp.y - 2.5, 5, 5);
+                ctx.strokeStyle = "#ffd600"; ctx.lineWidth = 0.8; ctx.strokeRect(hp.x - 2.5, hp.y - 2.5, 5, 5);
+                const tp = project3D(px, wy + 196, 8.5);
+                ctx.fillStyle = lbl === "5V" ? "#ff8a80" : (lbl === "GND" ? "#cfd8dc" : "#ffe57f");
+                ctx.fillText(lbl, tp.x, tp.y);
+            });
+        }
+
+        function drawEsp323D() {
+            const wx = 115, wy = 118, ww = 245, wh = 188;
+            draw3DBox(wx, wy, ww, wh, 0, 8, "#1c1e22", "#111215", "#090a0c", "#424242");
+            draw3DBox(wx + 172, wy + 44, 68, 100, 8, 15, "#cfd8dc", "#90a4ae", "#78909c", "#546e7a");
+            drawRotatedText3D("ESP32", wx + 206, wy + 86, 15.5, "#263238", "bold 8.5px monospace");
+            drawRotatedText3D("WROOM-32", wx + 206, wy + 100, 15.5, "#263238", "bold 8.5px monospace");
+
+            draw3DBox(wx - 12, wy + 70, 26, 46, 8, 15, "#b0bec5", "#78909c", "#546e7a", "#37474f");
+
+            const espTop = [
+                ["G15", 140], ["G2", 158], ["G4", 176], ["G16", 194], ["G17", 212], ["G5", 230],
+                ["G18", 248], ["G19", 266], ["G21", 284], ["G22", 302], ["G23", 320], ["GND", 338]
+            ];
+            ctx.font = "bold 7px monospace"; ctx.textAlign = "center";
+            espTop.forEach(([lbl, px]) => {
+                const hp = project3D(px, wy + 14, 11);
+                ctx.fillStyle = lbl === "GND" ? "#cfd8dc" : "#ffd600";
+                ctx.fillRect(hp.x - 2.5, hp.y - 2.5, 5, 5);
+                const tp = project3D(px, wy + 29, 8.5);
+                ctx.fillStyle = lbl === "GND" ? "#cfd8dc" : "#80d8ff";
+                ctx.fillText(lbl, tp.x, tp.y);
+            });
+
+            const espBot = [
+                ["3V3", 140], ["G34", 162], ["G35", 184], ["G25", 206], ["G26", 228],
+                ["G27", 250], ["G14", 272], ["G13", 294], ["5V", 338]
+            ];
+            espBot.forEach(([lbl, px]) => {
+                const hp = project3D(px, wy + 174, 11);
+                ctx.fillStyle = "#ffd600"; ctx.fillRect(hp.x - 2.5, hp.y - 2.5, 5, 5);
+                const tp = project3D(px, wy + 158, 8.5);
+                ctx.fillStyle = (lbl === "3V3" || lbl === "5V") ? "#ff8a80" : "#ffd180";
+                ctx.fillText(lbl, tp.x, tp.y);
+            });
+
+            drawRotatedText3D("ESP32 DEVKIT V1", wx + 92, wy + 96, 8.5, "#ffab40", "bold 10px monospace");
+        }
+
+        function drawBreadboard3D() {
+            const wx = BB.wx, wy = BB.wy, ww = 635, wh = 315;
+            draw3DBox(wx, wy, ww, wh, 0, 12, "#f4f5f7", "#cfd4dc", "#b0b7c3", "#9aa3b2");
+
+            ctx.strokeStyle = "#e60000"; ctx.lineWidth = 2;
+            [13, 269].forEach(ry => {
+                const p1 = project3D(wx + 22, wy + ry, 12.2), p2 = project3D(wx + ww - 22, wy + ry, 12.2);
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+            });
+            ctx.strokeStyle = "#1976d2";
+            [47, 303].forEach(ry => {
+                const p1 = project3D(wx + 22, wy + ry, 12.2), p2 = project3D(wx + ww - 22, wy + ry, 12.2);
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+            });
+
+            drawTopQuad3D(wx + 12, wy + 151, wx + ww - 12, wy + 165, 12.1, "#d5dae2", null);
+
+            ctx.fillStyle = "#546e7a"; ctx.font = "bold 8.5px monospace"; ctx.textAlign = "center";
+            for (let c = 1; c <= BB.cols; c++) {
+                const hwx = BB.wx + 28 + (c - 1) * BB.pitch;
+                if (c === 1 || c % 5 === 0) {
+                    const t1 = project3D(hwx, wy + 57, 12.2), t2 = project3D(hwx, wy + 260, 12.2);
+                    ctx.fillText(c, t1.x, t1.y); ctx.fillText(c, t2.x, t2.y);
+                }
+                ["topVCC","topGND","a","b","c","d","e","f","g","h","i","j","botVCC","botGND"].forEach(r => {
+                    const hp = project3D(hwx, wy + rowMap[r], 12.2);
+                    ctx.fillStyle = "#263238"; ctx.fillRect(hp.x - 2, hp.y - 2, 4, 4);
+                });
+            }
+        }
+
+        function getLedStateById(id) {
+            if (id === "rsLed1") return 1;
+            if (id === "canLed") return simState.canActive ? 1 : 0.3;
+            if (id === "safRunLed") return simState.safetyRun ? 1 : 0;
+            if (id === "safErrLed") return !simState.safetyRun ? 1 : 0;
+            if (id === "pidLed") return simState.pidSetpoint > simState.pidTemp ? 1 : 0.15;
+            if (id === "imuLed") return simState.imuG > 2.5 ? 1 : 0;
+            if (id === "lcLed") return simState.loadGrams >= 1000 ? 1 : 0;
+            if (id === "rtosLed1") return (simState.rtosTick % 2 === 0) ? 1 : 0.1;
+            if (id === "rtosLed2") return (Math.floor(simState.rtosTick / 3) % 2 === 0) ? 1 : 0.1;
+            if (id === "rtosLed3") return (Math.floor(simState.rtosTick / 7) % 2 === 0) ? 1 : 0.1;
+            if (id === "sdLed9") return simState.sdWriting ? 1 : 0.15;
+            if (id === "acOkLed") return (simState.gridVolt >= 340 && simState.gridVolt <= 420) ? 1 : 0;
+            if (id === "acErrLed") return !(simState.gridVolt >= 340 && simState.gridVolt <= 420) ? 1 : 0;
+            if (id === "iotConnLed") return 1;
+            if (id === "iotCmdLed") return simState.iotCmd ? 1 : 0;
+            if (id === "hmiLed") return simState.hmiRunning ? 1 : 0;
+            return 0;
+        }
+
+        function drawComponent3D(part) {
+            const cx = BB.wx + 28 + ((part.col || 10) - 1) * BB.pitch;
+
+            if (part.type === "resistor") {
+                const p1 = getHolePos3D(part.col1, part.row1, 12), p2 = getHolePos3D(part.col2, part.row2, 12);
+                const t1 = getHolePos3D(part.col1, part.row1, 19), t2 = getHolePos3D(part.col2, part.row2, 19);
+                ctx.strokeStyle = "#b0bec5"; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+
+                const mx = (t1.x + t2.x) / 2, my = (t1.y + t2.y) / 2;
+                const ang = Math.atan2(t2.y - t1.y, t2.x - t1.x);
+                ctx.save(); ctx.translate(mx, my); ctx.rotate(ang);
+                drawRoundRect(ctx, -18, -6, 36, 12, 4, "#e6c280", "#8d6e63", 1.2);
+                const bands = ["#d50000","#d50000","#5d4037","#ffd600"];
+                bands.forEach((b, i) => { ctx.fillStyle = b; ctx.fillRect(-11 + i * 6.5, -5.5, 3.5, 11); });
+                ctx.restore();
+                hitboxes.push({ x: mx - 20, y: my - 12, w: 40, h: 24, title: part.name, sub: part.info, hint: "Pasif Direnç" });
+            }
+            else if (part.type === "led") {
+                const holeAnode = getHolePos3D(part.col, part.row, 12);
+                const holeCathode = getHolePos3D(part.col + 1, part.row, 12);
+                const midLegA = getHolePos3D(part.col, part.row, 22);
+                const midLegC = getHolePos3D(part.col + 1, part.row, 22);
+
+                const midWx = BB.wx + 28 + ((part.col - 0.5) * BB.pitch);
+                const midWy = BB.wy + rowMap[part.row];
+                const bodyBase = project3D(midWx, midWy, 25);
+                const topPos = project3D(midWx, midWy, 39);
+
+                const brightness = getLedStateById(part.id);
+                const colMap = {
+                    red: { base: "#8e0000", glow: "#ff1744" }, green: { base: "#006622", glow: "#00e676" },
+                    blue: { base: "#003399", glow: "#2979ff" }, yellow: { base: "#997a00", glow: "#ffd600" }
+                };
+                const c = colMap[part.color] || colMap.red;
+
+                ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+                ctx.beginPath(); ctx.moveTo(holeAnode.x, holeAnode.y); ctx.lineTo(midLegA.x, midLegA.y); ctx.lineTo(bodyBase.x - 3, bodyBase.y); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(holeCathode.x, holeCathode.y); ctx.lineTo(midLegC.x, midLegC.y); ctx.lineTo(bodyBase.x + 3, bodyBase.y); ctx.stroke();
+
+                if (brightness > 0.05) {
+                    const rad = 22 + brightness * 24;
+                    const grad = ctx.createRadialGradient(topPos.x, topPos.y, 3, topPos.x, topPos.y, rad);
+                    grad.addColorStop(0, c.glow); grad.addColorStop(1, "rgba(0,0,0,0)");
+                    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(topPos.x, topPos.y, rad, 0, Math.PI*2); ctx.fill();
+                }
+                ctx.beginPath(); ctx.arc(topPos.x, topPos.y, 11, Math.PI, 0); ctx.lineTo(topPos.x + 11, topPos.y + 10);
+                ctx.ellipse(topPos.x, topPos.y + 10, 11, 3.5, 0, 0, Math.PI); ctx.closePath();
+                ctx.fillStyle = brightness > 0.05 ? c.glow : c.base; ctx.fill(); ctx.strokeStyle = "#222"; ctx.lineWidth = 1.2; ctx.stroke();
+                hitboxes.push({ x: topPos.x - 15, y: topPos.y - 15, w: 30, h: 36, title: part.name, sub: part.info, hint: "Durum Göstergesi LED" });
+            }
+            else if (part.type === "button" || part.type === "limitsw") {
+                const wx = cx - 22, wy = BB.wy + 104;
+                [[part.col - 1, "c"], [part.col + 1, "c"], [part.col - 1, "g"], [part.col + 1, "g"]].forEach(([bCol, bRow]) => {
+                    const pHole = getHolePos3D(bCol, bRow, 12), pTop = getHolePos3D(bCol, bRow, 16);
+                    ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.6;
+                    ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+                });
+                draw3DBox(wx, wy, 44, 90, 14, 20, "#455a64", "#263238", "#1c2429", "#111");
+                drawTopCircle3D(wx + 22, wy + 45, 25, 11, part.type === "limitsw" ? "#ffd600" : "#2979ff", "#111", 1.2);
+                const cp = project3D(wx + 22, wy + 45, 25);
+                hitboxes.push({ x: cp.x - 24, y: cp.y - 22, w: 48, h: 44, partType: part.type, title: part.name, sub: part.info, hint: "🖱️ Tıklayarak tetikleyin" });
+            }
+            else if (part.type === "estop") {
+                const wx = cx - 26, wy = BB.wy + 72;
+                draw3DBox(wx, wy, 56, 56, 14, 24, "#ffd600", "#fbc02d", "#f57f17", "#111");
+                const capZ = simState.estopPressed ? 28 : 35;
+                drawTopCircle3D(wx + 28, wy + 28, capZ, 19, "#d50000", "#8e0000", 2);
+                drawRotatedText3D("STOP", wx + 28, wy + 28, capZ + 0.5, "#ffffff", "bold 8.5px monospace");
+                const cp = project3D(wx + 28, wy + 28, capZ);
+                hitboxes.push({ x: cp.x - 28, y: cp.y - 28, w: 56, h: 56, partType: "estop", title: part.name, sub: simState.estopPressed ? "DURUM: BASILI (KESİK)" : "DURUM: KURULU", hint: "🖱️ Tıklayarak Acil Stop basın/kurun" });
+            }
+            else if (part.type === "pot") {
+                let val = 512;
+                if (activeId === 1) val = simState.rsVal;
+                else if (activeId === 4) val = (simState.pidSetpoint - 50) * 5.1;
+                else if (activeId === 5) val = simState.encRpm * 3.4;
+                else if (activeId === 13) val = simState.iotVal;
+                const angle = -2.3 + (val / 1023) * 4.6;
+                [-1, 0, 1].forEach(dc => {
+                    const pHole = getHolePos3D(part.col + dc, "d", 12), pTop = getHolePos3D(part.col + dc, "d", 16);
+                    ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+                });
+                drawTopCircle3D(cx, BB.wy + 122, 22, 22, "#1565c0", "#0d47a1", 2);
+                drawTopCircle3D(cx, BB.wy + 122, 26, 13, "#eceff1", "#546e7a", 1.5);
+                const p0 = project3D(cx, BB.wy + 122, 26.5);
+                const p1 = project3D(cx + Math.cos(angle)*11, BB.wy + 122 + Math.sin(angle)*11, 26.5);
+                ctx.strokeStyle = "#e60000"; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                hitboxes.push({ x: p0.x - 24, y: p0.y - 24, w: 48, h: 48, partType: "pot", title: part.name, sub: part.info, hint: "🖱️ Yukarı/aşağı sürükleyin" });
+            }
+            else if (part.type === "relay" || part.type === "ssr") {
+                const wx = cx - 22, wy = BB.wy + 72;
+                [-1, 0, 1].forEach(dc => {
+                    const pHole = getHolePos3D(part.col + dc, "d", 12), pTop = getHolePos3D(part.col + dc, "d", 15);
+                    ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 2.2;
+                    ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+                });
+                draw3DBox(wx, wy, 68, 56, 13, 18, "#263238", "#111", "#000", "#546e7a");
+                const isSsr = part.type === "ssr";
+                draw3DBox(wx + 12, wy + 8, 44, 38, 18, 36, isSsr ? "#eceff1" : "#0277bd", isSsr ? "#b0bec5" : "#01579b", "#003c6c", "#4fc3f7");
+                drawRotatedText3D(isSsr ? "SSR-25DA" : "SAFETY K1", wx + 34, wy + 27, 36.5, isSsr ? "#111" : "#ffffff", "bold 7.5px monospace");
+                const isActive = (activeId === 3 && simState.safetyRun) || (activeId === 4 && simState.pidSetpoint > simState.pidTemp) || (activeId === 7 && simState.loadGrams < 1000) || (activeId === 10 && simState.gridVolt >= 340 && simState.gridVolt <= 420) || (activeId === 14 && simState.hmiRunning);
+                drawTopCircle3D(wx + 60, wy + 48, 18.5, 4, isActive ? "#00e676" : "#424242", "#111", 1);
+                const cp = project3D(wx + 34, wy + 28, 28);
+                hitboxes.push({ x: cp.x - 34, y: cp.y - 26, w: 68, h: 52, title: part.name, sub: isActive ? "Durum: AKTİF" : "Durum: KESİK", hint: part.info });
+            }
+            else if (part.type === "l298n") {
+                const wx = BB.wx + 196, wy = BB.wy + 56, ww = 112, wh = 64;
+                [10, 11, 12, 13, 14].forEach((pCol, idx) => {
+                    const pHole = getHolePos3D(pCol, "d", 12), pTop = getHolePos3D(pCol, "d", 16);
+                    ctx.strokeStyle = idx === 0 ? "#e60000" : (idx === 1 ? "#333333" : "#ffd600");
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+                });
+                draw3DBox(wx, wy, ww, wh, 14, 21, "#c62828", "#8e0000", "#5f0000", "#222");
+                draw3DBox(wx + 12, wy + 10, 44, 34, 21, 34, "#b0bec5", "#78909c", "#546e7a", "#37474f");
+                draw3DBox(wx + 94, wy + 13, 18, 38, 21, 29, "#2e7d32", "#1b5e20", "#103e13", "#0a280c");
+                drawRotatedText3D("L298N", wx + 34, wy + 27, 34.5, "#263238", "bold 8.5px monospace");
+                const cp = project3D(wx + ww / 2, wy + wh / 2, 24);
+                hitboxes.push({ x: cp.x - 54, y: cp.y - 30, w: 108, h: 60, title: part.name, sub: part.info, hint: "H-Köprüsü Motor Sürücü" });
+            }
+            else if (part.type === "dcmotor") {
+                const wx = BB.wx + 430, wy = BB.wy + 64, ww = 76, wh = 52;
+                draw3DBox(wx, wy, ww - 22, wh, 14, 34, "#ffb300", "#ff8f00", "#e65100", "#5d4037");
+                draw3DBox(wx + ww - 22, wy + 8, 22, wh - 16, 15, 32, "#cfd8dc", "#90a4ae", "#78909c", "#37474f");
+                drawTopCircle3D(wx + 26, wy + 26, 36, 14, "#eceff1", "#455a64", 1.5);
+                const ang = Date.now() * 0.004 * (simState.encRpm / 165);
+                const p0 = project3D(wx + 26, wy + 26, 36.5);
+                const p1 = project3D(wx + 26 + Math.cos(ang)*12, wy + 26 + Math.sin(ang)*12, 36.5);
+                ctx.strokeStyle = "#e60000"; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                hitboxes.push({ x: p0.x - 36, y: p0.y - 26, w: 72, h: 52, title: part.name, sub: `${simState.encRpm} RPM`, hint: part.info });
+            }
+            else if (part.type === "uln2003") {
+                const wx = BB.wx + 154, wy = BB.wy + 56, ww = 132, wh = 64;
+                [8, 9, 10, 11, 12, 13].forEach((pCol, idx) => {
+                    const pHole = getHolePos3D(pCol, "d", 12), pTop = getHolePos3D(pCol, "d", 16);
+                    ctx.strokeStyle = idx === 4 ? "#e60000" : (idx === 5 ? "#333333" : "#cfd8dc");
+                    ctx.lineWidth = 2.3;
+                    ctx.beginPath(); ctx.moveTo(pHole.x, pHole.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+                });
+                draw3DBox(wx, wy, ww, wh, 14, 20, "#1b5e20", "#0d3b12", "#07240a", "#2e7d32");
+                draw3DBox(wx + 24, wy + 14, 62, 24, 20, 25, "#212121", "#111", "#000", "#424242");
+                drawRotatedText3D("ULN2003", wx + 55, wy + 26, 25.4, "#b0bec5", "bold 8px monospace");
+                draw3DBox(wx + ww - 14, wy + 10, 16, 44, 20, 27, "#eceff1", "#b0bec5", "#90a4ae", "#546e7a");
+                const cp = project3D(wx + ww / 2, wy + wh / 2, 22);
+                hitboxes.push({ x: cp.x - 62, y: cp.y - 30, w: 124, h: 60, title: part.name, sub: part.info, hint: "Step Motor Sürücüsü" });
+            }
+            else if (part.type === "stepper") {
+                const mcx = BB.wx + 448, mcy = BB.wy + 88;
+                draw3DBox(mcx - 36, mcy - 8, 72, 16, 14, 19, "#b0bec5", "#78909c", "#546e7a", "#37474f");
+                draw3DBox(mcx - 42, mcy - 18, 22, 36, 15, 24, "#1565c0", "#0d47a1", "#082d6b", "#0a192f");
+                drawTopCircle3D(mcx, mcy, 33, 27, "#cfd8dc", "#546e7a", 2);
+                drawTopCircle3D(mcx + 6, mcy, 36.5, 6.5, "#ffd54f", "#f57f17", 1.2);
+                const ang = simState.stepDeg * Math.PI / 180;
+                const p0 = project3D(mcx + 6, mcy, 37);
+                const p1 = project3D(mcx + 6 + Math.cos(ang)*16, mcy + Math.sin(ang)*16, 37);
+                ctx.strokeStyle = "#e60000"; ctx.lineWidth = 3.2;
+                ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                hitboxes.push({ x: p0.x - 32, y: p0.y - 28, w: 64, h: 56, title: part.name, sub: `Açı: ${simState.stepDeg}°`, hint: part.info });
+            }
+            else if (part.type === "buzzer") {
+                const on = (activeId === 6 && simState.imuG > 2.5);
+                drawTopCircle3D(cx, BB.wy + 122, 22, 19, "#263238", on ? "#ff9100" : "#546e7a", 2.5);
+                const bp = project3D(cx, BB.wy + 122, 22);
+                hitboxes.push({ x: bp.x - 22, y: bp.y - 18, w: 44, h: 36, title: part.name, sub: on ? "ALARM ÇALIYOR" : "Sessiz", hint: part.info });
+            }
+            else if (part.type === "servo") {
+                const wx = cx - 22, wy = BB.wy + 82;
+                draw3DBox(wx, wy, 44, 24, 13, 34, "#1565c0", "#0d47a1", "#082d6b", "#64b5f6");
+                drawTopCircle3D(wx + 32, wy + 12, 36, 9, "#ffffff", "#90a4ae", 1.2);
+                const angDeg = Math.round(((100 - simState.tankPct) / 100) * 90);
+                const rad = (angDeg - 180) * Math.PI / 180;
+                const p0 = project3D(wx + 32, wy + 12, 37);
+                const p1 = project3D(wx + 32 + Math.cos(rad)*22, wy + 12 + Math.sin(rad)*22, 37);
+                ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                hitboxes.push({ x: p0.x - 24, y: p0.y - 24, w: 48, h: 48, title: part.name, sub: `Vana Açıklığı: %${100 - simState.tankPct}`, hint: part.info });
+            }
+            else if (part.type === "hmi") {
+                const wx = cx - 16, wy = BB.wy + 64;
+                draw3DBox(wx, wy, 155, 74, 14, 24, "#263238", "#111", "#000", "#546e7a");
+                drawTopQuad3D(wx + 10, wy + 8, wx + 145, wy + 66, 24.4, simState.hmiRunning ? "#0d47a1" : "#4a0000", "#64b5f6", 1.5);
+                drawRotatedText3D("TEZTEKK HMI v4.0", wx + 77, wy + 24, 25, "#ffffff", "bold 9px monospace");
+                drawRotatedText3D(simState.hmiRunning ? "[ START: AKTIF ]" : "[ STOP: DURDU ]", wx + 77, wy + 46, 25, simState.hmiRunning ? "#00e676" : "#ff5252", "bold 9px monospace");
+                const cp = project3D(wx + 77, wy + 37, 25);
+                hitboxes.push({ x: cp.x - 75, y: cp.y - 35, w: 150, h: 70, partType: "hmi", title: part.name, sub: part.info, hint: "🖱️ Tıklayarak START/STOP dokunun" });
+            }
+            else if (part.type === "macroconsole") {
+                const wx = cx - 10, wy = BB.wy + 58;
+                draw3DBox(wx, wy, 235, 118, 14, 30, "#1c1e24", "#0f1014", "#090a0c", "#e60000");
+                drawTopQuad3D(wx + 14, wy + 12, wx + 150, wy + 64, 30.5, "#0a192f", "#2979ff", 1.5);
+                const pNames = ["", "PROFIL 1: CAD", "PROFIL 2: PLC", "PROFIL 3: SCADA"];
+                drawRotatedText3D(pNames[simState.macroProfile], wx + 82, wy + 28, 31, "#00e676", "bold 9.5px monospace");
+                drawRotatedText3D(`AKTIF TUS: [K${simState.macroLastKey}] | C# OK`, wx + 82, wy + 48, 31, "#ffffff", "bold 8.5px monospace");
+                for (let k = 0; k < 3; k++) {
+                    const kx = wx + 22 + k * 44;
+                    draw3DBox(kx, wy + 72, 32, 22, 30, 36, simState.macroLastKey === (k + 1) ? "#e60000" : "#37474f", "#111", "#000", "#90a4ae");
+                    drawTopQuad3D(kx + 2, wy + 98, kx + 30, wy + 110, 30.5, "#000000", "#00e676", 1);
+                }
+                drawTopCircle3D(wx + 194, wy + 48, 35, 18, "#cfd8dc", "#37474f", 2);
+                drawTopQuad3D(wx + 172, wy + 84, wx + 218, wy + 106, 30.6, simState.macroProfile === 1 ? "#00e676" : (simState.macroProfile === 2 ? "#2979ff" : "#e60000"), "#fff", 1);
+                const cp = project3D(wx + 117, wy + 59, 30);
+                hitboxes.push({ x: cp.x - 115, y: cp.y - 55, w: 230, h: 110, partType: "macroconsole", title: part.name, sub: part.info, hint: "🖱️ Tıklayarak profil ve tuşları test edin" });
+            }
+            else {
+                const wx = cx - 16, wy = BB.wy + 78;
+                const colors = { max485: "#1565c0", canbus: "#0d47a1", max6675: "#00695c", imu: "#283593", loadcell: "#2e7d32", sdcard: "#1976d2", zmpt: "#1565c0", ultrasonic: "#0277bd", wifi: "#212121" };
+                const col = colors[part.type] || "#1565c0";
+                draw3DBox(wx, wy, 56, 48, 14, 28, col, "#111", "#000", "#64b5f6");
+                drawRotatedText3D(part.type.toUpperCase(), wx + 28, wy + 24, 28.5, "#ffffff", "bold 8.5px monospace");
+                const cp = project3D(wx + 28, wy + 24, 24);
+                hitboxes.push({ x: cp.x - 28, y: cp.y - 24, w: 56, h: 48, partType: part.type, title: part.name, sub: part.info, hint: "🖱️ Sürükleyin veya tıklayın" });
+            }
+        }
+
+        function drawJumperWire3D(w, mcuMap, wireIndex) {
+            if (w.mcuPin) {
+                const mp = mcuMap[w.mcuPin] || { wx: 250, wy: 120 };
+                const lane = w.lane || (wireIndex + 1);
+                const isBottom = lane < 0;
+                const laneAbs = Math.abs(lane);
+
+                const startZ = (currentMcu === 'esp32') ? 11 : 16;
+                const liftZ = 24 + laneAbs * 4.2;
+
+                const corridorY = isBottom
+                    ? (336 + laneAbs * 13)
+                    : (74 - laneAbs * 11);
+
+                const pStart = project3D(mp.wx, mp.wy, startZ);
+                const pLift1 = project3D(mp.wx, mp.wy, liftZ);
+                const pCor1  = project3D(mp.wx, corridorY, liftZ);
+
+                const bbWx = BB.wx + 28 + (w.bbCol - 1) * BB.pitch;
+                const bbWy = BB.wy + rowMap[w.bbRow];
+
+                const pCor2  = project3D(bbWx, corridorY, liftZ);
+                const pLift2 = project3D(bbWx, bbWy, liftZ - 2);
+                const pEnd   = project3D(bbWx, bbWy, 12);
+
+                ctx.strokeStyle = w.color;
+                ctx.lineWidth = 3.0;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(pStart.x, pStart.y);
+                ctx.lineTo(pLift1.x, pLift1.y);
+                ctx.lineTo(pCor1.x, pCor1.y);
+                ctx.lineTo(pCor2.x, pCor2.y);
+                ctx.lineTo(pLift2.x, pLift2.y);
+                ctx.lineTo(pEnd.x, pEnd.y);
+                ctx.stroke();
+
+                [pStart, pEnd].forEach(pt => {
+                    ctx.fillStyle = "#111";
+                    ctx.fillRect(pt.x - 3, pt.y - 5, 6, 8);
+                });
+            } else if (w.fromPt && w.toPt) {
+                const p1 = project3D(w.fromPt[0], w.fromPt[1], w.fromPt[2]);
+                const p2 = project3D(w.toPt[0], w.toPt[1], w.toPt[2]);
+                const mx = (w.fromPt[0] + w.toPt[0]) / 2;
+                const my = (w.fromPt[1] + w.toPt[1]) / 2;
+                const mz = Math.max(w.fromPt[2], w.toPt[2]) + (w.lift || 6);
+                const pm = project3D(mx, my, mz);
+
+                ctx.strokeStyle = w.color;
+                ctx.lineWidth = 2.8;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.quadraticCurveTo(pm.x, pm.y, p2.x, p2.y);
+                ctx.stroke();
+            } else {
+                const p1 = getHolePos3D(w.bbFrom[0], w.bbFrom[1], 12);
+                const p2 = getHolePos3D(w.bbTo[0], w.bbTo[1], 12);
+                const zH = w.zLift || 17;
+
+                ctx.strokeStyle = w.color;
+                ctx.lineWidth = 2.8;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                const m1 = getHolePos3D(w.bbFrom[0], w.bbFrom[1], zH);
+                const m2 = getHolePos3D(w.bbTo[0], w.bbTo[1], zH);
+                ctx.lineTo(m1.x, m1.y);
+                ctx.lineTo(m2.x, m2.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            }
+        }
+
+        let currentScaleFit = 1;
+        function renderCircuit() {
+            try {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hitboxes = [];
+
+                ctx.strokeStyle = "rgba(255,255,255,0.035)"; ctx.lineWidth = 1;
+                for (let gx = 0; gx < canvas.width; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke(); }
+                for (let gy = 0; gy < canvas.height; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke(); }
+
+                ctx.save();
+                currentScaleFit = Math.min(1, canvas.width / 1150) * zoom;
+                ctx.translate(canvas.width / 2 + panX, canvas.height / 2 + panY);
+                ctx.scale(currentScaleFit, currentScaleFit);
+                ctx.translate(-575, -240);
+
+                const proj = projectsData.find(x => x.id === activeId);
+                const isEsp = currentMcu === 'esp32';
+
+                const mcuDepth = project3D(230, 210, 0).depth;
+                const bbDepth = project3D(750, 240, 0).depth;
+
+                if (mcuDepth < bbDepth) {
+                    if (isEsp) drawEsp323D(); else drawArduinoUno3D();
+                    drawBreadboard3D();
+                } else {
+                    drawBreadboard3D();
+                    if (isEsp) drawEsp323D(); else drawArduinoUno3D();
+                }
+
+                const wires = isEsp ? proj.wiresEsp : proj.wiresArduino;
+                const mcuMap = isEsp ? espWorldPins : ardWorldPins;
+                wires.forEach((w, idx) => drawJumperWire3D(w, mcuMap, idx));
+
+                const sortedParts = [...proj.boardParts].sort((a, b) => {
+                    const colA = a.col || ((a.col1 + a.col2) / 2);
+                    const colB = b.col || ((b.col1 + b.col2) / 2);
+                    const dA = project3D(BB.wx + 28 + (colA - 1) * BB.pitch, BB.wy + 130, 20).depth;
+                    const dB = project3D(BB.wx + 28 + (colB - 1) * BB.pitch, BB.wy + 130, 20).depth;
+                    return dA - dB;
+                });
+                sortedParts.forEach(part => drawComponent3D(part));
+
+                if (hoveredHitbox && hoveredHitbox.partType) {
+                    ctx.strokeStyle = "#00e676"; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+                    ctx.strokeRect(hoveredHitbox.x - 3, hoveredHitbox.y - 3, hoveredHitbox.w + 6, hoveredHitbox.h + 6);
+                    ctx.setLineDash([]);
+                }
+
+                ctx.restore();
+            } catch (err) { console.error("3B Sahne Hatası:", err); }
+
+            try { renderProteusSchematic(); } catch (err) { console.error("Proteus Sahne Hatası:", err); }
+            requestAnimationFrame(renderCircuit);
+        }
+
+        function screenToWorld(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const sx = clientX - rect.left, sy = clientY - rect.top;
+            return {
+                x: (sx - (canvas.width / 2 + panX)) / currentScaleFit + 575,
+                y: (sy - (canvas.height / 2 + panY)) / currentScaleFit + 240
+            };
+        }
+
+        function findHitboxAt(wx, wy) {
+            for (let i = hitboxes.length - 1; i >= 0; i--) {
+                const hb = hitboxes[i];
+                if (wx >= hb.x && wx <= hb.x + hb.w && wy >= hb.y && wy <= hb.y + hb.h) return hb;
+            }
+            return null;
+        }
+
+        canvas.addEventListener('mousemove', e => {
+            if (isRotatingCamera) {
+                const dx = e.clientX - lastX, dy = e.clientY - lastY;
+                lastX = e.clientX; lastY = e.clientY;
+                camYaw += dx * 0.65;
+                camPitch = Math.max(0.22, Math.min(1.15, camPitch + dy * 0.008));
+                updateTelemetry(); tooltipEl.style.display = 'none'; return;
+            }
+
+            if (activeDragPart) {
+                const dy = lastY - e.clientY; lastY = e.clientY;
+                if (activeDragPart === 'pot') {
+                    if (activeId === 1) a1Val(simState.rsVal + dy * 6);
+                    else if (activeId === 4) a4Set(simState.pidSetpoint + dy * 1.2);
+                    else if (activeId === 5) a5Rpm(simState.encRpm + dy * 1.8);
+                    else if (activeId === 13) a13Val(simState.iotVal + dy * 6);
+                } else if (activeDragPart === 'imu') a6Vib(simState.imuG * 10 + dy * 0.3);
+                else if (activeDragPart === 'loadcell') a7Weight(simState.loadGrams + dy * 8);
+                else if (activeDragPart === 'zmpt') a10Volt(simState.gridVolt + dy * 1.0);
+                else if (activeDragPart === 'ultrasonic') a11Tank(simState.tankPct + dy * 0.7);
+                tooltipEl.style.left = (e.clientX + 16) + 'px'; tooltipEl.style.top = (e.clientY + 16) + 'px';
+                return;
+            }
+
+            if (isDraggingCamera) {
+                panX += e.clientX - lastX; panY += e.clientY - lastY;
+                lastX = e.clientX; lastY = e.clientY;
+                tooltipEl.style.display = 'none'; return;
+            }
+
+            const wPos = screenToWorld(e.clientX, e.clientY);
+            const hb = findHitboxAt(wPos.x, wPos.y);
+            hoveredHitbox = hb;
+
+            if (hb) {
+                canvas.style.cursor = hb.partType ? 'pointer' : 'grab';
+                document.getElementById('ttTitle').textContent = hb.title;
+                document.getElementById('ttSub').textContent = hb.sub;
+                document.getElementById('ttHint').textContent = hb.hint;
+                tooltipEl.style.display = 'block';
+                tooltipEl.style.left = (e.clientX + 16) + 'px'; tooltipEl.style.top = (e.clientY + 16) + 'px';
+            } else {
+                canvas.style.cursor = 'grab'; tooltipEl.style.display = 'none';
+            }
+        });
+
+        canvas.addEventListener('mousedown', e => {
+            lastX = e.clientX; lastY = e.clientY;
+            if (e.button === 2 || e.shiftKey) {
+                isRotatingCamera = true; canvas.style.cursor = 'ew-resize'; return;
+            }
+            const wPos = screenToWorld(e.clientX, e.clientY);
+            const hb = findHitboxAt(wPos.x, wPos.y);
+
+            if (hb && hb.partType) {
+                if (hb.partType === 'estop') a3Estop();
+                else if (hb.partType === 'button' && activeId === 3) a3Reset();
+                else if (hb.partType === 'button' && activeId === 9) a9Log();
+                else if (hb.partType === 'limitsw') a12Home();
+                else if (hb.partType === 'hmi') a14Toggle();
+                else if (hb.partType === 'macroconsole') a15Prof();
+                else if (hb.partType === 'canbus') a2Send();
+                else if (['pot', 'imu', 'loadcell', 'zmpt', 'ultrasonic'].includes(hb.partType)) {
+                    activeDragPart = hb.partType; canvas.style.cursor = 'ns-resize';
+                }
+                return;
+            }
+            isDraggingCamera = true;
+        });
+
+        window.addEventListener('mouseup', () => {
+            activeDragPart = null; isDraggingCamera = false; isRotatingCamera = false;
+        });
+        canvas.addEventListener('mouseleave', () => { tooltipEl.style.display = 'none'; hoveredHitbox = null; });
+        canvas.addEventListener('wheel', e => { e.preventDefault(); adjustZoom(e.deltaY < 0 ? 0.1 : -0.1); }, { passive: false });
+
+        function drawLogicSquare(pctx, x, y, isHigh) {
+            pctx.fillStyle = isHigh ? "#ff1744" : "#2979ff";
+            pctx.fillRect(x - 5, y - 5, 10, 10);
+            pctx.strokeStyle = "#111"; pctx.lineWidth = 1; pctx.strokeRect(x - 5, y - 5, 10, 10);
+        }
+        function drawProteusGround(pctx, x, y) {
+            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+            pctx.beginPath(); pctx.moveTo(x, y); pctx.lineTo(x, y + 12); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 14, y + 12); pctx.lineTo(x + 14, y + 12); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 9, y + 17); pctx.lineTo(x + 9, y + 17); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 4, y + 22); pctx.lineTo(x + 4, y + 22); pctx.stroke();
+        }
+        function drawProteusVcc(pctx, x, y, label) {
+            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+            pctx.beginPath(); pctx.moveTo(x, y); pctx.lineTo(x, y - 14); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x - 12, y - 14); pctx.lineTo(x + 12, y - 14); pctx.stroke();
+            pctx.fillStyle = "#8b0000"; pctx.font = "bold 11px Consolas, monospace"; pctx.textAlign = "center";
+            pctx.fillText(label, x, y - 19);
+        }
+        function drawProteusResistor(pctx, x1, y1, x2, y2, name, val) {
+            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+            const mid = (x1 + x2) / 2;
+            pctx.beginPath(); pctx.moveTo(x1, y1); pctx.lineTo(mid - 24, y1); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(mid + 24, y1); pctx.lineTo(x2, y1); pctx.stroke();
+            pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2;
+            pctx.beginPath(); pctx.moveTo(mid - 24, y1);
+            [-20,-12,-4,4,12,20].forEach((dx, idx) => { pctx.lineTo(mid + dx, y1 + (idx % 2 === 0 ? -7 : 7)); });
+            pctx.lineTo(mid + 24, y1); pctx.stroke();
+            pctx.fillStyle = "#00008b"; pctx.font = "bold 10.5px Consolas, monospace"; pctx.textAlign = "center";
+            pctx.fillText(`${name} ${val}`, mid, y1 - 12);
+        }
+        function drawProteusLed(pctx, x, y, color, stateVal, label) {
+            const on = stateVal > 0.05;
+            const cMap = {
+                red: { off: "#ffcdd2", on: "#ff1744" }, green: { off: "#c8e6c9", on: "#00e676" },
+                blue: { off: "#bbdefb", on: "#2979ff" }, yellow: { off: "#fff9c4", on: "#ffd600" }
+            };
+            const c = cMap[color] || cMap.red;
+            if (on) { pctx.fillStyle = c.on + "44"; pctx.beginPath(); pctx.arc(x + 12, y, 22, 0, Math.PI*2); pctx.fill(); }
+            pctx.fillStyle = on ? c.on : c.off; pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2;
+            pctx.beginPath(); pctx.moveTo(x, y - 12); pctx.lineTo(x + 22, y); pctx.lineTo(x, y + 12); pctx.closePath(); pctx.fill(); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(x + 22, y - 12); pctx.lineTo(x + 22, y + 12); pctx.stroke();
+            pctx.fillStyle = "#00008b"; pctx.font = "bold 10.5px Consolas, monospace"; pctx.textAlign = "center";
+            pctx.fillText(label, x + 11, y - 18);
+        }
+        function drawProteusModuleBox(pctx, x, y, w, h, title, sub1, sub2) {
+            pctx.fillStyle = "#fffde7"; pctx.strokeStyle = "#8b0000"; pctx.lineWidth = 2;
+            pctx.fillRect(x, y, w, h); pctx.strokeRect(x, y, w, h);
+            pctx.fillStyle = "#00008b"; pctx.font = "bold 11.5px Consolas, monospace"; pctx.textAlign = "center";
+            pctx.fillText(title, x + w/2, y + 26);
+            pctx.fillStyle = "#008000"; pctx.font = "bold 10.5px Consolas, monospace";
+            if (sub1) pctx.fillText(sub1, x + w/2, y + 48);
+            if (sub2) pctx.fillText(sub2, x + w/2, y + 66);
+        }
+
+        function renderProteusSchematic() {
+            const pCanvas = document.getElementById('proteusCanvas');
+            if (!pCanvas) return;
+            if (pCanvas.width !== pCanvas.parentElement.clientWidth) {
+                pCanvas.width = pCanvas.parentElement.clientWidth;
+                pCanvas.height = 460;
+            }
+            const pctx = pCanvas.getContext('2d');
+            const w = pCanvas.width, h = pCanvas.height;
+
+            pctx.fillStyle = "#f5f2eb";
+            pctx.fillRect(0, 0, w, h);
+            pctx.strokeStyle = "#e0dcd3";
+            pctx.lineWidth = 1;
+            for (let gx = 0; gx < w; gx += 20) {
+                pctx.beginPath(); pctx.moveTo(gx, 0); pctx.lineTo(gx, h); pctx.stroke();
+            }
+            for (let gy = 0; gy < h; gy += 20) {
+                pctx.beginPath(); pctx.moveTo(0, gy); pctx.lineTo(w, gy); pctx.stroke();
+            }
+
+            pctx.strokeStyle = "#1976d2";
+            pctx.lineWidth = 2;
+            pctx.strokeRect(12, 12, w - 24, h - 24);
+            pctx.fillStyle = "#eef2f7";
+            pctx.fillRect(w - 360, h - 54, 348, 42);
+            pctx.strokeRect(w - 360, h - 54, 348, 42);
+            pctx.fillStyle = "#0d47a1";
+            pctx.font = "bold 11px Consolas, monospace";
+            pctx.textAlign = "left";
+            pctx.fillText(`TEZTEKK ILERI-${String(activeId).padStart(2, '0')} | ${currentMcu.toUpperCase()}`, w - 350, h - 36);
+            pctx.fillStyle = "#37474f";
+            pctx.font = "10px Consolas, monospace";
+            pctx.fillText("STANDART: IEEE-315 / IEC-60617 | DURUM: CANLI", w - 350, h - 20);
+
+            const isEsp = currentMcu === 'esp32';
+            const mcuX = 55, mcuY = 60, mcuW = 205, mcuH = 315;
+            pctx.fillStyle = "#fffde7";
+            pctx.strokeStyle = "#8b0000";
+            pctx.lineWidth = 2.5;
+            pctx.fillRect(mcuX, mcuY, mcuW, mcuH);
+            pctx.strokeRect(mcuX, mcuY, mcuW, mcuH);
+            pctx.fillStyle = "#8b0000";
+            pctx.font = "bold 13px Consolas, monospace";
+            pctx.fillText("U1", mcuX, mcuY - 8);
+            pctx.fillText(isEsp ? "ESP32-WROOM-32" : "ARDUINO UNO R3", mcuX + 16, mcuY + 24);
+
+            function drawMcuPin(y, label, logicHigh) {
+                pctx.strokeStyle = "#8b0000";
+                pctx.lineWidth = 2;
+                pctx.beginPath(); pctx.moveTo(mcuX + mcuW, y); pctx.lineTo(mcuX + mcuW + 24, y); pctx.stroke();
+                pctx.fillStyle = "#111";
+                pctx.font = "bold 10.5px Consolas, monospace";
+                pctx.textAlign = "right";
+                pctx.fillText(label, mcuX + mcuW - 8, y + 4);
+                drawLogicSquare(pctx, mcuX + mcuW + 24, y, logicHigh);
+                return mcuX + mcuW + 29;
+            }
+
+            const sx = mcuX + mcuW + 29;
+            const proj = projectsData.find(x => x.id === activeId);
+
+            const px1 = drawMcuPin(125, "BUS / SENSOR IN", true);
+            const px2 = drawMcuPin(205, "CTRL / TX / PWM", true);
+            const px3 = drawMcuPin(285, "ALARM / OUT", true);
+
+            pctx.strokeStyle = "#00008b"; pctx.lineWidth = 2;
+            pctx.beginPath(); pctx.moveTo(px1, 125); pctx.lineTo(sx + 105, 125); pctx.stroke();
+            pctx.beginPath(); pctx.moveTo(px2, 205); pctx.lineTo(sx + 105, 205); pctx.stroke();
+
+            drawProteusModuleBox(pctx, sx + 105, 95, 220, 135, `U2: ${proj.boardParts[0].name.split(':')[1] || proj.title.slice(0,18)}`, proj.num, "ENDUSTRIYEL HABERLESME / KONTROL");
+            drawProteusVcc(pctx, sx + 215, 95, "+5V / +24V");
+            drawProteusGround(pctx, sx + 215, 230);
+
+            drawProteusResistor(pctx, px3, 285, sx + 185, 285, "R1", "220R");
+            drawProteusLed(pctx, sx + 185, 285, "green", 1, "D1 (DURUM)");
+            pctx.beginPath(); pctx.moveTo(sx + 207, 285); pctx.lineTo(sx + 255, 285); pctx.lineTo(sx + 255, 325); pctx.stroke();
+            drawProteusGround(pctx, sx + 255, 325);
+        }
+
+        loadProject(1);
+        renderCircuit();
+    </script>
+</body>
+</html>
