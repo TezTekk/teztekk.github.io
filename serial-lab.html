@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TezTekk | Web Serial API Canlı Donanım Konsolu & 3D STL Görüntüleyici</title>
+    <meta name="description" content="Tarayıcıdan USB ile Arduino ve ESP32 bağlayın: Canlı Seri Monitör, Gerçek Zamanlı Grafik Çizici (Plotter) ve 360° 3D STL Kasa Görüntüleyici.">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <meta property="og:title" content="TezTekk | Web Serial & 3D STL Lab">
+    <meta property="og:description" content="Tarayıcıdan gerçek Arduino/ESP32 bağlayın ve 3D STL kasa dosyalarını 360° inceleyin.">
+    <meta property="og:image" content="assets/og-card.svg">
+    <link rel="stylesheet" href="assets/teztekk-kit.css">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --bg-panel: #1c1c1c;
+            --text-white: #f5f5f5;
+            --text-gray: #a3a3a3;
+            --accent-red: #e60000;
+            --accent-green: #00c853;
+            --accent-blue: #2979ff;
+            --border-color: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background: var(--bg-dark); color: var(--text-white); line-height: 1.6; overflow-x: hidden; }
+        .top-bar { height: 4px; background: var(--accent-red); width: 100%; }
+
+        header { background: rgba(10,10,10,0.96); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+        .nav-container { max-width: 1320px; margin: 0 auto; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: 2px; color: var(--text-white); text-decoration: none; }
+        .logo span { color: var(--accent-red); }
+        .level-nav { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+        .nav-pill { color: var(--text-gray); text-decoration: none; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--border-color); padding: 0.45rem 0.9rem; border-radius: 3px; text-transform: uppercase; transition: 0.2s; }
+        .nav-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
+        .nav-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
+
+        .wrap { max-width: 1320px; margin: 0 auto; padding: 2rem; display: flex; flex-direction: column; gap: 2rem; }
+        .page-tag { display: inline-block; color: var(--accent-red); font-family: monospace; font-weight: 700; letter-spacing: 2px; font-size: 0.82rem; border-left: 3px solid var(--accent-red); padding-left: 10px; margin-bottom: 0.5rem; }
+        .page-hero h1 { font-size: 2rem; font-weight: 900; text-transform: uppercase; }
+        .page-hero h1 span { color: var(--accent-red); }
+        .page-hero p { color: var(--text-gray); margin-top: 0.4rem; max-width: 820px; }
+
+        .panel-box { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); border-radius: 4px; overflow: hidden; }
+        .panel-box.blue-top { border-top-color: var(--accent-blue); }
+        .panel-head { background: #111; padding: 0.9rem 1.4rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-family: monospace; }
+        .panel-head h2 { font-size: 1rem; text-transform: uppercase; }
+        .controls-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        .btn { background: var(--bg-panel); border: 1px solid #3c3c3c; color: var(--text-white); padding: 0.52rem 1rem; border-radius: 3px; font-family: monospace; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn:hover { border-color: var(--accent-red); color: #ff5252; }
+        .btn-red { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+        .btn-red:hover { background: #ff1a1a; color: #fff; }
+        .btn-green { background: #00c853; border-color: #00c853; color: #050505; }
+        .btn-green:hover { background: #00e676; color: #050505; }
+        select, input[type="text"] { background: #0b0b0b; border: 1px solid #363636; color: #fff; padding: 0.52rem 0.8rem; border-radius: 3px; font-family: monospace; font-size: 0.85rem; }
+        input[type="text"]:focus, select:focus { outline: none; border-color: var(--accent-red); }
+
+        .serial-grid { display: grid; grid-template-columns: 1fr 1.15fr; }
+        .serial-left { padding: 1.4rem; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 0.9rem; }
+        .serial-right { padding: 1.4rem; display: flex; flex-direction: column; gap: 0.9rem; }
+        .terminal-out { background: #05070a; border: 1px solid #222a35; border-radius: 4px; height: 270px; overflow-y: auto; padding: 0.85rem; font-family: Consolas, monospace; font-size: 0.82rem; line-height: 1.55; color: #cfd8dc; }
+        .t-rx { color: #00e676; }
+        .t-tx { color: #64b5f6; }
+        .t-sys { color: #ffab40; }
+        #plotterCanvas { width: 100%; height: 270px; display: block; background: #05080d; border: 1px solid #222a35; border-radius: 4px; }
+
+        .stl-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; }
+        #stlCanvas { width: 100%; height: 440px; display: block; cursor: grab; background: radial-gradient(circle at 50% 45%, #1d222b 0%, #0d1015 100%); }
+        #stlCanvas:active { cursor: grabbing; }
+        .stl-side { padding: 1.4rem; border-left: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 1rem; font-family: monospace; }
+        .drop-zone { border: 2px dashed #383838; background: #0c0c0c; border-radius: 4px; padding: 1.4rem 1rem; text-align: center; cursor: pointer; transition: 0.2s; font-size: 0.84rem; color: var(--text-gray); }
+        .drop-zone:hover, .drop-zone.drag { border-color: var(--accent-red); color: #fff; background: #151010; }
+        .stat-list { list-style: none; border-top: 1px solid var(--border-color); padding-top: 0.9rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.82rem; }
+        .stat-list li { display: flex; justify-content: space-between; color: var(--text-gray); }
+        .stat-list li strong { color: #fff; }
+
+        footer { border-top: 1px solid var(--border-color); background: #050505; padding: 2rem; text-align: center; color: var(--text-gray); font-size: 0.85rem; margin-top: 2rem; }
+        @media (max-width: 960px) {
+            .serial-grid, .stl-grid { grid-template-columns: 1fr; }
+            .serial-left { border-right: none; border-bottom: 1px solid var(--border-color); }
+            .stl-side { border-left: none; border-top: 1px solid var(--border-color); }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar"></div>
+
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo">TEZ<span>TEKK</span></a>
+            <div class="level-nav">
+                <a href="index.html" class="nav-pill">← Ana Sayfa</a>
+                <a href="temel-seviye.html" class="nav-pill">01 // Temel</a>
+                <a href="orta-seviye.html" class="nav-pill">02 // Orta</a>
+                <a href="ileri-seviye.html" class="nav-pill">03 // İleri</a>
+                <a href="araclar.html" class="nav-pill">⚙ Araç Kutusu</a>
+                <a href="serial-lab.html" class="nav-pill active">📡 Serial & 3D Lab</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <div class="page-hero">
+            <div class="page-tag">CANLI DONANIM LABORATUVARI // WEB SERIAL + 3D STL</div>
+            <h1>USB Seri Monitör, <span>Grafik Çizici</span> & 3D STL Önizleyici</h1>
+            <p>Chrome veya Edge üzerinden gerçek Arduino Uno / ESP32 kartınızı bağlayıp canlı veri grafiği çizin ya da kendi 3D baskı <code>.STL</code> kasa dosyalarınızı tarayıcıda 360° inceleyin.</p>
+        </div>
+
+        <!-- BÖLÜM 1: WEB SERIAL API -->
+        <section class="panel-box">
+            <div class="panel-head">
+                <h2>📡 1. Web Serial API — Canlı Seri Monitör & Plotter</h2>
+                <div class="controls-row">
+                    <select id="baudSelect">
+                        <option value="9600">9600 Baud</option>
+                        <option value="57600">57600 Baud</option>
+                        <option value="115200" selected>115200 Baud</option>
+                    </select>
+                    <button class="btn btn-red" id="btnConnect" onclick="toggleSerial()">🔌 USB Cihaz Bağla</button>
+                    <button class="btn" id="btnDemo" onclick="toggleDemo()">▶ Demo Telemetri Akışı</button>
+                    <button class="btn" onclick="exportCsv()">📄 CSV İndir</button>
+                </div>
+            </div>
+            <div class="serial-grid">
+                <div class="serial-left">
+                    <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:0.78rem;color:#a3a3a3;">
+                        <span>SERİ MONİTÖR (<strong id="serialStatus" style="color:#ffab40;">BAĞLI DEĞİL</strong>)</span>
+                        <button class="btn" style="padding:2px 8px;font-size:0.72rem;" onclick="clearSerial()">Temizle</button>
+                    </div>
+                    <div class="terminal-out" id="termOut">
+                        <div class="t-sys">[SYS] Web Serial Lab hazır. Gerçek kart takmak için "USB Cihaz Bağla" veya test için "Demo Telemetri Akışı" butonuna basın.</div>
+                    </div>
+                    <div class="controls-row">
+                        <input type="text" id="txInput" placeholder="Komut gönder (ör: 1, 0, A, B veya JSON)..." style="flex:1;" onkeydown="if(event.key==='Enter')sendTx()">
+                        <button class="btn btn-green" onclick="sendTx()">Gönder</button>
+                    </div>
+                    <div class="controls-row">
+                        <button class="btn" onclick="quickTx('1')">'1' (YAK)</button>
+                        <button class="btn" onclick="quickTx('0')">'0' (SÖNDÜR)</button>
+                        <button class="btn" onclick="quickTx('A')">'A' (KANAL 1)</button>
+                        <button class="btn" onclick="quickTx('{&quot;profil&quot;:1,&quot;key&quot;:1}')">Stream Deck JSON</button>
+                    </div>
+                </div>
+                <div class="serial-right">
+                    <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:0.78rem;color:#a3a3a3;">
+                        <span>CANLI SERIAL PLOTTER (<span style="color:#00e676;">■ CH1</span> / <span style="color:#2979ff;">■ CH2</span>)</span>
+                        <strong id="plotReadout" style="color:#00e676;">CH1: -- | CH2: --</strong>
+                    </div>
+                    <canvas id="plotterCanvas"></canvas>
+                    <div style="font-family:monospace;font-size:0.76rem;color:#8c8c8c;">
+                        Desteklenen veri formatları: Tek sayı (<code>42.5</code>), CSV (<code>180.2,178.6</code>) veya JSON (<code>{"temp":42,"rpm":165}</code>).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BÖLÜM 2: 3D STL GÖRÜNTÜLEYİCİ -->
+        <section class="panel-box blue-top">
+            <div class="panel-head">
+                <h2>🧊 2. İnteraktif 360° 3D (.STL) Kasa Görüntüleyici</h2>
+                <div class="controls-row">
+                    <button class="btn" onclick="loadBuiltInDeck()">🎛️ TezTekk Deck Kasası</button>
+                    <button class="btn" id="btnWire" onclick="toggleWireframe()">Wireframe: Kapalı</button>
+                    <button class="btn" onclick="resetStlCam()">⟲ Kamerayı Sıfırla</button>
+                </div>
+            </div>
+            <div class="stl-grid">
+                <canvas id="stlCanvas"></canvas>
+                <div class="stl-side">
+                    <div class="drop-zone" id="dropZone" onclick="document.getElementById('stlFileInput').click()">
+                        <strong>📁 .STL Dosyası Yükle</strong><br>
+                        <span style="font-size:0.76rem;">Tıklayın veya bilgisayarınızdan Binary/ASCII .stl dosyasını buraya sürükleyin</span>
+                        <input type="file" id="stlFileInput" accept=".stl" style="display:none;" onchange="handleStlFile(this.files[0])">
+                    </div>
+                    <ul class="stat-list">
+                        <li><span>Aktif Model:</span><strong id="stlName">TezTekk_StreamDeck_v1.stl</strong></li>
+                        <li><span>Üçgen (Facet):</span><strong id="stlTris">0</strong></li>
+                        <li><span>Genişlik (X):</span><strong id="stlX">-- mm</strong></li>
+                        <li><span>Derinlik (Y):</span><strong id="stlY">-- mm</strong></li>
+                        <li><span>Yükseklik (Z):</span><strong id="stlZ">-- mm</strong></li>
+                    </ul>
+                    <div style="font-size:0.76rem;color:#a3a3a3;border-top:1px solid #262626;padding-top:0.8rem;">
+                        🖱️ Sol Tık Sürükle: 360° Döndür<br>
+                        🖱️ Tekerlek: Yakınlaştır / Uzaklaştır<br>
+                        ✅ Binary ve ASCII STL tam destekli (Çevrimdışı çalışır)
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        © 2026 TezTekk // Web Serial API & 3D STL Mühendislik Laboratuvarı
+    </footer>
+
+    <script>
+        // ========= 1. WEB SERIAL API & PLOTTER =========
+        let serialPort = null, serialReader = null, serialWriter = null, readableClosed = null, writableClosed = null, demoTimer = null;
+        const plotData1 = [], plotData2 = [], csvRows = ['Timestamp,CH1,CH2,Raw'];
+        const termOut = document.getElementById('termOut');
+
+        function appendTerm(text, cls = 't-rx') {
+            const d = document.createElement('div');
+            d.className = cls;
+            const ts = new Date().toLocaleTimeString('tr-TR');
+            d.textContent = `[${ts}] ${text}`;
+            termOut.appendChild(d);
+            if (termOut.children.length > 200) termOut.removeChild(termOut.firstChild);
+            termOut.scrollTop = termOut.scrollHeight;
+        }
+        function clearSerial() { termOut.innerHTML = ''; plotData1.length = 0; plotData2.length = 0; }
+
+        function parseLineNumbers(line) {
+            const nums = line.match(/-?\d+(\.\d+)?/g);
+            if (!nums || !nums.length) return;
+            const v1 = parseFloat(nums[0]);
+            const v2 = nums.length > 1 ? parseFloat(nums[1]) : null;
+            plotData1.push(v1);
+            if (plotData1.length > 100) plotData1.shift();
+            if (v2 !== null) {
+                plotData2.push(v2);
+                if (plotData2.length > 100) plotData2.shift();
+            }
+            csvRows.push(`${new Date().toISOString()},${v1},${v2 ?? ''},"${line.replace(/"/g, '""')}"`);
+            document.getElementById('plotReadout').textContent = `CH1: ${v1.toFixed(1)} | CH2: ${v2 !== null ? v2.toFixed(1) : '--'}`;
+        }
+
+        async function toggleSerial() {
+            if (serialPort) {
+                try {
+                    if (serialReader) { await serialReader.cancel(); serialReader = null; }
+                    if (readableClosed) { await readableClosed.catch(() => {}); readableClosed = null; }
+                    if (serialWriter) { await serialWriter.close(); serialWriter = null; }
+                    if (writableClosed) { await writableClosed.catch(() => {}); writableClosed = null; }
+                    await serialPort.close();
+                } catch {}
+                serialPort = null;
+                document.getElementById('btnConnect').textContent = '🔌 USB Cihaz Bağla';
+                document.getElementById('serialStatus').textContent = 'BAĞLANTI KESİLDİ';
+                document.getElementById('serialStatus').style.color = '#ffab40';
+                appendTerm('USB Seri bağlantısı kapatıldı.', 't-sys');
+                return;
+            }
+            if (!('serial' in navigator)) {
+                appendTerm('Tarayıcınız Web Serial API desteklemiyor. Chrome veya Edge kullanın (veya Demo Telemetri butonunu deneyin).', 't-sys');
+                return;
+            }
+            try {
+                const baud = parseInt(document.getElementById('baudSelect').value, 10);
+                serialPort = await navigator.serial.requestPort();
+                await serialPort.open({ baudRate: baud });
+                document.getElementById('btnConnect').textContent = '⛔ Bağlantıyı Kes';
+                document.getElementById('serialStatus').textContent = `BAĞLI (${baud} BAUD)`;
+                document.getElementById('serialStatus').style.color = '#00e676';
+                appendTerm(`USB Seri Port açıldı (${baud} baud).`, 't-sys');
+
+                const encoder = new TextEncoderStream();
+                writableClosed = encoder.readable.pipeTo(serialPort.writable);
+                serialWriter = encoder.writable.getWriter();
+
+                const decoder = new TextDecoderStream();
+                readableClosed = serialPort.readable.pipeTo(decoder.writable);
+                serialReader = decoder.readable.getReader();
+
+                let buf = '';
+                while (serialReader) {
+                    const { value, done } = await serialReader.read();
+                    if (done) break;
+                    buf += value;
+                    const lines = buf.split(/\r?\n/);
+                    buf = lines.pop();
+                    lines.forEach(l => {
+                        if (l.trim()) { appendTerm('RX < ' + l.trim(), 't-rx'); parseLineNumbers(l.trim()); }
+                    });
+                }
+            } catch (e) {
+                if (serialPort) appendTerm('Bağlantı iptal edildi veya hata: ' + e.message, 't-sys');
+                serialPort = null;
+            }
+        }
+
+        async function sendTx() {
+            const inp = document.getElementById('txInput');
+            const msg = inp.value.trim();
+            if (!msg) return;
+            inp.value = '';
+            await quickTx(msg);
+        }
+        async function quickTx(msg) {
+            appendTerm('TX > ' + msg, 't-tx');
+            if (serialWriter) {
+                try { await serialWriter.write(msg + '\n'); } catch (e) { appendTerm('Gönderim hatası: ' + e.message, 't-sys'); }
+            } else {
+                appendTerm('RX < [SIM ACK] Komut alındı: ' + msg, 't-rx');
+            }
+        }
+
+        let demoStep = 0;
+        function toggleDemo() {
+            const btn = document.getElementById('btnDemo');
+            if (demoTimer) {
+                clearInterval(demoTimer); demoTimer = null;
+                btn.textContent = '▶ Demo Telemetri Akışı'; btn.classList.remove('btn-green');
+                document.getElementById('serialStatus').textContent = 'DEMO DURDURULDU';
+                return;
+            }
+            btn.textContent = '⏹ Demo Durdur'; btn.classList.add('btn-green');
+            document.getElementById('serialStatus').textContent = 'DEMO AKIŞI AKTİF';
+            document.getElementById('serialStatus').style.color = '#00e676';
+            demoTimer = setInterval(() => {
+                demoStep += 0.25;
+                const sp = 180;
+                const pv = 180 - 38 * Math.exp(-demoStep * 0.08) + Math.sin(demoStep) * 3.5;
+                const line = `{"setpoint":${sp.toFixed(1)},"temp":${pv.toFixed(1)}}`;
+                appendTerm('RX < ' + line, 't-rx');
+                parseLineNumbers(`${sp.toFixed(1)},${pv.toFixed(1)}`);
+            }, 220);
+        }
+
+        function exportCsv() {
+            const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'TezTekk_Serial_Log.csv'; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 500);
+        }
+
+        function renderPlotter() {
+            const c = document.getElementById('plotterCanvas');
+            const cssW = Math.max(260, c.parentElement.clientWidth - 2);
+            const cssH = 270;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (c.width !== Math.round(cssW * dpr) || c.height !== Math.round(cssH * dpr)) {
+                c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
+            }
+            const g = c.getContext('2d');
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+            g.fillStyle = '#05080d'; g.fillRect(0, 0, cssW, cssH);
+            g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 1;
+            for (let x = 0; x < cssW; x += 36) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, cssH); g.stroke(); }
+            for (let y = 0; y < cssH; y += 34) { g.beginPath(); g.moveTo(0, y); g.lineTo(cssW, y); g.stroke(); }
+
+            const all = [...plotData1, ...plotData2];
+            if (all.length > 1) {
+                let minV = Math.min(...all), maxV = Math.max(...all);
+                if (maxV - minV < 1) { minV -= 5; maxV += 5; }
+                const pad = (maxV - minV) * 0.15;
+                minV -= pad; maxV += pad;
+
+                const drawSeries = (arr, col) => {
+                    if (arr.length < 2) return;
+                    g.strokeStyle = col; g.lineWidth = 2.2; g.beginPath();
+                    arr.forEach((v, i) => {
+                        const x = (i / Math.max(1, arr.length - 1)) * (cssW - 20) + 10;
+                        const y = cssH - 18 - ((v - minV) / (maxV - minV)) * (cssH - 36);
+                        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+                    });
+                    g.stroke();
+                };
+                drawSeries(plotData1, '#00e676');
+                drawSeries(plotData2, '#2979ff');
+                g.fillStyle = '#8c9eb5'; g.font = '10px Consolas, monospace';
+                g.fillText(`MAX: ${maxV.toFixed(1)}`, 10, 14);
+                g.fillText(`MIN: ${minV.toFixed(1)}`, 10, cssH - 6);
+            } else {
+                g.fillStyle = '#546e7a'; g.font = '12px Consolas, monospace'; g.textAlign = 'center';
+                g.fillText('Veri bekleniyor... (USB bağlayın veya Demo Akışı başlatın)', cssW / 2, cssH / 2);
+                g.textAlign = 'left';
+            }
+            requestAnimationFrame(renderPlotter);
+        }
+        renderPlotter();
+
+        // ========= 2. SAF CANVAS 3D STL GÖRÜNTÜLEYİCİ (BINARY + ASCII) =========
+        const stlCanvas = document.getElementById('stlCanvas');
+        const sctx = stlCanvas.getContext('2d');
+        let stlTris = [];
+        let stlYaw = 0.55, stlPitch = 0.52, stlZoom = 1.0, stlWire = false;
+        let stlDrag = false, stlLX = 0, stlLY = 0, stlScaleNorm = 1, stlCenter = [0, 0, 0];
+
+        function addBoxTriangles(arr, x0, y0, z0, x1, y1, z1, colTint = 0) {
+            const p = [
+                [x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],
+                [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]
+            ];
+            const quads = [
+                [4,5,6,7], [0,3,2,1], [0,1,5,4], [2,3,7,6], [1,2,6,5], [3,0,4,7]
+            ];
+            quads.forEach(([a,b,c,d]) => {
+                arr.push({ v: [p[a], p[b], p[c]], tint: colTint });
+                arr.push({ v: [p[a], p[c], p[d]], tint: colTint });
+            });
+        }
+
+        function setStlMesh(tris, name) {
+            stlTris = tris;
+            let minX=1e9, minY=1e9, minZ=1e9, maxX=-1e9, maxY=-1e9, maxZ=-1e9;
+            tris.forEach(t => t.v.forEach(p => {
+                if (p[0]<minX) minX=p[0]; if (p[0]>maxX) maxX=p[0];
+                if (p[1]<minY) minY=p[1]; if (p[1]>maxY) maxY=p[1];
+                if (p[2]<minZ) minZ=p[2]; if (p[2]>maxZ) maxZ=p[2];
+            }));
+            const dx = maxX - minX, dy = maxY - minY, dz = maxZ - minZ;
+            stlCenter = [(minX+maxX)/2, (minY+maxY)/2, (minZ+maxZ)/2];
+            stlScaleNorm = 240 / Math.max(1, Math.max(dx, dy, dz));
+            document.getElementById('stlName').textContent = name;
+            document.getElementById('stlTris').textContent = tris.length.toLocaleString('tr-TR');
+            document.getElementById('stlX').textContent = dx.toFixed(1) + ' mm';
+            document.getElementById('stlY').textContent = dy.toFixed(1) + ' mm';
+            document.getElementById('stlZ').textContent = dz.toFixed(1) + ' mm';
+        }
+
+        function loadBuiltInDeck() {
+            const t = [];
+            // TezTekk Custom Stream Deck Ana Kasa (145 x 95 x 34 mm)
+            addBoxTriangles(t, 0, 0, 0, 145, 95, 22, 0);
+            // Eğimli üst çerçeve bloğu
+            addBoxTriangles(t, 4, 4, 22, 141, 91, 28, 0);
+            // 2.8" TFT Ekran Çerçevesi (Üst Sol)
+            addBoxTriangles(t, 10, 48, 28, 102, 86, 31, 1);
+            // 3x Mekanik Klavye Tuşu
+            addBoxTriangles(t, 14, 24, 28, 36, 42, 36, 2);
+            addBoxTriangles(t, 44, 24, 28, 66, 42, 36, 2);
+            addBoxTriangles(t, 74, 24, 28, 96, 42, 36, 2);
+            // 3x Tuş Altı Mini OLED
+            addBoxTriangles(t, 14, 10, 28, 36, 20, 30, 1);
+            addBoxTriangles(t, 44, 10, 28, 66, 20, 30, 1);
+            addBoxTriangles(t, 74, 10, 28, 96, 20, 30, 1);
+            // Sağ Döner Enkoder Kulesi + RGB Bar
+            addBoxTriangles(t, 112, 52, 28, 134, 74, 40, 3);
+            addBoxTriangles(t, 110, 12, 28, 136, 24, 31, 2);
+            setStlMesh(t, 'TezTekk_StreamDeck_v1.stl');
+        }
+
+        function parseStlBuffer(buf, filename) {
+            const view = new DataView(buf);
+            const isBinary = buf.byteLength >= 84 && (84 + view.getUint32(80, true) * 50 === buf.byteLength);
+            const tris = [];
+            if (isBinary) {
+                const count = Math.min(view.getUint32(80, true), 45000);
+                let off = 84;
+                for (let i = 0; i < count; i++) {
+                    off += 12; // normal
+                    const v1 = [view.getFloat32(off, true), view.getFloat32(off+4, true), view.getFloat32(off+8, true)]; off += 12;
+                    const v2 = [view.getFloat32(off, true), view.getFloat32(off+4, true), view.getFloat32(off+8, true)]; off += 12;
+                    const v3 = [view.getFloat32(off, true), view.getFloat32(off+4, true), view.getFloat32(off+8, true)]; off += 12;
+                    off += 2;
+                    tris.push({ v: [v1, v2, v3], tint: 0 });
+                }
+            } else {
+                const txt = new TextDecoder().decode(buf);
+                const matches = [...txt.matchAll(/vertex\s+([\d.eE+-]+)\s+([\d.eE+-]+)\s+([\d.eE+-]+)/g)];
+                for (let i = 0; i + 2 < matches.length && tris.length < 45000; i += 3) {
+                    tris.push({
+                        v: [
+                            [+matches[i][1], +matches[i][2], +matches[i][3]],
+                            [+matches[i+1][1], +matches[i+1][2], +matches[i+1][3]],
+                            [+matches[i+2][1], +matches[i+2][2], +matches[i+2][3]]
+                        ],
+                        tint: 0
+                    });
+                }
+            }
+            if (tris.length) setStlMesh(tris, filename);
+        }
+
+        function handleStlFile(file) {
+            if (!file) return;
+            const fr = new FileReader();
+            fr.onload = () => parseStlBuffer(fr.result, file.name);
+            fr.readAsArrayBuffer(file);
+        }
+        function toggleWireframe() {
+            stlWire = !stlWire;
+            document.getElementById('btnWire').textContent = `Wireframe: ${stlWire ? 'Açık' : 'Kapalı'}`;
+        }
+        function resetStlCam() { stlYaw = 0.55; stlPitch = 0.52; stlZoom = 1.0; }
+
+        const dz = document.getElementById('dropZone');
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+        dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); if (e.dataTransfer.files[0]) handleStlFile(e.dataTransfer.files[0]); });
+
+        stlCanvas.addEventListener('mousedown', e => { stlDrag = true; stlLX = e.clientX; stlLY = e.clientY; });
+        window.addEventListener('mouseup', () => stlDrag = false);
+        window.addEventListener('mousemove', e => {
+            if (!stlDrag) return;
+            stlYaw += (e.clientX - stlLX) * 0.01;
+            stlPitch = Math.max(-1.4, Math.min(1.4, stlPitch + (e.clientY - stlLY) * 0.01));
+            stlLX = e.clientX; stlLY = e.clientY;
+        });
+        stlCanvas.addEventListener('wheel', e => { e.preventDefault(); stlZoom = Math.max(0.45, Math.min(2.6, stlZoom + (e.deltaY < 0 ? 0.1 : -0.1))); }, { passive: false });
+
+        function renderStl() {
+            const cssW = Math.max(300, stlCanvas.parentElement.clientWidth);
+            const cssH = 440;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (stlCanvas.width !== Math.round(cssW * dpr) || stlCanvas.height !== Math.round(cssH * dpr)) {
+                stlCanvas.width = Math.round(cssW * dpr); stlCanvas.height = Math.round(cssH * dpr);
+            }
+            sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            sctx.clearRect(0, 0, cssW, cssH);
+
+            if (!stlDrag) stlYaw += 0.004;
+
+            const cy = Math.cos(stlYaw), sy = Math.sin(stlYaw);
+            const cp = Math.cos(stlPitch), sp = Math.sin(stlPitch);
+            const sc = stlScaleNorm * stlZoom;
+
+            const proj = [];
+            for (let i = 0; i < stlTris.length; i++) {
+                const tr = stlTris[i];
+                const pts = tr.v.map(p => {
+                    const x0 = p[0] - stlCenter[0], y0 = p[1] - stlCenter[1], z0 = p[2] - stlCenter[2];
+                    const x1 = x0 * cy - y0 * sy;
+                    const y1 = x0 * sy + y0 * cy;
+                    const y2 = y1 * cp - z0 * sp;
+                    const z2 = y1 * sp + z0 * cp;
+                    return [cssW / 2 + x1 * sc, cssH / 2 - z2 * sc, y2, x1, z2];
+                });
+                // Gerçek 3B yüzey normali (zoom'dan bağımsız Lambert gölgelendirme)
+                const ux = pts[1][3] - pts[0][3], uy = pts[1][4] - pts[0][4], uz = pts[1][2] - pts[0][2];
+                const vx = pts[2][3] - pts[0][3], vy = pts[2][4] - pts[0][4], vz = pts[2][2] - pts[0][2];
+                const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+                const len = Math.hypot(nx, ny, nz) || 1;
+                const shade = Math.max(0.28, Math.min(1, Math.abs((nx * 0.35 + ny * 0.65 - nz * 0.68) / len)));
+                proj.push({ pts, d: (pts[0][2] + pts[1][2] + pts[2][2]) / 3, shade, tint: tr.tint });
+            }
+            // Painter's Algorithm: uzak (büyük y2) arkada, yakın (küçük y2) önde çizilir
+            proj.sort((a, b) => b.d - a.d);
+
+            proj.forEach(f => {
+                sctx.beginPath();
+                sctx.moveTo(f.pts[0][0], f.pts[0][1]);
+                sctx.lineTo(f.pts[1][0], f.pts[1][1]);
+                sctx.lineTo(f.pts[2][0], f.pts[2][1]);
+                sctx.closePath();
+                if (!stlWire) {
+                    const s = f.shade;
+                    if (f.tint === 1) sctx.fillStyle = `rgb(${Math.round(25*s)},${Math.round(125*s)},${Math.round(235*s)})`;
+                    else if (f.tint === 2) sctx.fillStyle = `rgb(${Math.round(225*s)},${Math.round(25*s)},${Math.round(25*s)})`;
+                    else if (f.tint === 3) sctx.fillStyle = `rgb(${Math.round(215*s)},${Math.round(220*s)},${Math.round(225*s)})`;
+                    else sctx.fillStyle = `rgb(${Math.round(62*s)},${Math.round(68*s)},${Math.round(78*s)})`;
+                    sctx.fill();
+                }
+                sctx.strokeStyle = stlWire ? '#00e676' : 'rgba(255,255,255,0.12)';
+                sctx.lineWidth = stlWire ? 0.9 : 0.6;
+                sctx.stroke();
+            });
+
+            requestAnimationFrame(renderStl);
+        }
+
+        loadBuiltInDeck();
+        renderStl();
+    </script>
+    <script src="assets/teztekk-kit.js"></script>
+</body>
+</html>

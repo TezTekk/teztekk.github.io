@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TezTekk | Mühendislik Araç Kutusu (6 Canlı Otomasyon & Elektronik Hesaplayıcı)</title>
+    <meta name="description" content="Direnç renk kodu, LED Ohm, Arduino/ESP32 gerilim bölücü ADC, Step motor steps/mm, Pnömatik piston kuvveti ve kablo kesiti hesaplayıcıları.">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <meta property="og:title" content="TezTekk | Mühendislik Araç Kutusu">
+    <meta property="og:description" content="Elektronik ve endüstriyel otomasyon için 6 canlı mühendislik hesaplayıcısı.">
+    <meta property="og:image" content="assets/og-card.svg">
+    <link rel="stylesheet" href="assets/teztekk-kit.css">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --bg-panel: #1c1c1c;
+            --text-white: #f5f5f5;
+            --text-gray: #a3a3a3;
+            --accent-red: #e60000;
+            --accent-green: #00c853;
+            --accent-blue: #2979ff;
+            --border-color: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background: var(--bg-dark); color: var(--text-white); line-height: 1.6; overflow-x: hidden; }
+        .top-bar { height: 4px; background: var(--accent-red); width: 100%; }
+
+        header { background: rgba(10,10,10,0.96); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+        .nav-container { max-width: 1320px; margin: 0 auto; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: 2px; color: var(--text-white); text-decoration: none; }
+        .logo span { color: var(--accent-red); }
+        .level-nav { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+        .nav-pill { color: var(--text-gray); text-decoration: none; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--border-color); padding: 0.45rem 0.9rem; border-radius: 3px; text-transform: uppercase; transition: 0.2s; }
+        .nav-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
+        .nav-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
+
+        .page-hero { max-width: 1320px; margin: 0 auto; padding: 2.4rem 2rem 1.4rem; }
+        .page-tag { display: inline-block; color: var(--accent-red); font-family: monospace; font-weight: 700; letter-spacing: 2px; font-size: 0.82rem; border-left: 3px solid var(--accent-red); padding-left: 10px; margin-bottom: 0.6rem; }
+        .page-hero h1 { font-size: 2.1rem; font-weight: 900; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .page-hero h1 span { color: var(--accent-red); }
+        .page-hero p { color: var(--text-gray); max-width: 780px; }
+
+        .tools-grid { max-width: 1320px; margin: 0 auto 4rem; padding: 0 2rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6rem; }
+        .tool-card { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
+        .tool-card.green-top { border-top-color: var(--accent-green); }
+        .tool-card.blue-top { border-top-color: var(--accent-blue); }
+        .tool-head { background: #111; padding: 1rem 1.4rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .tool-head h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .tool-code { font-family: monospace; font-size: 0.78rem; color: var(--accent-red); font-weight: bold; }
+        .tool-body { padding: 1.4rem; display: flex; flex-direction: column; gap: 1rem; flex: 1; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
+        .field { display: flex; flex-direction: column; gap: 0.35rem; }
+        .field label { font-family: monospace; font-size: 0.76rem; color: var(--text-gray); text-transform: uppercase; }
+        .field input, .field select {
+            background: #0b0b0b; border: 1px solid #333; color: var(--text-white);
+            padding: 0.58rem 0.75rem; border-radius: 3px; font-family: monospace; font-size: 0.9rem; font-weight: 700;
+        }
+        .field input:focus, .field select:focus { outline: none; border-color: var(--accent-red); }
+
+        .result-box { background: #090c10; border: 1px solid #25303e; border-left: 3px solid var(--accent-green); padding: 1rem 1.1rem; border-radius: 3px; font-family: monospace; margin-top: auto; }
+        .result-main { font-size: 1.25rem; font-weight: 800; color: #00e676; margin-bottom: 0.3rem; }
+        .result-sub { font-size: 0.82rem; color: #cfd8dc; line-height: 1.55; }
+        .warn-text { color: #ff5252; font-weight: 700; }
+
+        .resistor-svg-wrap { background: #0b0b0b; border: 1px solid #242424; border-radius: 4px; padding: 0.6rem; display: flex; justify-content: center; }
+
+        footer { border-top: 1px solid var(--border-color); background: #050505; padding: 2rem; text-align: center; color: var(--text-gray); font-size: 0.85rem; }
+        @media (max-width: 960px) { .tools-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="top-bar"></div>
+
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo">TEZ<span>TEKK</span></a>
+            <div class="level-nav">
+                <a href="index.html" class="nav-pill">← Ana Sayfa</a>
+                <a href="temel-seviye.html" class="nav-pill">01 // Temel</a>
+                <a href="orta-seviye.html" class="nav-pill">02 // Orta</a>
+                <a href="ileri-seviye.html" class="nav-pill">03 // İleri</a>
+                <a href="araclar.html" class="nav-pill active">⚙ Araç Kutusu</a>
+                <a href="serial-lab.html" class="nav-pill">📡 Serial & 3D Lab</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-hero">
+        <div class="page-tag">MÜHENDİSLİK ARAÇ KUTUSU // ANLIK HESAPLAMA</div>
+        <h1>Elektronik & Otomasyon <span>Hesaplayıcıları</span></h1>
+        <p>Saha uygulamalarında, devre tasarımında ve CNC/pnömatik mekanizma boyutlandırmasında en sık ihtiyaç duyulan 6 mühendislik hesabı tek sayfada.</p>
+    </div>
+
+    <main class="tools-grid">
+        <!-- 1. DİRENÇ RENK KODU -->
+        <section class="tool-card">
+            <div class="tool-head">
+                <h2>1. Direnç Renk Kodu (4 Bant)</h2>
+                <span class="tool-code">OHM // IEC-60062</span>
+            </div>
+            <div class="tool-body">
+                <div class="resistor-svg-wrap">
+                    <svg id="resSvg" width="320" height="72" viewBox="0 0 320 72">
+                        <line x1="10" y1="36" x2="65" y2="36" stroke="#b0bec5" stroke-width="5"/>
+                        <line x1="255" y1="36" x2="310" y2="36" stroke="#b0bec5" stroke-width="5"/>
+                        <rect x="65" y="14" width="190" height="44" rx="14" fill="#e6c280" stroke="#8d6e63" stroke-width="2"/>
+                        <rect id="b1" x="95" y="14" width="16" height="44" fill="#d50000"/>
+                        <rect id="b2" x="130" y="14" width="16" height="44" fill="#d50000"/>
+                        <rect id="b3" x="165" y="14" width="16" height="44" fill="#795548"/>
+                        <rect id="b4" x="215" y="14" width="16" height="44" fill="#ffd600"/>
+                    </svg>
+                </div>
+                <div class="form-grid">
+                    <div class="field"><label>1. Bant</label><select id="rB1" onchange="calcResistor()"></select></div>
+                    <div class="field"><label>2. Bant</label><select id="rB2" onchange="calcResistor()"></select></div>
+                    <div class="field"><label>Çarpan (3. Bant)</label><select id="rMul" onchange="calcResistor()"></select></div>
+                    <div class="field"><label>Tolerans (4. Bant)</label><select id="rTol" onchange="calcResistor()"></select></div>
+                </div>
+                <div class="result-box">
+                    <div class="result-main" id="resOut">220 Ω ±5%</div>
+                    <div class="result-sub" id="resRange">Aralık: 209 Ω – 231 Ω</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. LED DİRENÇ & GÜÇ -->
+        <section class="tool-card green-top">
+            <div class="tool-head">
+                <h2>2. LED Akım Sınırlama Direnci</h2>
+                <span class="tool-code">V = I × R</span>
+            </div>
+            <div class="tool-body">
+                <div class="form-grid">
+                    <div class="field"><label>Kaynak Gerilimi (V)</label><input type="number" id="ledVs" value="5" step="0.1" oninput="calcLed()"></div>
+                    <div class="field"><label>LED Rengi (Vf)</label>
+                        <select id="ledVf" onchange="calcLed()">
+                            <option value="2.0" selected>Kırmızı (2.0V)</option>
+                            <option value="2.1">Sarı / Turuncu (2.1V)</option>
+                            <option value="2.2">Yeşil Standart (2.2V)</option>
+                            <option value="3.2">Mavi / Beyaz (3.2V)</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>LED Akımı (mA)</label><input type="number" id="ledMa" value="15" step="1" oninput="calcLed()"></div>
+                    <div class="field"><label>Seri LED Adedi</label><input type="number" id="ledQty" value="1" min="1" max="10" oninput="calcLed()"></div>
+                </div>
+                <div class="result-box">
+                    <div class="result-main" id="ledOut">Önerilen: 220 Ω (1/4W)</div>
+                    <div class="result-sub" id="ledSub">Hesaplanan: 200 Ω | Direnç Gücü: 45 mW</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. GERİLİM BÖLÜCÜ & ADC -->
+        <section class="tool-card blue-top">
+            <div class="tool-head">
+                <h2>3. Gerilim Bölücü & Arduino/ESP32 ADC</h2>
+                <span class="tool-code">10-BIT vs 12-BIT</span>
+            </div>
+            <div class="tool-body">
+                <div class="form-grid">
+                    <div class="field"><label>Giriş Gerilimi Vin (V)</label><input type="number" id="vdVin" value="12" step="0.1" oninput="calcDiv()"></div>
+                    <div class="field"><label>Üst Direnç R1 (kΩ)</label><input type="number" id="vdR1" value="30" step="0.1" oninput="calcDiv()"></div>
+                    <div class="field"><label>Alt Direnç R2 (kΩ)</label><input type="number" id="vdR2" value="10" step="0.1" oninput="calcDiv()"></div>
+                    <div class="field"><label>Hedef Kart</label>
+                        <select id="vdMcu" onchange="calcDiv()">
+                            <option value="esp32" selected>ESP32 (3.3V / 12-bit)</option>
+                            <option value="uno">Arduino Uno (5.0V / 10-bit)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="result-box">
+                    <div class="result-main" id="vdOut">Vout = 3.00 V</div>
+                    <div class="result-sub" id="vdSub">ESP32 ADC: 3723 / 4095 | Akım: 0.30 mA — Güvenli ✓</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. STEP MOTOR & CNC ADIM/MM -->
+        <section class="tool-card">
+            <div class="tool-head">
+                <h2>4. Step Motor & CNC (Steps / mm)</h2>
+                <span class="tool-code">NEMA-17 // A4988</span>
+            </div>
+            <div class="tool-body">
+                <div class="form-grid">
+                    <div class="field"><label>Motor Adım Açısı</label>
+                        <select id="stAngle" onchange="calcStep()">
+                            <option value="200" selected>1.8° (200 adım/tur)</option>
+                            <option value="400">0.9° (400 adım/tur)</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>Mikro-Adım (Driver)</label>
+                        <select id="stMicro" onchange="calcStep()">
+                            <option value="1">1/1 Tam Adım</option>
+                            <option value="4">1/4 Adım</option>
+                            <option value="8">1/8 Adım</option>
+                            <option value="16" selected>1/16 (A4988/TMC)</option>
+                            <option value="32">1/32 (DRV8825)</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>Aktarma Tipi</label>
+                        <select id="stMech" onchange="calcStep()">
+                            <option value="gt2" selected>GT2 Kayış (2mm hatve × 20 diş)</option>
+                            <option value="tr8">TR8×8 Vidalı Mil (8mm/tur)</option>
+                            <option value="tr8_2">TR8×2 Vidalı Mil (2mm/tur)</option>
+                            <option value="sfu1605">SFU1605 Bilyalı Vida (5mm/tur)</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>Hedef Hareket (mm)</label><input type="number" id="stDist" value="50" step="1" oninput="calcStep()"></div>
+                </div>
+                <div class="result-box">
+                    <div class="result-main" id="stOut">80.00 adım / mm</div>
+                    <div class="result-sub" id="stSub">50 mm için: 4000 darbe | Çözünürlük: 12.5 µm</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. PNÖMATİK PİSTON KUVVETİ -->
+        <section class="tool-card green-top">
+            <div class="tool-head">
+                <h2>5. Pnömatik Piston Kuvveti (5/2 Valf)</h2>
+                <span class="tool-code">F = P × A</span>
+            </div>
+            <div class="tool-body">
+                <div class="form-grid">
+                    <div class="field"><label>Piston Çapı D (mm)</label><input type="number" id="pnD" value="32" min="8" max="250" oninput="calcPneu()"></div>
+                    <div class="field"><label>Mil Çapı d (mm)</label><input type="number" id="pnRod" value="12" min="4" max="100" oninput="calcPneu()"></div>
+                    <div class="field"><label>Hava Basıncı (Bar)</label><input type="number" id="pnBar" value="6" step="0.5" min="1" max="12" oninput="calcPneu()"></div>
+                    <div class="field"><label>Mekanik Verim (%)</label><input type="number" id="pnEff" value="85" min="50" max="100" oninput="calcPneu()"></div>
+                </div>
+                <div class="result-box">
+                    <div class="result-main" id="pnOut">İtme: 410 N (41.8 kgf)</div>
+                    <div class="result-sub" id="pnSub">Çekme: 352 N (35.9 kgf) | Piston Alanı: 8.04 cm²</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. KABLO KESİTİ & GERİLİM DÜŞÜMÜ -->
+        <section class="tool-card blue-top">
+            <div class="tool-head">
+                <h2>6. Kablo Kesiti & Gerilim Düşümü</h2>
+                <span class="tool-code">DC 12V/24V // Cu</span>
+            </div>
+            <div class="tool-body">
+                <div class="form-grid">
+                    <div class="field"><label>Hat Gerilimi (V DC)</label><input type="number" id="cbV" value="24" step="1" oninput="calcCable()"></div>
+                    <div class="field"><label>Yük Akımı (A)</label><input type="number" id="cbI" value="5" step="0.5" oninput="calcCable()"></div>
+                    <div class="field"><label>Tek Yön Mesafe (m)</label><input type="number" id="cbL" value="15" step="1" oninput="calcCable()"></div>
+                    <div class="field"><label>Kablo Kesiti (mm²)</label>
+                        <select id="cbS" onchange="calcCable()">
+                            <option value="0.5">0.50 mm²</option>
+                            <option value="0.75">0.75 mm²</option>
+                            <option value="1.0">1.00 mm²</option>
+                            <option value="1.5" selected>1.50 mm²</option>
+                            <option value="2.5">2.50 mm²</option>
+                            <option value="4.0">4.00 mm²</option>
+                            <option value="6.0">6.00 mm²</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="result-box">
+                    <div class="result-main" id="cbOut">Düşüm: 1.75 V (%7.3)</div>
+                    <div class="result-sub" id="cbSub">Yük Ucu: 22.25 V | Önerilen Min Kesit (%3): 4.00 mm²</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        © 2026 TezTekk // Mühendislik Araç Kutusu — Endüstriyel Otomasyon & Gömülü Sistemler
+    </footer>
+
+    <script>
+        const COLORS = [
+            { name: 'Siyah (0)', val: 0, hex: '#111111' },
+            { name: 'Kahverengi (1)', val: 1, hex: '#795548' },
+            { name: 'Kırmızı (2)', val: 2, hex: '#d50000' },
+            { name: 'Turuncu (3)', val: 3, hex: '#ff6f00' },
+            { name: 'Sarı (4)', val: 4, hex: '#ffd600' },
+            { name: 'Yeşil (5)', val: 5, hex: '#00c853' },
+            { name: 'Mavi (6)', val: 6, hex: '#2962ff' },
+            { name: 'Mor (7)', val: 7, hex: '#8e24aa' },
+            { name: 'Gri (8)', val: 8, hex: '#757575' },
+            { name: 'Beyaz (9)', val: 9, hex: '#f5f5f5' }
+        ];
+        const MULTS = [
+            { name: 'Siyah (×1Ω)', mul: 1, hex: '#111111' },
+            { name: 'Kahverengi (×10Ω)', mul: 10, hex: '#795548' },
+            { name: 'Kırmızı (×100Ω)', mul: 100, hex: '#d50000' },
+            { name: 'Turuncu (×1kΩ)', mul: 1e3, hex: '#ff6f00' },
+            { name: 'Sarı (×10kΩ)', mul: 1e4, hex: '#ffd600' },
+            { name: 'Yeşil (×100kΩ)', mul: 1e5, hex: '#00c853' },
+            { name: 'Mavi (×1MΩ)', mul: 1e6, hex: '#2962ff' }
+        ];
+        const TOLS = [
+            { name: 'Altın (±5%)', tol: 5, hex: '#ffd600' },
+            { name: 'Gümüş (±10%)', tol: 10, hex: '#b0bec5' },
+            { name: 'Kahverengi (±1%)', tol: 1, hex: '#795548' },
+            { name: 'Kırmızı (±2%)', tol: 2, hex: '#d50000' }
+        ];
+
+        function populateResistor() {
+            const s1 = document.getElementById('rB1'), s2 = document.getElementById('rB2'), sm = document.getElementById('rMul'), st = document.getElementById('rTol');
+            COLORS.forEach((c, i) => {
+                if (i > 0) s1.innerHTML += `<option value="${i}" ${i===2?'selected':''}>${c.name}</option>`;
+                s2.innerHTML += `<option value="${i}" ${i===2?'selected':''}>${c.name}</option>`;
+            });
+            MULTS.forEach((m, i) => sm.innerHTML += `<option value="${i}" ${i===1?'selected':''}>${m.name}</option>`);
+            TOLS.forEach((t, i) => st.innerHTML += `<option value="${i}" ${i===0?'selected':''}>${t.name}</option>`);
+            calcResistor();
+        }
+        function fmtOhm(v) {
+            if (v >= 1e6) return (v / 1e6).toFixed(2).replace(/\.00$/, '') + ' MΩ';
+            if (v >= 1e3) return (v / 1e3).toFixed(2).replace(/\.00$/, '') + ' kΩ';
+            return v.toFixed(0) + ' Ω';
+        }
+        function calcResistor() {
+            const c1 = COLORS[document.getElementById('rB1').value];
+            const c2 = COLORS[document.getElementById('rB2').value];
+            const cm = MULTS[document.getElementById('rMul').value];
+            const ct = TOLS[document.getElementById('rTol').value];
+            document.getElementById('b1').setAttribute('fill', c1.hex);
+            document.getElementById('b2').setAttribute('fill', c2.hex);
+            document.getElementById('b3').setAttribute('fill', cm.hex);
+            document.getElementById('b4').setAttribute('fill', ct.hex);
+            const ohms = (c1.val * 10 + c2.val) * cm.mul;
+            const lo = ohms * (1 - ct.tol / 100), hi = ohms * (1 + ct.tol / 100);
+            document.getElementById('resOut').textContent = `${fmtOhm(ohms)} ±${ct.tol}%`;
+            document.getElementById('resRange').textContent = `Tolerans Aralığı: ${fmtOhm(lo)} – ${fmtOhm(hi)}`;
+        }
+
+        const E24 = [10,12,15,18,22,27,33,39,47,56,68,82,100,120,150,180,220,270,330,390,470,560,680,820,1000,1200,1500,1800,2200,3300,4700,10000];
+        function calcLed() {
+            const vs = parseFloat(document.getElementById('ledVs').value) || 0;
+            const vf = parseFloat(document.getElementById('ledVf').value) || 2;
+            const ma = Math.max(1, parseFloat(document.getElementById('ledMa').value) || 15);
+            const qty = Math.max(1, parseInt(document.getElementById('ledQty').value, 10) || 1);
+            const drop = vs - vf * qty;
+            if (drop <= 0) {
+                document.getElementById('ledOut').innerHTML = `<span class="warn-text">Kaynak gerilimi yetersiz!</span>`;
+                document.getElementById('ledSub').textContent = `${qty} seri LED için en az ${(vf * qty + 0.5).toFixed(1)}V gerekir.`;
+                return;
+            }
+            const rExact = drop / (ma / 1000);
+            const rStd = E24.find(x => x >= rExact) || Math.ceil(rExact);
+            const pMw = (drop * drop / rStd) * 1000;
+            const wRec = pMw > 500 ? '1W' : (pMw > 250 ? '1/2W' : '1/4W');
+            document.getElementById('ledOut').textContent = `Önerilen E24: ${fmtOhm(rStd)} (${wRec})`;
+            document.getElementById('ledSub').textContent = `Teorik: ${rExact.toFixed(1)} Ω | Dirençte Harcanan Güç: ${pMw.toFixed(1)} mW`;
+        }
+
+        function calcDiv() {
+            const vin = parseFloat(document.getElementById('vdVin').value) || 0;
+            const r1 = Math.max(0.01, parseFloat(document.getElementById('vdR1').value) || 10);
+            const r2 = Math.max(0.01, parseFloat(document.getElementById('vdR2').value) || 10);
+            const mcu = document.getElementById('vdMcu').value;
+            const vout = vin * (r2 / (r1 + r2));
+            const curMa = vin / (r1 + r2);
+            const vmax = mcu === 'esp32' ? 3.3 : 5.0;
+            const bits = mcu === 'esp32' ? 4095 : 1023;
+            const adc = Math.min(bits, Math.round((vout / vmax) * bits));
+            const danger = vout > vmax;
+            document.getElementById('vdOut').innerHTML = danger
+                ? `<span class="warn-text">Vout = ${vout.toFixed(2)} V (PİN LİMİTİ AŞILDI!)</span>`
+                : `Vout = ${vout.toFixed(2)} V`;
+            document.getElementById('vdSub').textContent = `${mcu === 'esp32' ? 'ESP32' : 'Arduino'} ADC: ${adc} / ${bits} | Bölücü Akımı: ${curMa.toFixed(2)} mA ${danger ? '⚠ R1 artırın!' : '✓ Güvenli'}`;
+        }
+
+        function calcStep() {
+            const spr = parseInt(document.getElementById('stAngle').value, 10);
+            const micro = parseInt(document.getElementById('stMicro').value, 10);
+            const mech = document.getElementById('stMech').value;
+            const dist = parseFloat(document.getElementById('stDist').value) || 0;
+            const mmPerRev = mech === 'gt2' ? 40 : (mech === 'tr8' ? 8 : (mech === 'tr8_2' ? 2 : 5));
+            const stepsPerMm = (spr * micro) / mmPerRev;
+            const resUm = 1000 / stepsPerMm;
+            document.getElementById('stOut').textContent = `${stepsPerMm.toFixed(2)} adım / mm`;
+            document.getElementById('stSub').textContent = `${dist} mm için: ${Math.round(dist * stepsPerMm)} darbe | Hatve: ${mmPerRev} mm/tur | Çözünürlük: ${resUm.toFixed(2)} µm`;
+        }
+
+        function calcPneu() {
+            const D = Math.max(4, parseFloat(document.getElementById('pnD').value) || 32);
+            const d = Math.min(D - 2, Math.max(2, parseFloat(document.getElementById('pnRod').value) || 12));
+            const bar = Math.max(0.5, parseFloat(document.getElementById('pnBar').value) || 6);
+            const eff = Math.max(0.5, Math.min(1, (parseFloat(document.getElementById('pnEff').value) || 85) / 100));
+            const areaPushMm2 = Math.PI * (D * D) / 4;
+            const areaPullMm2 = Math.PI * (D * D - d * d) / 4;
+            const fPush = (bar * 0.1) * areaPushMm2 * eff;
+            const fPull = (bar * 0.1) * areaPullMm2 * eff;
+            document.getElementById('pnOut').textContent = `İtme (A+): ${fPush.toFixed(0)} N (${(fPush / 9.81).toFixed(1)} kgf)`;
+            document.getElementById('pnSub').textContent = `Çekme (A-): ${fPull.toFixed(0)} N (${(fPull / 9.81).toFixed(1)} kgf) | Piston Alanı: ${(areaPushMm2 / 100).toFixed(2)} cm²`;
+        }
+
+        function calcCable() {
+            const V = Math.max(1, parseFloat(document.getElementById('cbV').value) || 24);
+            const I = Math.max(0.1, parseFloat(document.getElementById('cbI').value) || 5);
+            const L = Math.max(0.5, parseFloat(document.getElementById('cbL').value) || 15);
+            const S = parseFloat(document.getElementById('cbS').value) || 1.5;
+            const rho = 0.0175; // Bakır Ohm*mm²/m
+            const vDrop = (2 * L * I * rho) / S;
+            const pct = (vDrop / V) * 100;
+            const minS = (2 * L * I * rho) / (V * 0.03);
+            const stdSizes = [0.5, 0.75, 1.0, 1.5, 2.5, 4.0, 6.0, 10.0, 16.0];
+            const recS = stdSizes.find(x => x >= minS) || Math.ceil(minS);
+            document.getElementById('cbOut').innerHTML = pct > 3
+                ? `<span class="warn-text">Düşüm: ${vDrop.toFixed(2)} V (%${pct.toFixed(1)} &gt; %3!)</span>`
+                : `Düşüm: ${vDrop.toFixed(2)} V (%${pct.toFixed(1)} ✓)`;
+            document.getElementById('cbSub').textContent = `Yük Ucu Gerilimi: ${Math.max(0, V - vDrop).toFixed(2)} V | %3 Limit İçin Önerilen Kesit: ${recS.toFixed(2)} mm²`;
+        }
+
+        populateResistor(); calcLed(); calcDiv(); calcStep(); calcPneu(); calcCable();
+    </script>
+    <script src="assets/teztekk-kit.js"></script>
+</body>
+</html>

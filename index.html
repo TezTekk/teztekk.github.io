@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TezTekk | Endüstriyel Otomasyon & Donanım Projeleri</title>
+    <meta name="description" content="TezTekk: 45 interaktif 360° 3B Arduino/ESP32 simülasyonu, Proteus ISIS şemaları, mühendislik hesaplayıcıları, Web Serial Plotter ve açık kaynak donanım projeleri.">
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="TezTekk | Endüstriyel Otomasyon & Gömülü Sistemler">
+    <meta property="og:description" content="45 interaktif 3B simülasyon (Temel/Orta/İleri), Proteus ISIS şematikleri, Araç Kutusu, Web Serial Lab ve Custom Stream Deck projesi.">
+    <meta property="og:image" content="assets/og-card.svg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="assets/teztekk-kit.css">
     <style>
         :root {
             --bg-dark: #0a0a0a;
@@ -13,6 +21,8 @@
             --text-gray: #a3a3a3;
             --accent-red: #e60000;
             --accent-red-hover: #ff1a1a;
+            --accent-green: #00c853;
+            --accent-blue: #2979ff;
             --border-color: #2a2a2a;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; scroll-behavior: smooth; }
@@ -21,17 +31,18 @@
 
         /* Navigasyon */
         header { background-color: rgba(10, 10, 10, 0.96); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
-        .nav-container { max-width: 1200px; margin: 0 auto; padding: 1.1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 1.05rem 2rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
         .logo { font-size: 1.8rem; font-weight: 900; letter-spacing: 2px; color: var(--text-white); text-decoration: none; display: flex; align-items: center; gap: 8px; }
         .logo span { color: var(--accent-red); }
         .logo-badge { font-size: 0.7rem; background: var(--accent-red); color: var(--text-white); padding: 2px 6px; border-radius: 2px; letter-spacing: 1px; }
-        nav ul { list-style: none; display: flex; gap: 1.8rem; align-items: center; }
-        nav a, .dropbtn { color: var(--text-gray); text-decoration: none; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; transition: color 0.2s; background: none; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        nav ul { list-style: none; display: flex; gap: 1.4rem; align-items: center; }
+        nav a, .dropbtn { color: var(--text-gray); text-decoration: none; font-weight: 600; font-size: 0.86rem; text-transform: uppercase; letter-spacing: 1px; transition: color 0.2s; background: none; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
         nav a:hover, .dropbtn:hover { color: var(--accent-red); }
+        .menu-toggle { display: none; background: #181818; border: 1px solid #333; color: #fff; padding: 0.45rem 0.8rem; border-radius: 3px; font-size: 1.1rem; cursor: pointer; }
 
         /* Dropdown */
         .dropdown { position: relative; }
-        .dropdown-menu { display: none; position: absolute; top: 145%; right: 0; min-width: 230px; background-color: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); box-shadow: 0 15px 35px rgba(0,0,0,0.85); z-index: 200; flex-direction: column; }
+        .dropdown-menu { display: none; position: absolute; top: 145%; right: 0; min-width: 240px; background-color: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); box-shadow: 0 15px 35px rgba(0,0,0,0.85); z-index: 200; flex-direction: column; }
         .dropdown-menu.show { display: flex; }
         .dropdown-menu a { padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--border-color); color: var(--text-white); font-size: 0.85rem; display: flex; justify-content: space-between; }
         .dropdown-menu a:last-child { border-bottom: none; }
@@ -39,13 +50,13 @@
         .cat-code { color: var(--accent-red); font-family: monospace; }
 
         /* Hero */
-        .hero { max-width: 1200px; margin: 0 auto; padding: 4.5rem 2rem; border-bottom: 1px solid var(--border-color); display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 3rem; align-items: center; }
+        .hero { max-width: 1200px; margin: 0 auto; padding: 4.2rem 2rem; border-bottom: 1px solid var(--border-color); display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 3rem; align-items: center; }
         .hero-tag { display: inline-block; color: var(--accent-red); font-weight: 700; letter-spacing: 2px; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 1rem; border-left: 3px solid var(--accent-red); padding-left: 10px; }
         .hero h1 { font-size: 3rem; font-weight: 900; line-height: 1.15; margin-bottom: 1.2rem; text-transform: uppercase; }
         .hero h1 span { color: var(--accent-red); }
         .hero p { color: var(--text-gray); font-size: 1.05rem; margin-bottom: 2rem; }
-        .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; }
-        .btn { padding: 0.9rem 1.8rem; font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: 1px; font-size: 0.88rem; border-radius: 3px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-group { display: flex; gap: 0.9rem; flex-wrap: wrap; }
+        .btn { padding: 0.9rem 1.6rem; font-weight: 700; text-decoration: none; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; border-radius: 3px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
         .btn-primary { background-color: var(--accent-red); color: var(--text-white); border: 1px solid var(--accent-red); }
         .btn-primary:hover { background-color: var(--accent-red-hover); transform: translateY(-2px); }
         .btn-outline { background-color: transparent; color: var(--text-white); border: 1px solid var(--border-color); }
@@ -53,14 +64,14 @@
 
         .status-terminal { background-color: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); padding: 1.8rem; font-family: monospace; }
         .terminal-header { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.8rem; margin-bottom: 1.2rem; font-size: 0.85rem; color: var(--text-gray); }
-        .status-dot { display: inline-block; width: 8px; height: 8px; background-color: var(--accent-red); border-radius: 50%; margin-right: 6px; animation: blink 1.5s infinite; }
+        .status-dot { display: inline-block; width: 8px; height: 8px; background-color: var(--accent-green); border-radius: 50%; margin-right: 6px; animation: blink 1.5s infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-        .terminal-line { margin-bottom: 0.75rem; font-size: 0.9rem; }
+        .terminal-line { margin-bottom: 0.72rem; font-size: 0.88rem; }
         .terminal-line span.key { color: var(--accent-red); font-weight: bold; }
 
-        section { max-width: 1200px; margin: 0 auto; padding: 4.5rem 2rem; border-bottom: 1px solid var(--border-color); }
-        .section-header { margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; }
-        .section-title { font-size: 1.9rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        section { max-width: 1200px; margin: 0 auto; padding: 4.2rem 2rem; border-bottom: 1px solid var(--border-color); }
+        .section-header { margin-bottom: 2.3rem; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; flex-wrap: wrap; gap: 0.8rem; }
+        .section-title { font-size: 1.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
         .section-title span { color: var(--accent-red); }
 
         /* Hakkımda & Vizyon */
@@ -74,47 +85,79 @@
         .av-highlights li { font-size: 0.88rem; color: var(--text-white); margin-bottom: 0.45rem; }
         .av-highlights li::before { content: "■ "; color: var(--accent-red); }
 
-        /* Öne Çıkan Donanım Projesi */
+        /* Öne Çıkan Donanım Projesi (İnteraktif Deck) */
         .featured-project { background-color: var(--bg-card); border: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr; }
-        .project-visual { background-color: var(--bg-panel); padding: 2.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; border-right: 1px solid var(--border-color); }
-        .device-mockup { width: 100%; max-width: 320px; background: #0d0d0d; border: 2px solid #333; border-radius: 8px; padding: 15px; }
-        .tft-screen { background: #111; border: 1px solid var(--accent-red); height: 100px; margin-bottom: 12px; padding: 10px; font-family: monospace; font-size: 0.8rem; display: flex; flex-direction: column; justify-content: space-between; }
+        .project-visual { background-color: var(--bg-panel); padding: 2.2rem; display: flex; flex-direction: column; justify-content: center; align-items: center; border-right: 1px solid var(--border-color); }
+        .device-mockup { width: 100%; max-width: 340px; background: #0d0d0d; border: 2px solid #333; border-radius: 8px; padding: 15px; box-shadow: 0 18px 40px rgba(0,0,0,0.65); }
+        .tft-screen { background: #0b111a; border: 1px solid var(--accent-red); min-height: 108px; margin-bottom: 12px; padding: 10px; font-family: monospace; font-size: 0.8rem; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
         .keys-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-        .mech-switch { height: 42px; background: #222; border: 1px solid #444; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: bold; }
-        .mini-oled { height: 26px; background: #000; border: 1px solid var(--accent-red); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: var(--accent-red); font-family: monospace; margin-top: 5px; }
-        .rgb-strip { height: 6px; background: var(--accent-red); border-radius: 3px; box-shadow: 0 0 10px var(--accent-red); }
-        .project-details { padding: 2.2rem; display: flex; flex-direction: column; justify-content: space-between; }
-        .tech-badge { background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-gray); padding: 3px 9px; font-size: 0.72rem; font-weight: 600; margin-right: 5px; }
-        .project-details h3 { font-size: 1.6rem; margin: 0.8rem 0; }
-        .project-details p { color: var(--text-gray); font-size: 0.92rem; margin-bottom: 1.2rem; }
+        .mech-switch { width: 100%; height: 44px; background: #222; border: 1px solid #444; border-radius: 4px; color: #fff; font-size: 0.74rem; font-weight: 800; cursor: pointer; transition: 0.12s; }
+        .mech-switch:hover { border-color: var(--accent-red); background: #2a1818; }
+        .mech-switch.pressed { background: var(--accent-red); border-color: #ff5252; transform: translateY(2px); }
+        .mini-oled { height: 26px; background: #000; border: 1px solid var(--accent-red); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; color: #00e676; font-family: monospace; margin-top: 5px; border-radius: 2px; }
+        .rgb-strip { height: 7px; background: var(--accent-red); border-radius: 3px; box-shadow: 0 0 12px var(--accent-red); transition: 0.25s; }
+        .deck-controls { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; justify-content: center; }
+        .deck-mini-btn { background: #121212; border: 1px solid #383838; color: #f5f5f5; padding: 5px 11px; border-radius: 3px; font-family: monospace; font-size: 0.75rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+        .deck-mini-btn:hover { border-color: var(--accent-red); color: #ff5252; }
+
+        .project-details { padding: 2.2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; }
+        .tech-badge { background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-gray); padding: 3px 9px; font-size: 0.72rem; font-weight: 600; margin-right: 5px; display: inline-block; margin-bottom: 4px; }
+        .project-details h3 { font-size: 1.55rem; margin: 0.8rem 0; }
+        .project-details p { color: var(--text-gray); font-size: 0.92rem; margin-bottom: 1rem; }
+        .deck-serial-log { background: #07090d; border: 1px solid #222b38; padding: 0.65rem 0.9rem; font-family: monospace; font-size: 0.78rem; color: #80d8ff; border-radius: 3px; }
         .download-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .dl-btn { background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-white); padding: 0.7rem 0.4rem; text-align: center; text-decoration: none; font-size: 0.78rem; font-weight: 700; transition: 0.2s; }
+        .dl-btn { background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-white); padding: 0.72rem 0.4rem; text-align: center; text-decoration: none; font-size: 0.78rem; font-weight: 700; transition: 0.2s; }
         .dl-btn:hover { background: var(--accent-red); border-color: var(--accent-red); }
 
-        /* Seviye Kutucukları (Temel / Orta / İleri) */
+        /* Seviye Kutucukları & Lab Araçları */
         .levels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; }
-        .level-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--border-color); padding: 2.2rem; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; color: inherit; transition: transform 0.25s, border-color 0.25s, background-color 0.25s; }
+        .level-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--border-color); padding: 2.1rem; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; color: inherit; transition: transform 0.25s, border-color 0.25s, background-color 0.25s; }
         .level-card:hover { transform: translateY(-6px); border-color: var(--accent-red); border-top-color: var(--accent-red); background-color: #181818; }
         .level-tag { display: inline-block; font-family: monospace; font-size: 0.8rem; font-weight: bold; color: var(--accent-red); letter-spacing: 1.5px; margin-bottom: 0.8rem; }
-        .level-card h3 { font-size: 1.5rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.5px; }
-        .level-card p { color: var(--text-gray); font-size: 0.94rem; margin-bottom: 1.5rem; }
-        .level-topics { list-style: none; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-bottom: 1.8rem; }
+        .level-card h3 { font-size: 1.45rem; margin-bottom: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .level-card p { color: var(--text-gray); font-size: 0.93rem; margin-bottom: 1.3rem; }
+        .level-topics { list-style: none; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-bottom: 1.3rem; }
         .level-topics li { font-size: 0.85rem; color: var(--text-white); margin-bottom: 0.45rem; }
         .level-topics li::before { content: "▸ "; color: var(--accent-red); font-weight: bold; }
+        .level-progress { margin-bottom: 1.2rem; }
         .level-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 1rem; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-white); }
         .level-card:hover .level-footer { color: var(--accent-red); }
 
+        .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; margin-top: 1.8rem; }
+        .lab-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-green); padding: 1.8rem; text-decoration: none; color: inherit; display: flex; justify-content: space-between; align-items: center; gap: 1.2rem; transition: 0.2s; }
+        .lab-card.blue { border-left-color: var(--accent-blue); }
+        .lab-card:hover { background: #191919; transform: translateY(-3px); }
+        .lab-card h3 { font-size: 1.2rem; text-transform: uppercase; margin-bottom: 0.4rem; }
+        .lab-card p { font-size: 0.88rem; color: var(--text-gray); }
+
+        /* İletişim Formu */
+        .contact-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 2rem; }
+        .contact-info { background: var(--bg-card); border: 1px solid var(--border-color); padding: 2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; }
+        .contact-form { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); padding: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+        .cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .cf-field { display: flex; flex-direction: column; gap: 0.35rem; }
+        .cf-field label { font-family: monospace; font-size: 0.78rem; color: var(--text-gray); text-transform: uppercase; }
+        .cf-field input, .cf-field textarea, .cf-field select { background: #0c0c0c; border: 1px solid #333; color: #fff; padding: 0.7rem 0.9rem; border-radius: 3px; font-size: 0.9rem; }
+        .cf-field input:focus, .cf-field textarea:focus, .cf-field select:focus { outline: none; border-color: var(--accent-red); }
+        .cf-status { font-family: monospace; font-size: 0.82rem; color: #00e676; min-height: 1.2rem; }
+
         footer { background-color: #050505; padding: 3rem 2rem; }
         .footer-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
-        .social-links { display: flex; gap: 1.5rem; }
+        .social-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
         .social-links a { color: var(--text-white); text-decoration: none; font-weight: 700; font-size: 0.9rem; border-bottom: 2px solid var(--accent-red); padding-bottom: 2px; }
         .copyright { color: var(--text-gray); font-size: 0.85rem; }
 
-        @media (max-width: 850px) {
-            .hero, .featured-project, .about-vision-grid, .levels-grid { grid-template-columns: 1fr; }
+        @media (max-width: 900px) {
+            .hero, .featured-project, .about-vision-grid, .levels-grid, .lab-grid, .contact-grid { grid-template-columns: 1fr; }
             .project-visual { border-right: none; border-bottom: 1px solid var(--border-color); }
-            .download-grid { grid-template-columns: 1fr; }
+            .download-grid, .cf-row { grid-template-columns: 1fr; }
             .hero h1 { font-size: 2.2rem; }
+            .menu-toggle { display: inline-flex; }
+            nav { display: none; width: 100%; }
+            nav.open { display: block; padding-top: 1rem; border-top: 1px solid var(--border-color); }
+            .nav-container { flex-wrap: wrap; }
+            nav ul { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+            .dropdown-menu { position: static; width: 100%; margin-top: 0.4rem; }
         }
     </style>
 </head>
@@ -125,19 +168,23 @@
     <header>
         <div class="nav-container">
             <a href="index.html" class="logo">TEZ<span>TEKK</span> <span class="logo-badge">LAB</span></a>
-            <nav>
+            <button class="menu-toggle" id="menuToggle" aria-label="Menüyü Aç">☰</button>
+            <nav id="mainNav">
                 <ul>
-                    <li><a href="#hakkimda">Hakkımda & Vizyon</a></li>
+                    <li><a href="#hakkimda">Hakkımda</a></li>
                     <li><a href="#projeler">Projeler</a></li>
                     <li class="dropdown">
-                        <button class="dropbtn" id="otomasyonBtn">Otomasyon ▾</button>
+                        <button class="dropbtn" id="otomasyonBtn">Otomasyon (45) ▾</button>
                         <div class="dropdown-menu" id="otomasyonMenu">
-                            <a href="temel-seviye.html"><span>Temel Seviye</span><span class="cat-code">01 →</span></a>
-                            <a href="orta-seviye.html"><span>Orta Seviye</span><span class="cat-code">02 →</span></a>
-                            <a href="ileri-seviye.html"><span>İleri Seviye</span><span class="cat-code">03 →</span></a>
+                            <a href="temel-seviye.html"><span>Temel Seviye (15)</span><span class="cat-code">01 →</span></a>
+                            <a href="orta-seviye.html"><span>Orta Seviye (15)</span><span class="cat-code">02 →</span></a>
+                            <a href="ileri-seviye.html"><span>İleri Seviye (15)</span><span class="cat-code">03 →</span></a>
                         </div>
                     </li>
-                    <li><a href="#iletisim">İletişim</a></li>
+                    <li><a href="araclar.html">Araç Kutusu</a></li>
+                    <li><a href="serial-lab.html">Serial & 3D Lab</a></li>
+                    <li><a href="#iletisim-form">İletişim</a></li>
+                    <li><button class="tk-toolbar-btn" type="button" onclick="openTezTekkSearch()">🔍 Ara <span style="opacity:0.6;font-size:0.7rem;">Ctrl+K</span></button></li>
                 </ul>
             </nav>
         </div>
@@ -147,10 +194,11 @@
         <div>
             <div class="hero-tag">Endüstriyel Otomasyon & Gömülü Sistemler</div>
             <h1>Donanım ve Yazılımı <span>Tek Merkezde</span> Birleştir.</h1>
-            <p>Özgün ESP32/Arduino donanım tasarımları, C# masaüstü kontrol arayüzleri ve Temel'den İleri'ye kademeli endüstriyel otomasyon simülasyonları.</p>
+            <p>Özgün ESP32/Arduino donanım tasarımları, C# masaüstü kontrol arayüzleri, 45 adet 360° 3B etkileşimli otomasyon simülasyonu, canlı osiloskop ve Web Serial laboratuvarı.</p>
             <div class="btn-group">
-                <a href="#seviyeler" class="btn btn-primary">Seviye Seç ve Başla</a>
-                <a href="#projeler" class="btn btn-outline">Donanım Projeleri</a>
+                <a href="#seviyeler" class="btn btn-primary">45 Simülasyonu Keşfet</a>
+                <a href="serial-lab.html" class="btn btn-outline">📡 USB Serial & 3D Lab</a>
+                <a href="araclar.html" class="btn btn-outline">⚙ Araç Kutusu</a>
             </div>
         </div>
 
@@ -159,11 +207,11 @@
                 <span><span class="status-dot"></span>SYSTEM_STATUS: ONLINE</span>
                 <span>@TezTekk</span>
             </div>
-            <div class="terminal-line"><span class="key">> HEDEF:</span> Donanım + Masaüstü Yazılım</div>
-            <div class="terminal-line"><span class="key">> AKTİF PROJE:</span> Ekranlı Makro Kontrolcü</div>
-            <div class="terminal-line"><span class="key">> EĞİTİM & SİM:</span> Temel | Orta | İleri</div>
-            <div class="terminal-line"><span class="key">> İÇERİK:</span> SCADA / VFD / Pilz / Pnömatik</div>
-            <div class="terminal-line"><span class="key">> DEPO:</span> Açık Kaynak Kod & .STL</div>
+            <div class="terminal-line"><span class="key">&gt; KÜTÜPHANE:</span> 45 Proje (3B + Proteus + Osiloskop)</div>
+            <div class="terminal-line"><span class="key">&gt; AKTİF ÜRÜN:</span> TezTekk Custom Stream Deck</div>
+            <div class="terminal-line"><span class="key">&gt; ARAÇLAR:</span> 6 Hesaplayıcı + Web Serial + 3D STL</div>
+            <div class="terminal-line"><span class="key">&gt; ENDÜSTRİ:</span> Modbus / CAN / Pilz / PID / ZPA</div>
+            <div class="terminal-line"><span class="key">&gt; GITHUB:</span> <span id="ghLiveStatus">TezTekk/teztekk.github.io (Açık Kaynak)</span></div>
         </div>
     </div>
 
@@ -191,45 +239,58 @@
                 <span class="av-tag">02 // VİZYON</span>
                 <h3>Açık Kaynak, Erişilebilir ve Endüstriyel Standart</h3>
                 <p>Karmaşık otomasyon ve mekatronik sistemlerini Temel, Orta ve İleri seviyelere ayırarak herkesin kendi hızında öğrenip uygulayabileceği açık kaynaklı projelere dönüştürmeyi hedefliyorum.</p>
-                <p>Her proje; interaktif web simülasyonları, kaynak kodları (.ino), çalıştırılabilir uygulamaları (.exe) ve 3D baskı dosyalarıyla (.stl) topluluğa sunulur.</p>
+                <p>Her proje; 360° 3B simülasyon, canlı osiloskop, Proteus ISIS şematiği, indirilebilir kaynak kodları (`.ino`), BOM listesi ve 3D baskı dosyalarıyla (`.stl`) topluluğa sunulur.</p>
                 <ul class="av-highlights">
-                    <li>Adım Adım İlerleyen Seviye Bazlı Simülasyon Mimarisi</li>
-                    <li>Sıfırdan Üretilebilir Açık Kaynak Kod ve Donanım Arşivi</li>
+                    <li>45 Adet Adım Adım İlerleyen Seviye Bazlı 3B Simülasyon</li>
+                    <li>Tarayıcıdan USB ile Gerçek Kart Bağlantısı (Web Serial API)</li>
                     <li>Elektrik, Yazılım ve Mekanik Tasarımın Bütünleşik Gelişimi</li>
                 </ul>
             </div>
         </div>
     </section>
 
-    <!-- Öne Çıkan Donanım Projesi -->
+    <!-- Öne Çıkan Donanım Projesi (Canlı İnteraktif Deck) -->
     <section id="projeler">
         <div class="section-header">
             <h2 class="section-title">Öne Çıkan <span>Donanım Projesi</span></h2>
-            <span style="color: var(--text-gray); font-size: 0.9rem;">Sürüm v1.0 // Açık Kaynak</span>
+            <span style="color: var(--text-gray); font-size: 0.9rem;">Sürüm <span id="ghReleaseTag">v1.0</span> // İnteraktif Önizleme</span>
         </div>
 
         <div class="featured-project">
             <div class="project-visual">
                 <div class="device-mockup">
-                    <div class="tft-screen">
+                    <div class="tft-screen" id="deckTft">
                         <div style="display:flex; justify-content:space-between;">
                             <span style="color: var(--accent-red); font-weight: bold;">TEZTEKK DECK</span>
                             <span>2.8" TFT</span>
                         </div>
                         <div style="display:flex; justify-content:space-between; color:#aaa;">
-                            <span>CPU: 42°C</span>
-                            <span>GPU: 48°C</span>
+                            <span>CPU: <strong id="deckCpu" style="color:#fff;">42°C</strong></span>
+                            <span>GPU: <strong id="deckGpu" style="color:#fff;">48°C</strong></span>
                         </div>
-                        <div style="color: #fff; font-size: 0.7rem; border-top: 1px solid #222; padding-top: 4px;">PROFİL: MÜHENDİSLİK & CAD</div>
+                        <div id="deckAction" style="color:#00e676; font-size:0.74rem;">SON KOMUT: EXTRUDE [K1]</div>
+                        <div id="deckProfileLbl" style="color: #fff; font-size: 0.7rem; border-top: 1px solid #222; padding-top: 4px;">PROFİL 1: MÜHENDİSLİK & CAD</div>
                     </div>
                     <div class="keys-row">
-                        <div><div class="mech-switch">TUŞ 1</div><div class="mini-oled">[EXE 1]</div></div>
-                        <div><div class="mech-switch">TUŞ 2</div><div class="mini-oled">[EXE 2]</div></div>
-                        <div><div class="mech-switch">TUŞ 3</div><div class="mini-oled">[EXE 3]</div></div>
+                        <div>
+                            <button type="button" class="mech-switch pressed" id="dk1" onclick="pressDeckKey(1)">TUŞ 1</button>
+                            <div class="mini-oled" id="oled1">[EXTRUDE]</div>
+                        </div>
+                        <div>
+                            <button type="button" class="mech-switch" id="dk2" onclick="pressDeckKey(2)">TUŞ 2</button>
+                            <div class="mini-oled" id="oled2">[SKETCH]</div>
+                        </div>
+                        <div>
+                            <button type="button" class="mech-switch" id="dk3" onclick="pressDeckKey(3)">TUŞ 3</button>
+                            <div class="mini-oled" id="oled3">[RENDER]</div>
+                        </div>
                     </div>
-                    <div class="rgb-strip"></div>
+                    <div class="rgb-strip" id="deckRgb"></div>
                 </div>
-                <span style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-gray);">Hibrit TFT + Tuş Altı Mini OLED Mimarisi</span>
+                <div class="deck-controls">
+                    <button type="button" class="deck-mini-btn" onclick="nextDeckProfile()">🔄 Profil Değiştir (CAD / PLC / SCADA)</button>
+                    <a href="serial-lab.html" class="deck-mini-btn">🧊 3D Kasa (.STL) İncele</a>
+                </div>
             </div>
 
             <div class="project-details">
@@ -237,18 +298,19 @@
                     <div>
                         <span class="tech-badge">ESP32</span>
                         <span class="tech-badge">C# .NET</span>
-                        <span class="tech-badge">3D Baskı</span>
-                        <span class="tech-badge">USB Serial</span>
+                        <span class="tech-badge">3D Baskı (.STL)</span>
+                        <span class="tech-badge">USB Serial 115200</span>
                     </div>
                     <h3>Özel Ekranlı Makro Kontrolcü (Custom Stream Deck)</h3>
-                    <p>Üstte anlık sistem izleme sağlayan 2.8" TFT ekran, ortada 3 mekanik klavye anahtarı ve her tuşun altında atanan uygulamanın logosunu gösteren bağımsız mini ekranlara sahip özgün kontrol ünitesi.</p>
+                    <p>Üstte anlık sistem izleme sağlayan 2.8" TFT ekran, ortada 3 mekanik klavye anahtarı ve her tuşun altında atanan uygulamanın logosunu gösteren bağımsız mini OLED ekranlara sahip özgün kontrol ünitesi. Soldaki tuşlara tıklayarak canlı deneyebilirsiniz.</p>
+                    <div class="deck-serial-log" id="deckSerialLog">USB TX (115200) → {"profil":"CAD","key":1,"cmd":"EXTRUDE"}</div>
                 </div>
                 <div>
                     <p style="font-size: 0.78rem; font-weight: bold; text-transform: uppercase; color: var(--text-white); margin-bottom: 0.5rem;">Proje Dosyaları (GitHub):</p>
                     <div class="download-grid">
                         <a href="https://github.com/TezTekk/teztekk.github.io/releases" target="_blank" class="dl-btn">⬇ C# Uygulama (.EXE)</a>
-                        <a href="https://github.com/TezTekk/teztekk.github.io" target="_blank" class="dl-btn">⬇ ESP32 Kodu (.INO)</a>
-                        <a href="https://github.com/TezTekk/teztekk.github.io" target="_blank" class="dl-btn">⬇ 3D Kasa (.STL)</a>
+                        <a href="ileri-seviye.html?p=15" class="dl-btn">⚡ 3B Simülasyon & .INO</a>
+                        <a href="serial-lab.html" class="dl-btn">🧊 3D Kasa (.STL)</a>
                     </div>
                 </div>
             </div>
@@ -256,69 +318,140 @@
     </section>
 
     <!-- Seviye Seçim Kutucukları (Temel / Orta / İleri) -->
-    <section id="seviyeler" style="border-bottom: none;">
+    <section id="seviyeler">
         <div class="section-header">
             <h2 class="section-title">Otomasyon <span>Simülasyon Seviyeleri</span></h2>
-            <span style="color: var(--text-gray); font-size: 0.9rem;">Seviye Seçin</span>
+            <span style="color: var(--text-gray); font-size: 0.9rem;">45 Proje // Canlı İlerleme Takipli</span>
         </div>
 
         <div class="levels-grid">
-            <!-- 1. Kutucuk: Temel Seviye -->
             <a href="temel-seviye.html" class="level-card">
                 <div>
-                    <span class="level-tag">SEVİYE 01 // BAŞLANGIÇ</span>
+                    <span class="level-tag">SEVİYE 01 // 15 PROJE</span>
                     <h3>Temel Seviye</h3>
-                    <p>Endüstriyel otomasyonun yapı taşlarını oluşturan dijital/analog giriş-çıkış mantığı, temel sensör okuma ve basit motor hız kontrolü simülasyonlarıdır.</p>
+                    <p>Dijital/analog giriş-çıkış mantığı, LDR, DHT11, PWM dimmer, servo kontrolü ve donanım kesmeleri ile sağlam elektronik temeli.</p>
                     <ul class="level-topics">
-                        <li>Dijital Giriş & Buton/Sensör Tetikleme (PNP/NPN)</li>
+                        <li>Dijital Giriş & INPUT_PULLUP Buton Mantığı</li>
                         <li>DHT11 Sıcaklık İzleme & Eşik Alarmı (Mini SCADA)</li>
-                        <li>PWM ile Motor Hız ve Yön Kontrolü (Mini VFD)</li>
-                        <li>Temel Parça Sayıcı ve İkaz Sistemleri</li>
+                        <li>PWM Dimmer, RGB Sentezi & SG90 Servo</li>
+                        <li>HC-SR04 Ultrasonik & Akıllı Otopark Bariyeri</li>
                     </ul>
                 </div>
-                <div class="level-footer">
-                    <span>Sayfaya Git</span>
-                    <span>→</span>
+                <div>
+                    <div class="level-progress" data-level-progress="temel"></div>
+                    <div class="level-footer"><span>Temel Seviyeye Git</span><span>→</span></div>
                 </div>
             </a>
 
-            <!-- 2. Kutucuk: Orta Seviye -->
             <a href="orta-seviye.html" class="level-card">
                 <div>
-                    <span class="level-tag">SEVİYE 02 // GELİŞİM</span>
+                    <span class="level-tag">SEVİYE 02 // 15 PROJE</span>
                     <h3>Orta Seviye</h3>
-                    <p>Saha güvenliği, sıralı makine döngüleri, operatör arayüzü yönetimi ve kapalı çevrim geri besleme mantığını içeren uygulamalı kontrol sistemleridir.</p>
+                    <p>I2C ekranlar, güç röleleri, H-Köprüsü motor sürücüleri, step motorlar, gaz/PIR güvenliği ve kablosuz Bluetooth otomasyonları.</p>
                     <ul class="level-topics">
-                        <li>Çift Kanallı Acil Stop & Emniyet Rölesi (Pilz)</li>
-                        <li>5/2 Selenoid Valf & Pnömatik Piston Döngüsü</li>
-                        <li>Step Motor Eksen Konumlandırma & Homing</li>
-                        <li>Mini HMI Reçete Seçici & PID Sabitleme</li>
+                        <li>16x2 I2C LCD Panel & 5V AC Yük Rölesi</li>
+                        <li>L298N H-Bridge DC Motor & ULN2003 Step</li>
+                        <li>4x4 Keypad Şifreli Kilit & 74HC595 7-Segment</li>
+                        <li>DS3231 RTC, HC-05 Bluetooth & Sera SCADA</li>
                     </ul>
                 </div>
-                <div class="level-footer">
-                    <span>Sayfaya Git</span>
-                    <span>→</span>
+                <div>
+                    <div class="level-progress" data-level-progress="orta"></div>
+                    <div class="level-footer"><span>Orta Seviyeye Git</span><span>→</span></div>
                 </div>
             </a>
 
-            <!-- 3. Kutucuk: İleri Seviye -->
             <a href="ileri-seviye.html" class="level-card">
                 <div>
-                    <span class="level-tag">SEVİYE 03 // UZMANLIK</span>
+                    <span class="level-tag">SEVİYE 03 // 15 PROJE</span>
                     <h3>İleri Seviye</h3>
-                    <p>Çok bölgeli akıllı üretim hatları, endüstriyel haberleşme protokolleri ve PC/mikrodenetleyici entegrasyonuna dayalı komple sistem mimarileridir.</p>
+                    <p>Endüstriyel haberleşme protokolleri, SIL-3 makine emniyeti, dinamik PID, lazer alan tarayıcı, ZPA konveyör ve pnömatik sistemler.</p>
                     <ul class="level-topics">
-                        <li>Modbus RTU & RS485 Çoklu Cihaz Haberleşmesi</li>
-                        <li>VL53L0X ToF Lazer ile Çift Bölgeli Alan Koruma</li>
-                        <li>ZPA Akıllı Konveyör & Hat Sıkışma Algoritması</li>
-                        <li>ESP32 + C# Masaüstü Yazılım Entegrasyonu</li>
+                        <li>Modbus RTU RS485, CAN-Bus & Pilz SIL-3 Emniyet</li>
+                        <li>Dinamik PID Fırın & Enkoderli Kapalı Çevrim Motor</li>
+                        <li>VL53L0X ToF Lazer Koruma & ZPA Akıllı Konveyör</li>
+                        <li>5/2 Pnömatik Piston, NEMA-17 Homing & Stream Deck</li>
                     </ul>
                 </div>
-                <div class="level-footer">
-                    <span>Sayfaya Git</span>
-                    <span>→</span>
+                <div>
+                    <div class="level-progress" data-level-progress="ileri"></div>
+                    <div class="level-footer"><span>İleri Seviyeye Git</span><span>→</span></div>
                 </div>
             </a>
+        </div>
+
+        <!-- Araç Kutusu & Web Serial Lab Kartları -->
+        <div class="lab-grid">
+            <a href="araclar.html" class="lab-card">
+                <div>
+                    <span class="level-tag" style="color:var(--accent-green);">ARAÇLAR // 6 HESAPLAYICI</span>
+                    <h3>⚙ Mühendislik Araç Kutusu</h3>
+                    <p>Direnç renk kodu, LED Ohm, Arduino/ESP32 ADC bölücü, Step motor adım/mm, Pnömatik kuvvet ve kablo kesiti hesaplayıcıları.</p>
+                </div>
+                <span style="font-size:1.6rem;color:var(--accent-green);font-weight:900;">→</span>
+            </a>
+
+            <a href="serial-lab.html" class="lab-card blue">
+                <div>
+                    <span class="level-tag" style="color:#64b5f6;">CANLI LAB // WEB SERIAL + 3D</span>
+                    <h3>📡 USB Serial Plotter & 3D STL</h3>
+                    <p>Tarayıcıdan gerçek Arduino/ESP32 bağlayıp canlı sensör grafiği çizin ve 3D baskı .STL kasalarını 360° inceleyin.</p>
+                </div>
+                <span style="font-size:1.6rem;color:#64b5f6;font-weight:900;">→</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- İletişim & Proje Teklif Formu -->
+    <section id="iletisim-form" style="border-bottom:none;">
+        <div class="section-header">
+            <h2 class="section-title">İletişim & <span>Proje İş Birliği</span></h2>
+            <span style="color: var(--text-gray); font-size: 0.9rem;">Doğrudan Mesaj // @TezTekk</span>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-info">
+                <div>
+                    <span class="av-tag">DOĞRUDAN ULAŞIN</span>
+                    <h3 style="font-size:1.35rem;text-transform:uppercase;margin-bottom:0.8rem;">Özel Donanım, Otomasyon & Eğitim</h3>
+                    <p style="color:var(--text-gray);font-size:0.93rem;">Özel ESP32/PLC prototipleri, C# masaüstü kontrol yazılımları veya açık kaynak projelerle ilgili sorularınız için formu doldurabilirsiniz.</p>
+                </div>
+                <ul class="av-highlights">
+                    <li>GitHub: github.com/TezTekk</li>
+                    <li>Instagram: @TezTekk</li>
+                    <li>Formspree entegrasyonuna hazır statik form</li>
+                </ul>
+            </div>
+
+            <form class="contact-form" id="contactForm" onsubmit="submitContactForm(event)">
+                <div class="cf-row">
+                    <div class="cf-field">
+                        <label>Adınız / Kurum</label>
+                        <input type="text" id="cfName" required placeholder="Örn: Ahmet Yılmaz">
+                    </div>
+                    <div class="cf-field">
+                        <label>E-Posta Adresiniz</label>
+                        <input type="email" id="cfEmail" required placeholder="ornek@alanadi.com">
+                    </div>
+                </div>
+                <div class="cf-field">
+                    <label>Konu</label>
+                    <select id="cfTopic">
+                        <option>Özel Donanım / Otomasyon Projesi</option>
+                        <option>TezTekk Stream Deck Desteği</option>
+                        <option>Simülasyon / Eğitim Önerisi</option>
+                        <option>Diğer</option>
+                    </select>
+                </div>
+                <div class="cf-field">
+                    <label>Mesajınız</label>
+                    <textarea id="cfMsg" rows="4" required placeholder="Projeniz veya sorunuz hakkında kısa bilgi yazın..."></textarea>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+                    <span class="cf-status" id="cfStatus"></span>
+                    <button type="submit" class="btn btn-primary">Mesajı Gönder →</button>
+                </div>
+            </form>
         </div>
     </section>
 
@@ -329,6 +462,8 @@
                 <p class="copyright" style="margin-top: 0.4rem;">© 2026 TezTekk. Endüstriyel Otomasyon & Özgün Donanım Projeleri.</p>
             </div>
             <div class="social-links">
+                <a href="araclar.html">Araç Kutusu</a>
+                <a href="serial-lab.html">Serial & 3D Lab</a>
                 <a href="https://instagram.com/TezTekk" target="_blank">Instagram (@TezTekk)</a>
                 <a href="https://github.com/TezTekk" target="_blank">GitHub</a>
             </div>
@@ -336,10 +471,84 @@
     </footer>
 
     <script>
+        // Navigasyon dropdown & mobil hamburger menü
         const btn = document.getElementById('otomasyonBtn');
         const menu = document.getElementById('otomasyonMenu');
+        const menuToggle = document.getElementById('menuToggle');
+        const mainNav = document.getElementById('mainNav');
+
         btn.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('show'); });
         document.addEventListener('click', () => menu.classList.remove('show'));
+        menuToggle.addEventListener('click', () => mainNav.classList.toggle('open'));
+
+        // İnteraktif TezTekk Custom Stream Deck Önizleme
+        const deckProfiles = [
+            { name: 'CAD', title: 'PROFİL 1: MÜHENDİSLİK & CAD', color: '#e60000', keys: ['EXTRUDE', 'SKETCH', 'RENDER'], cpu: '42°C', gpu: '48°C' },
+            { name: 'PLC', title: 'PROFİL 2: PLC & TIA PORTAL', color: '#2979ff', keys: ['COMPILE', 'ONLINE', 'DOWNLOAD'], cpu: '38°C', gpu: '41°C' },
+            { name: 'SCADA', title: 'PROFİL 3: SCADA & C# PANEL', color: '#00c853', keys: ['ALARM_ACK', 'CAM_HAT1', 'LOG_CSV'], cpu: '45°C', gpu: '52°C' }
+        ];
+        let deckProfIdx = 0;
+
+        function renderDeckState(keyIdx) {
+            const p = deckProfiles[deckProfIdx];
+            document.getElementById('deckProfileLbl').textContent = p.title;
+            document.getElementById('deckCpu').textContent = p.cpu;
+            document.getElementById('deckGpu').textContent = p.gpu;
+            document.getElementById('deckTft').style.borderColor = p.color;
+            const rgb = document.getElementById('deckRgb');
+            rgb.style.background = p.color;
+            rgb.style.boxShadow = `0 0 12px ${p.color}`;
+            [1, 2, 3].forEach(k => {
+                document.getElementById(`oled${k}`).textContent = `[${p.keys[k - 1]}]`;
+                document.getElementById(`dk${k}`).classList.toggle('pressed', k === keyIdx);
+            });
+            const cmd = p.keys[keyIdx - 1];
+            document.getElementById('deckAction').textContent = `SON KOMUT: ${cmd} [K${keyIdx}]`;
+            document.getElementById('deckSerialLog').textContent = `USB TX (115200) → {"profil":"${p.name}","key":${keyIdx},"cmd":"${cmd}"}`;
+        }
+        function pressDeckKey(k) { renderDeckState(k); }
+        function nextDeckProfile() { deckProfIdx = (deckProfIdx + 1) % deckProfiles.length; renderDeckState(1); }
+
+        // GitHub API Canlı Repo Bilgisi (çevrimdışıysa sessizce varsayılanı korur)
+        fetch('https://api.github.com/repos/TezTekk/teztekk.github.io')
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+                if (data && data.pushed_at) {
+                    const dt = new Date(data.pushed_at).toLocaleDateString('tr-TR');
+                    document.getElementById('ghLiveStatus').textContent = `★ ${data.stargazers_count || 0} Yıldız | Son Güncelleme: ${dt}`;
+                }
+            }).catch(() => {});
+
+        // İletişim Formu (Formspree endpoint eklenirse POST yapar, yoksa mailto açar)
+        const FORMSPREE_ENDPOINT = ''; // Örn: 'https://formspree.io/f/xxxxxxxx'
+        async function submitContactForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('cfName').value.trim();
+            const email = document.getElementById('cfEmail').value.trim();
+            const topic = document.getElementById('cfTopic').value;
+            const msg = document.getElementById('cfMsg').value.trim();
+            const statusEl = document.getElementById('cfStatus');
+
+            if (FORMSPREE_ENDPOINT) {
+                try {
+                    const res = await fetch(FORMSPREE_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ name, email, topic, message: msg })
+                    });
+                    if (res.ok) {
+                        statusEl.textContent = '✓ Mesajınız başarıyla iletildi!';
+                        document.getElementById('contactForm').reset();
+                        return;
+                    }
+                } catch {}
+            }
+            const subject = encodeURIComponent(`[TezTekk] ${topic} - ${name}`);
+            const body = encodeURIComponent(`Gönderen: ${name} (${email})\nKonu: ${topic}\n\n${msg}`);
+            statusEl.textContent = '✓ E-posta uygulamanız hazırlanıyor (Formspree ID ekleyerek doğrudan da gönderebilirsiniz).';
+            window.location.href = `mailto:iletisim@teztekk.com?subject=${subject}&body=${body}`;
+        }
     </script>
+    <script src="assets/teztekk-kit.js"></script>
 </body>
 </html>
