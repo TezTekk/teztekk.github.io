@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TezTekk | Arıza Teşhis Rehberi, Teknik Sınav & Başarı Sertifikası</title>
+    <meta name="description" content="16 gerçek saha arıza çözüm rehberi (ESP32, I2C, L298N, RS485, Röle), 30 soruluk seviye sonu teknik test ve indirilebilir TezTekk Başarı Sertifikası.">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="assets/logo-icon.png">
+    <link rel="apple-touch-icon" href="assets/logo-icon.png">
+    <meta property="og:title" content="TezTekk | Arıza Teşhis, Teknik Sınav & Sertifika Merkezi">
+    <meta property="og:description" content="Otomasyon saha arızalarını anında çöz, seviye sınavını geç ve kendi adına TezTekk Başarı Sertifikası indir.">
+    <meta property="og:image" content="assets/logo.jpg">
+    <link rel="stylesheet" href="assets/teztekk-kit.css">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --bg-panel: #1c1c1c;
+            --text-white: #f5f5f5;
+            --text-gray: #a3a3a3;
+            --accent-red: #e60000;
+            --accent-green: #00c853;
+            --accent-blue: #2979ff;
+            --accent-amber: #ffab40;
+            --border-color: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background: var(--bg-dark); color: var(--text-white); line-height: 1.6; overflow-x: hidden; }
+        .top-bar { height: 4px; background: var(--accent-red); width: 100%; }
+
+        header { background: rgba(10,10,10,0.96); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+        .nav-container { max-width: 1320px; margin: 0 auto; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: 2px; color: var(--text-white); text-decoration: none; }
+        .logo span { color: var(--accent-red); }
+        .level-nav { display: flex; gap: 0.55rem; align-items: center; flex-wrap: wrap; }
+        .nav-pill { color: var(--text-gray); text-decoration: none; font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border-color); padding: 0.42rem 0.85rem; border-radius: 3px; text-transform: uppercase; transition: 0.2s; }
+        .nav-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
+        .nav-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
+
+        .wrap { max-width: 1320px; margin: 1.6rem auto 4rem; padding: 0 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .page-head { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-red); padding: 1.4rem 1.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .page-head h1 { font-size: 1.55rem; text-transform: uppercase; }
+        .page-head h1 span { color: var(--accent-red); }
+        .page-head p { color: var(--text-gray); font-size: 0.92rem; margin-top: 0.2rem; }
+
+        .main-tabs { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+        .mtab { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-gray); padding: 0.75rem 1.35rem; font-family: monospace; font-size: 0.85rem; font-weight: 800; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+        .mtab:hover { border-color: var(--accent-red); color: #fff; }
+        .mtab.active { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+
+        .tab-pane { display: none; flex-direction: column; gap: 1.4rem; }
+        .tab-pane.active { display: flex; }
+
+        /* Troubleshooting */
+        .ts-controls { background: var(--bg-card); border: 1px solid var(--border-color); padding: 1rem 1.2rem; border-radius: 4px; display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+        .ts-search { flex: 1; min-width: 240px; background: #0c0c0c; border: 1px solid #353535; color: #fff; padding: 0.65rem 1rem; border-radius: 3px; font-family: monospace; font-size: 0.88rem; }
+        .ts-search:focus { outline: none; border-color: var(--accent-red); }
+        .ts-cat-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .cat-pill { background: #1c1c1c; border: 1px solid #333; color: #a3a3a3; padding: 5px 11px; border-radius: 3px; font-family: monospace; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+        .cat-pill.active { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+
+        .ts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+        .ts-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-amber); border-radius: 4px; padding: 1.3rem; display: flex; flex-direction: column; gap: 0.7rem; }
+        .ts-tag { font-family: monospace; font-size: 0.72rem; color: var(--accent-amber); font-weight: 800; }
+        .ts-card h3 { font-size: 1.05rem; color: #fff; }
+        .ts-cause { font-size: 0.86rem; color: #b0bec5; }
+        .ts-meter { background: #0c121a; border: 1px solid #1e2d40; padding: 0.55rem 0.8rem; font-family: monospace; font-size: 0.78rem; color: #80d8ff; border-radius: 3px; }
+        .ts-fix { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.86rem; color: #e0e0e0; }
+        .ts-fix li { padding-left: 1.1rem; position: relative; }
+        .ts-fix li::before { content: "✓"; color: #00e676; position: absolute; left: 0; font-weight: bold; }
+
+        /* Quiz */
+        .quiz-bar { background: var(--bg-card); border: 1px solid var(--border-color); padding: 1rem 1.4rem; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .q-card { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-blue); border-radius: 4px; padding: 1.6rem; display: flex; flex-direction: column; gap: 1rem; }
+        .q-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+        .q-opt { background: #1a1e26; border: 1px solid #323a48; color: #f5f5f5; padding: 0.85rem 1rem; text-align: left; border-radius: 4px; cursor: pointer; font-size: 0.9rem; transition: 0.15s; }
+        .q-opt:hover { border-color: #64b5f6; background: #202633; }
+        .q-opt.correct { background: rgba(0, 200, 83, 0.22); border-color: #00e676; color: #b9f6ca; }
+        .q-opt.wrong { background: rgba(230, 0, 0, 0.22); border-color: #ff5252; color: #ffcdd2; }
+        .q-explain { background: #0c1118; border-left: 3px solid #00e676; padding: 0.85rem 1rem; font-size: 0.88rem; color: #cfd8dc; display: none; }
+
+        /* Certificate */
+        .cert-grid { display: grid; grid-template-columns: 0.85fr 1.35fr; gap: 1.6rem; align-items: start; }
+        .cert-form { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-green); padding: 1.5rem; border-radius: 4px; display: flex; flex-direction: column; gap: 1rem; }
+        .field { display: flex; flex-direction: column; gap: 5px; }
+        .field label { font-family: monospace; font-size: 0.76rem; color: var(--text-gray); text-transform: uppercase; }
+        .field input, .field select { background: #0b0d12; border: 1px solid #333; color: #fff; padding: 0.65rem 0.85rem; border-radius: 3px; font-size: 0.92rem; }
+        .field input:focus, .field select:focus { outline: none; border-color: var(--accent-green); }
+        .prog-summary { background: #0b0f14; border: 1px solid #222b38; padding: 0.9rem 1rem; border-radius: 4px; font-family: monospace; font-size: 0.78rem; display: flex; flex-direction: column; gap: 6px; }
+        .cert-stage { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-amber); padding: 1.2rem; border-radius: 4px; }
+        #certCanvas { width: 100%; height: auto; display: block; border-radius: 4px; box-shadow: 0 18px 45px rgba(0,0,0,0.8); }
+
+        .btn { background: #1e1e1e; border: 1px solid #3c3c3c; color: #fff; padding: 0.65rem 1.15rem; border-radius: 3px; font-family: monospace; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .btn:hover { border-color: var(--accent-red); color: #ff5252; }
+        .btn-red { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+        .btn-green { background: var(--accent-green); border-color: var(--accent-green); color: #050505; }
+
+        footer { border-top: 1px solid var(--border-color); background: #050505; padding: 2rem; text-align: center; color: var(--text-gray); font-size: 0.85rem; }
+        @media (max-width: 960px) { .ts-grid, .q-opts, .cert-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="top-bar"></div>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="assets/logo-icon.png" alt="TezTekk Logo" class="nav-logo-img">TEZ<span>TEKK</span></a>
+            <div class="level-nav">
+                <a href="index.html" class="nav-pill" data-en="← Home">← Ana Sayfa</a>
+                <a href="plc-lab.html" class="nav-pill">⚡ PLC Lab</a>
+                <a href="pinout.html" class="nav-pill">📌 Pinout</a>
+                <a href="stream-deck.html" class="nav-pill">🎛️ Stream Deck</a>
+                <a href="araclar.html" class="nav-pill">⚙ Araçlar</a>
+                <a href="rehber-sertifika.html" class="nav-pill active">🏆 Rehber & Sertifika</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <div class="page-head">
+            <div>
+                <h1 data-en="Troubleshooting, <span>Quiz & Certificate</span> Hub">Arıza Teşhis, <span>Teknik Sınav & Sertifika</span> Merkezi</h1>
+                <p data-en="16 industrial field troubleshooting recipes, 30-question level quizzes and instant downloadable TezTekk PNG Achievement Certificates.">Sahada en sık yaşanan 16 elektronik/otomasyon arızasının kesin çözümü, 30 soruluk seviye sınavları ve indirilebilir TezTekk Başarı Sertifikası.</p>
+            </div>
+            <div class="main-tabs">
+                <button class="mtab active" id="mtab-ts" onclick="openMainTab('ts')">🔧 Arıza Teşhis (16)</button>
+                <button class="mtab" id="mtab-quiz" onclick="openMainTab('quiz')">📝 Seviye Sınavı (30)</button>
+                <button class="mtab" id="mtab-cert" onclick="openMainTab('cert')">🏆 Başarı Sertifikası</button>
+            </div>
+        </div>
+
+        <!-- 1. ARIZA TEŞHİS REHBERİ -->
+        <section class="tab-pane active" id="pane-ts">
+            <div class="ts-controls">
+                <input type="text" id="tsSearch" class="ts-search" placeholder="Arıza veya bileşen ara... (ör: ESP32, L298N, I2C, RS485, röle reset, servo)" oninput="renderTroubleshooting()">
+                <div class="ts-cat-pills">
+                    <button class="cat-pill active" data-c="all" onclick="setTsCat('all')">Tümü (16)</button>
+                    <button class="cat-pill" data-c="upload" onclick="setTsCat('upload')">Yükleme & USB</button>
+                    <button class="cat-pill" data-c="comm" onclick="setTsCat('comm')">Haberleşme</button>
+                    <button class="cat-pill" data-c="motor" onclick="setTsCat('motor')">Motor & Sürücü</button>
+                    <button class="cat-pill" data-c="power" onclick="setTsCat('power')">Güç & Sensör</button>
+                </div>
+            </div>
+            <div class="ts-grid" id="tsGrid"></div>
+        </section>
+
+        <!-- 2. SEVİYE TEKNİK SINAVI -->
+        <section class="tab-pane" id="pane-quiz">
+            <div class="quiz-bar">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="cat-pill active" id="qbtn-temel" onclick="startQuiz('temel')">01 // Temel Sınav (10 Soru)</button>
+                    <button class="cat-pill" id="qbtn-orta" onclick="startQuiz('orta')">02 // Orta Sınav (10 Soru)</button>
+                    <button class="cat-pill" id="qbtn-ileri" onclick="startQuiz('ileri')">03 // İleri Endüstriyel (10 Soru)</button>
+                </div>
+                <div style="font-family:monospace;font-size:0.86rem;" id="quizScoreBox">SORU 1 / 10 | DOĞRU: 0</div>
+            </div>
+            <div class="q-card" id="quizCard"></div>
+        </section>
+
+        <!-- 3. BAŞARI SERTİFİKASI -->
+        <section class="tab-pane" id="pane-cert">
+            <div class="cert-grid">
+                <div class="cert-form">
+                    <h2 style="font-size:1.15rem;text-transform:uppercase;color:#00e676;">🏆 TezTekk Başarı Sertifikası</h2>
+                    <div class="prog-summary" id="certProgSummary"></div>
+                    <div class="field">
+                        <label>Ad Soyad (Sertifikada Görünecek)</label>
+                        <input type="text" id="certName" value="TezTekk Mühendis Adayı" maxlength="40" oninput="drawCertificate()">
+                    </div>
+                    <div class="field">
+                        <label>Sertifika Seviyesi</label>
+                        <select id="certLevel" onchange="drawCertificate()">
+                            <option value="temel">Seviye 01 — Temel Elektronik & Gömülü Sistemler (15 Proje)</option>
+                            <option value="orta">Seviye 02 — Orta Seviye Güç Sürücüleri & Haberleşme (15 Proje)</option>
+                            <option value="ileri">Seviye 03 — İleri Seviye Endüstriyel Otomasyon & IIoT (15 Proje)</option>
+                            <option value="master">TezTekk Master — Tam Mühendislik Müfredatı (45 Proje)</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:0.5rem;">
+                        <button class="btn btn-green" onclick="downloadCertificate()">⬇ Yüksek Çözünürlüklü PNG İndir</button>
+                        <button class="btn" onclick="openMainTab('quiz')">📝 Sınavı Çöz</button>
+                    </div>
+                    <p style="font-size:0.8rem;color:#90a4ae;">LinkedIn veya Instagram'da <strong>@TezTekk</strong> etiketiyle paylaşabilirsiniz. Doğrulama kodu adınız ve tamamlama kaydınıza göre otomatik üretilir.</p>
+                </div>
+
+                <div class="cert-stage">
+                    <canvas id="certCanvas" width="1600" height="1130"></canvas>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        © 2026 TezTekk // Saha Arıza Teşhis, Teknik Değerlendirme & Sertifika Platformu
+    </footer>
+
+    <script>
+        // ========= 1. ARIZA TEŞHİS VERİTABANI (16 SAHA SORUNU) =========
+        const TROUBLESHOOTS = [
+            { cat: 'upload', title: 'ESP32: "Failed to connect... Timed out waiting for packet header"', cause: 'ESP32 bootloader moduna giremiyor veya GPIO 2 / GPIO 12 strapping pinleri dış devre tarafından HIGH çekilmiş.', meter: 'USB 5V hattını ölçün (>4.75V); GPIO0 boot anında 0V olmalı.', fixes: ['Yükleme sırasında "Connecting..." yazarken karttaki BOOT tuşuna 2 sn basılı tutun.', 'GPIO 2 ve GPIO 12 pinlerine bağlı röle/sensörleri söküp tekrar deneyin.', 'Sadece şarj kablosu değil, veri aktaran (Data) USB kablosu kullanın; CP2102/CH340 sürücüsünü kontrol edin.'] },
+            { cat: 'upload', title: 'Arduino Uno/Nano: "avrdude: stk500_getsync(): not in sync"', cause: 'D0 (RX) / D1 (TX) pinlerine Bluetooth veya sensör bağlı, yanlış COM portu ya da Nano için "Old Bootloader" seçilmemiş.', meter: 'Kart üzerindeki 5V pini 4.8–5.1V aralığında olmalı.', fixes: ['D0 ve D1 pinlerindeki tüm kabloları söküp yüklemeyi tekrarlayın.', 'Arduino Nano klonlarında Tools > Processor > "ATmega328P (Old Bootloader)" seçeneğini işaretleyin.', 'Aygıt Yöneticisinden doğru COM portunun seçildiğini doğrulayın.'] },
+            { cat: 'comm', title: '16x2 I2C LCD Mavi Yanıyor Ama Yazı Görünmüyor', cause: 'Arka yüzdeki mavi kontrast trimpotu kapalı veya I2C adresi 0x27 yerine 0x3F.', meter: 'VCC–GND arası 5.0V olmalı; 3.3V ile çalışırsa ekran çok soluk kalır.', fixes: ['I2C modülünün arkasındaki mavi potansiyometreyi tornavidayla kare bloklar görünene kadar çevirin.', 'Kodda adres 0x27 ise 0x3F deneyin (veya I2C Scanner kodu çalıştırın).', 'Arduino Uno’da SDA=A4, SCL=A5; ESP32’de SDA=21, SCL=22 bağlantılarını çaprazlamadığınızdan emin olun.'] },
+            { cat: 'motor', title: 'L298N Bağlı DC Motor Dönmüyor, Sadece Vızıldıyor', cause: 'L298N içindeki darlington transistörler ~2V düşürür; 9V pil akımı yetmiyor veya GND ortaklanmamış.', meter: 'L298N +12V klemensi yük altında >7.5V olmalı; OUT1–OUT2 arası voltajı ölçün.', fixes: ['9V kare pil yerine 12V 2A adaptör veya 2S/3S Li-Po pil kullanın.', 'L298N GND klemensi ile Arduino/ESP32 GND pinini mutlaka ortaklayın.', 'ENA jumper’ı takılıysa hız kontrolü çalışmaz; PWM için jumper’ı çıkarıp ENA pinine bağlayın.'] },
+            { cat: 'motor', title: '28BYJ-48 Step Motor Titriyor Ama Dönmüyor', cause: 'ULN2003 IN1–IN4 faz sırası hatalı (Arduino Stepper kütüphanesi 1-3-2-4 sırası ister) veya hız (RPM) çok yüksek.', meter: 'ULN2003 besleme klemensi 5V sabit olmalı.', fixes: ['Stepper(2048, 8, 10, 9, 11) şeklinde 2. ve 3. pinleri yer değiştirerek tanımlayın.', 'Hızı 10–12 RPM seviyesine çekin; 28BYJ-48 redüktörlüdür, >15 RPM\'de adım kaçırır.', 'Motoru Arduino 5V pini yerine harici 5V 1A kaynaktan besleyin (GND ortak).'] },
+            { cat: 'motor', title: 'NEMA-17 + A4988 Motor Çok Isınıyor veya Adım Kaçırıyor', cause: 'A4988 üzerindeki akım sınırlama trimpotu (Vref) ayarlanmamış veya VMOT kondansatörü (100µF) takılmamış.', meter: 'Vref = I_motor × 0.8 × 8 × Rsense (tipik 1A motor için Vref ≈ 0.55V–0.70V).', fixes: ['Multimetre ile A4988 metal trimpot ucu ile GND arasından Vref voltajını ayarlayın.', 'VMOT ve GND arasına 100µF 25V elektrolitik kondansatör ekleyin.', 'Motor çalışırken kabloları ASLA söküp takmayın (A4988 sürücüyü anında yakar).'] },
+            { cat: 'comm', title: 'MAX485 Modbus RTU Hattında Çöp Karakter / CRC Hatası', cause: 'DE/RE yön değiştirme pini TX bitmeden LOW’a çekilmiş veya A/B hatları ters bağlanmış.', meter: 'Boşta A–B diferansiyel gerilimi > +200mV olmalı; hat ucunda 120Ω sonlandırma ölçün.', fixes: ['Gönderim sonrası DE/RE’yi LOW yapmadan önce mutlaka Serial.flush() çağırın.', 'A(+) ile B(-) hatlarının tüm cihazlarda aynı polaritede (A→A, B→B) olduğunu doğrulayın.', 'Uzun hatlarda (>20m) iki uç noktaya 120Ω sonlandırma direnci bağlayın.'] },
+            { cat: 'comm', title: 'MCP2515 CAN-Bus Mesaj Gitmiyor / ACK Hatası', cause: 'CAN hattında en az 2 aktif düğüm yok, kristal frekansı yanlış (8MHz vs 16MHz) veya 120Ω sonlandırma eksik.', meter: 'CANH–CANL arası güç kapalıyken 60Ω (iki uçta 120Ω paralel) okunmalı.', fixes: ['Modül üzerindeki metal kristali okuyun (8.000 MHz ise kodda MCP_8MHZ tanımlayın).', 'CAN-Bus protokolü tek cihazla ACK alamaz; test için 2. düğüm veya Loopback modu kullanın.', 'CANH–CANH ve CANL–CANL bağlayın (çaprazlanmaz!).'] },
+            { cat: 'power', title: 'Röle veya Solenoid Çektiğinde Arduino/ESP32 Reset Atıyor', cause: 'Endüktif yük ters EMF sıçraması veya ani akım düşümü (Brownout) besleme rayını çökertiyor.', meter: 'Röle çekme anında 5V hattında <4.4V düşüş olup olmadığını gözleyin.', fixes: ['DC solenoid/valf bobinine ters paralel 1N4007 geri dönüş (flyback) diyotu bağlayın.', 'Optokuplörlü röle kartında JD-VCC jumper’ını çıkarıp bobini ayrı 5V kaynaktan besleyin.', '220V AC yüklerde kontak uçlarına RC Snubber (100Ω + 100nF X2) ekleyin.'] },
+            { cat: 'power', title: 'SG90 / MG996R Servo Motor Titriyor ve Kartı Kilitliyor', cause: 'Servo ani kalkışta 600mA–1.5A pik akım çeker; USB veya Arduino 5V pini bunu karşılayamaz.', meter: 'Servo hareket ederken besleme ucu 4.8V altına düşmemeli.', fixes: ['Servoyu harici 5V 2A adaptör/UBEC ile besleyip GND\'yi MCU ile ortaklayın.', 'Servo besleme uçlarına yakın bir 470µF–1000µF kondansatör ekleyin.', 'Sinyal kablosunu motor güç kablolarından uzak tutun.'] },
+            { cat: 'power', title: 'ESP32 Wi-Fi Açılınca Analog Sensör (ADC) Okuması Bozuluyor', cause: 'ESP32\'de ADC2 kanalları (GPIO 2, 4, 12–15, 25–27) Wi-Fi radyosu tarafından donanımsal olarak kullanılır.', meter: 'Sensör çıkışı 3.3V\'u ASLA geçmemeli (gerekirse gerilim bölücü kullanın).', fixes: ['Wi-Fi projelerinde analog sensörleri mutlaka ADC1 pinlerine (GPIO 32, 33, 34, 35, 36, 39) taşıyın.', 'GPIO 34–39 pinlerinin dahili pull-up\'ı olmadığını unutmayın.'] },
+            { cat: 'power', title: 'HC-SR04 Ultrasonik Sensör Sürekli 0 cm Okuyor', cause: 'Trig/Echo pinleri ters, timeout çok kısa veya 3.3V ESP32 Echo pinine gerilim bölücü konmamış.', meter: 'HC-SR04 VCC pini 5.0V olmalı (3.3V\'ta kararsız çalışır).', fixes: ['pulseIn(echoPin, HIGH, 30000) ile 30ms timeout ekleyin; 0 gelirse sensörü 10ms bekletip yeniden tetikleyin.', 'ESP32 kullanırken 5V Echo çıkışını 1kΩ + 2kΩ gerilim bölücü ile 3.3V\'a düşürün.'] },
+            { cat: 'power', title: 'DHT11 / DHT22 "NaN" Hatası Veriyor', cause: '1 saniyeden sık okuma yapılıyor veya çıplak sensörde 4.7kΩ–10kΩ pull-up direnci eksik.', meter: 'Data pini boşta VCC (3.3V/5V) seviyesinde olmalı.', fixes: ['Okuma aralığını DHT11 için en az 1500ms, DHT22 için en az 2000ms yapın.', 'Modülsüz 4 bacaklı sensörde Data ile VCC arasına 10kΩ pull-up direnci ekleyin.'] },
+            { cat: 'power', title: 'HX711 Load Cell Ağırlık Değeri Sürekli Kayıyor / Kararsız', cause: 'Wheatstone köprüsü E+/E-/A+/A- kabloları gevşek, kablo ekranlamasız veya dara (tare) alınmamış.', meter: 'E+ ile E- arası ~4.2V; yüksüzken A+ ile A- arası < ±2mV olmalı.', fixes: ['Setup içinde yük boşken scale.tare() çağırın ve bilinen bir ağırlıkla kalibrasyon faktörü hesaplayın.', 'HX711\'i load cell\'e mümkün olduğunca yakın yerleştirin, 5–10 okumanın ortalamasını alın.'] },
+            { cat: 'comm', title: 'Nextion TFT HMI Ekrandan Komut Gelmiyor veya Yazı Güncellenmiyor', cause: 'UART TX/RX çaprazlanmamış, baud rate 9600 uyuşmuyor veya 3× 0xFF bitiş baytları gönderilmemiş.', meter: 'Nextion 5V hattı en az 500mA sağlamalı (parlak ekran 3.3V\'ta açılmaz).', fixes: ['Nextion TX → MCU RX, Nextion RX → MCU TX çapraz bağlantısını doğrulayın.', 'Her komutun sonuna mutlaka 0xFF, 0xFF, 0xFF (3 bayt) sonlandırma ekleyin.', 'ESP32\'de Serial2 (GPIO 16/17) kullanın; Serial0 USB ile çakışır.'] },
+            { cat: 'power', title: 'Endüstriyel Panoda Sensör/Buton Kendi Kendine Tetikleniyor (EMI)', cause: 'Yüzen giriş pini (Floating Pin) veya kontaktör/VFD kaynaklı elektromanyetik parazit (EMI).', meter: 'Buton basılı değilken giriş pini kararlı 5V/3.3V veya 0V olmalı.', fixes: ['Dahili INPUT_PULLUP yetmiyorsa 1kΩ–4.7kΩ harici güçlü pull-up direnci + 100nF debouncing kondansatörü ekleyin.', '24V saha sinyallerini PC817 optokuplör ile izole ederek MCU\'ya alın.', 'Yazılımda 30–50ms debounce filtresi uygulayın.'] }
+        ];
+
+        let tsCat = 'all';
+        function setTsCat(c) {
+            tsCat = c;
+            document.querySelectorAll('#pane-ts .cat-pill').forEach(b => b.classList.toggle('active', b.dataset.c === c));
+            renderTroubleshooting();
+        }
+        function renderTroubleshooting() {
+            const q = (document.getElementById('tsSearch').value || '').trim().toLowerCase();
+            const list = TROUBLESHOOTS.filter(t => {
+                if (tsCat !== 'all' && t.cat !== tsCat) return false;
+                if (!q) return true;
+                return (t.title + ' ' + t.cause + ' ' + t.fixes.join(' ')).toLowerCase().includes(q);
+            });
+            const catNames = { upload: 'YÜKLEME & USB', comm: 'HABERLEŞME', motor: 'MOTOR & SÜRÜCÜ', power: 'GÜÇ & SENSÖR' };
+            document.getElementById('tsGrid').innerHTML = list.length ? list.map(t => `
+                <article class="ts-card">
+                    <span class="ts-tag">⚠ ${catNames[t.cat]}</span>
+                    <h3>${t.title}</h3>
+                    <p class="ts-cause"><strong>Kök Neden:</strong> ${t.cause}</p>
+                    <div class="ts-meter">🔍 Multimetre Kontrolü: ${t.meter}</div>
+                    <ul class="ts-fix">${t.fixes.map(f => `<li>${f}</li>`).join('')}</ul>
+                </article>
+            `).join('') : '<p style="color:#888;font-family:monospace;">Aramanızla eşleşen arıza kaydı bulunamadı.</p>';
+        }
+
+        // ========= 2. SEVİYE TEKNİK SINAVLARI (3 × 10 = 30 SORU) =========
+        const QUIZZES = {
+            temel: [
+                { q: '5V kaynak ile 2.0V ileri gerilimli 15mA kırmızı LED yakmak için en uygun standart direnç nedir?', opts: ['10 Ω', '220 Ω', '10 kΩ', '1 MΩ'], ans: 1, exp: 'R = (5V - 2V) / 0.015A = 200Ω → En yakın güvenli E24 değeri 220Ω.' },
+                { q: 'Arduino\'da pinMode(pin, INPUT_PULLUP) kullanıldığında butona BASILDIĞINDA (GND\'ye çekilince) digitalRead() ne döner?', opts: ['HIGH (1)', 'LOW (0)', '1023', 'NaN'], ans: 1, exp: 'INPUT_PULLUP boşta pini HIGH tutar; buton GND\'ye bağlandığında LOW okunur (Aktif-Düşük).' },
+                { q: 'Arduino Uno\'nun dahili ADC çözünürlüğü kaç bit ve hangi aralığı verir?', opts: ['8-bit (0–255)', '10-bit (0–1023)', '12-bit (0–4095)', '16-bit (0–65535)'], ans: 1, exp: 'ATmega328P 10-bit ADC kullanır (2^10 = 1024 kademe: 0–1023).' },
+                { q: 'analogWrite(9, 128) komutu yaklaşık yüzde kaç PWM görev çevrimi (Duty Cycle) üretir?', opts: ['%12.8', '%25', '%50', '%100'], ans: 2, exp: '8-bit PWM 0–255 arasıdır; 128 / 255 ≈ %50 duty cycle.' },
+                { q: 'SG90 mikro servo motorun 0° ile 180° pozisyonlarını belirleyen kontrol darbesi aralığı nedir?', opts: ['1 ms – 2 ms (50 Hz)', '10 ms – 20 ms', '0V – 12V DC', 'I2C 400 kHz'], ans: 0, exp: 'Standart hobby servolar 20ms periyotta (50Hz) 1ms (0°) ile 2ms (180°) arası PWM darbesiyle konumlanır.' },
+                { q: 'HC-SR04 ultrasonik sensörde mesafe hesabı (cm) için ses hızı nedeniyle süre neden 2\'ye bölünür?', opts: ['Sensörde 2 pil olduğu için', 'Ses dalgası gidiş + dönüş yaptığı için', 'Echo pini 2 kat yavaş olduğu için', 'Sıcaklık düzeltmesi için'], ans: 1, exp: 'Ultrasonik darbe engele gidip geri yansır; tek yön mesafe için toplam süre 2\'ye bölünür.' },
+                { q: 'Acil Durdurma (Emergency Stop) butonunun loop() içinde delay() beklememesi için hangi donanım mekanizması kullanılır?', opts: ['analogRead()', 'Donanımsal Kesme (attachInterrupt / ISR)', 'String birleştirme', 'Serial.print()'], ans: 1, exp: 'ISR (Interrupt Service Routine) ana döngüdeki gecikmelerden bağımsız mikrosaniyeler içinde tepki verir.' },
+                { q: 'LDR (Fotodirenç) üzerine düşen ışık şiddeti ARTTIĞINDA direnç değeri nasıl değişir?', opts: ['Artar', 'Azalır', 'Değişmez', 'Negatif olur'], ans: 1, exp: 'LDR ışıkla ters orantılıdır: aydınlıkta direnci düşer, karanlıkta MΩ seviyesine yükselir.' },
+                { q: 'ESP32 GPIO pinlerinin maksimum güvenli lojik çalışma gerilimi nedir?', opts: ['5.0V', '3.3V', '12.0V', '24.0V'], ans: 1, exp: 'ESP32 pinleri 3.3V lojiklidir ve 5V toleranslı DEĞİLDİR.' },
+                { q: 'Piezo buzzer\'da 1200 Hz ses üretmek için hangi Arduino fonksiyonu kullanılır?', opts: ['tone(pin, 1200)', 'analogRead(1200)', 'Wire.begin(1200)', 'servo.write(1200)'], ans: 0, exp: 'tone() fonksiyonu belirtilen frekansta %50 görev çevrimli kare dalga üretir.' }
+            ],
+            orta: [
+                { q: 'I2C haberleşme protokolü kaç sinyal kablosuyla birden fazla cihazı kontrol eder?', opts: ['1 hat (1-Wire)', '2 hat (SDA + SCL)', '4 hat (MOSI/MISO/SCK/CS)', '8 paralel hat'], ans: 1, exp: 'I2C yalnızca SDA (Veri) ve SCL (Saat) hatları üzerinden 7-bit adreslemeyle 100+ cihaz yönetebilir.' },
+                { q: 'L298N motor sürücüde DC motorun HIZINI kontrol etmek için hangi pine PWM sinyali verilir?', opts: ['GND', 'ENA / ENB', '5V Çıkış', 'OUT1'], ans: 1, exp: 'IN1/IN2 dönüş yönünü belirlerken, ENA/ENB pinine verilen PWM sinyali motor hızını ayarlar.' },
+                { q: '5V röle ile 220V AC lamba kontrol ederken devrenin mikrodenetleyiciye zarar vermemesi için hangi bileşen elektriksel izolasyon sağlar?', opts: ['Optokuplör + Röle Kontağı', 'Potansiyometre', '74HC595', 'Piezo'], ans: 0, exp: 'Optokuplör optik izolasyon, röle ise mekanik kontak izolasyonu sağlayarak 220V\'u 5V lojikten ayırır.' },
+                { q: '74HC595 Shift Register entegresi mikrodenetleyiciye nasıl avantaj sağlar?', opts: ['3 pinle 8 (veya zincirlenerek daha fazla) dijital çıkış üretir', 'Analog sinyali yükseltir', 'Wi-Fi bağlantısı ekler', '220V AC üretir'], ans: 0, exp: 'DATA, CLOCK ve LATCH (3 pin) ile seri veri alıp 8 paralel çıkış verir.' },
+                { q: 'KY-040 Rotary Encoder dönüş yönünü (CW / CCW) nasıl ayırt eder?', opts: ['Voltaj genliğinden', 'CLK ve DT kanallarındaki 90° faz farkından (Quadrature)', 'I2C adresinden', 'Sıcaklıktan'], ans: 1, exp: 'CLK düştüğünde DT\'nin HIGH veya LOW olmasına bakılarak saat yönü veya tersi anlaşılır.' },
+                { q: 'DS3231 RTC modülünün elektrik kesilse bile saati doğru tutmasını sağlayan şey nedir?', opts: ['Wi-Fi', 'CR2032 yedek pil + sıcaklık kompanzasyonlu kristal', 'EEPROM silinmesi', 'Motor sürücü'], ans: 1, exp: 'DS3231 dahili TCXO kristali ve CR2032 pili sayesinde yılda yalnızca birkaç saniye sapar.' },
+                { q: 'Toprak nem ölçümünde neden rezistif yerine KAPASİTİF nem sensörü tercih edilir?', opts: ['Korozyon/elektroliz olmaz, çok uzun ömürlüdür', '220V ile çalışır', 'Daha hızlı motor döndürür', 'I2C kullanır'], ans: 0, exp: 'Kapasitif sensörde açık bakır elektrotlar suya temas etmez, bu yüzden paslanmaz.' },
+                { q: '28BYJ-48 step motoru doğrudan Arduino pinlerine bağlamak neden yanlıştır?', opts: ['Pin akımı (~20mA) bobin akımına yetmez ve ters EMF pini yakar', 'Motor sadece AC çalışır', 'Kod derlenmez', 'Step motor I2C ister'], ans: 0, exp: 'Bu yüzden ULN2003 darlington dizisi + dahili serbest dönüş diyotlu sürücü kullanılır.' },
+                { q: 'HC-05 Bluetooth modülü mikrodenetleyici ile hangi haberleşme protokolü üzerinden konuşur?', opts: ['CAN-Bus', 'UART (TX/RX Seri Port)', 'Ethernet', 'RS485'], ans: 1, exp: 'HC-05 klasik Bluetooth SPP profilini standart 9600 baud UART TX/RX sinyaline dönüştürür.' },
+                { q: 'MQ-2 gaz sensörünün doğru ölçüm yapabilmesi için başlangıçta neden kısa bir ısınma (preheat) süresi gerekir?', opts: ['LCD ekranı ısıtmak için', 'Dahili SnO2 ısıtıcı bobininin çalışma sıcaklığına ulaşması için', 'Röleyi çekmek için', 'ADC\'yi kapatmak için'], ans: 1, exp: 'Kalay dioksit (SnO2) algılama tabakası belirli sıcaklıkta yanıcı gazlarla kimyasal reaksiyona girer.' }
+            ],
+            ileri: [
+                { q: 'RS485 (MAX485) hattının fabrika ortamında 1200 metreye kadar gürültüye dayanıklı olmasının temel nedeni nedir?', opts: ['Daha yüksek voltaj (220V) kullanması', 'A ve B hatları üzerinden diferansiyel (fark) sinyalle iletim yapması', 'Fiber optik olması', 'Kablo kalınlığı'], ans: 1, exp: 'Ortak mod gürültüsü hem A hem B hattına eşit bindiği için alıcı farkı (VA - VB) aldığında gürültü sıfırlanır.' },
+                { q: 'Standart CAN-Bus hattının iki fiziksel ucuna hangi değerde sonlandırma direnci konur (toplam ölçülen direnç)?', opts: ['220Ω (110Ω)', '120Ω + 120Ω (paralel 60Ω)', '10kΩ (5kΩ)', 'Sonlandırma gerekmez'], ans: 1, exp: 'CAN hattının karakteristik empedansı 120Ω\'dur; iki uçta 120Ω takıldığında multimetre 60Ω okur.' },
+                { q: 'SIL-3 / PLe Emniyet Rölesi devresinde Acil Stop butonu neden ÇİFT KANALLI (CH1 + CH2 NC) bağlanır?', opts: ['Daha parlak LED yakmak için', 'Tek kanaldaki kablo kopması/kontak kaynaşması gibi tekil hataları yakalamak için', 'Hız artırmak için', 'Bluetooth bağlantısı için'], ans: 1, exp: 'Yedeklilik (Redundancy) ve çapraz hata algılama sayesinde tek bir arıza emniyeti devre dışı bırakamaz.' },
+                { q: 'PID kontrolöründe kalıcı durum hatasını (Steady-State Error) sıfırlayan terim hangisidir?', opts: ['P (Oransal)', 'I (İntegral)', 'D (Türev)', 'PWM Frekansı'], ans: 1, exp: 'İntegral (I) terimi zaman içinde biriken küçük hatayı toplayarak çıktıyı tam hedef değere (Setpoint) oturtur.' },
+                { q: '5/2 Selenoid valf tanımındaki "5" ve "2" rakamları neyi ifade eder?', opts: ['5 Bar, 2 Litre', '5 hava portu (giriş/çıkış/egzoz), 2 çalışma konumu', '5 Volt, 2 Amper', '5 piston, 2 sensör'], ans: 1, exp: '5/2 valf: 1 basınç girişi (P), 2 çalışma çıkışı (A, B) ve 2 egzoz (R, S) olmak üzere 5 portlu, 2 konumludur.' },
+                { q: 'HX711 yük hücresi (Load Cell) modülünün yüksek hassasiyetli tartım yapabilmesini sağlayan ADC çözünürlüğü kaç bittir?', opts: ['8-bit', '10-bit', '12-bit', '24-bit'], ans: 3, exp: 'HX711, Wheatstone köprüsündeki mikrovolt değişimleri okuyan dahili kazançlı 24-bit ADC içerir.' },
+                { q: 'Yıldız–Üçgen (Star–Delta) yol vermede Yıldız (K2) ve Üçgen (K3) kontaktörleri arasında neden çapraz NC elektriksel kilitleme şarttır?', opts: ['Motor daha yavaş dönsün diye', 'Aynı anda çekerlerse fazlar arası doğrudan kısa devre oluşur', 'PLC hafızası dolmasın diye', 'Zamanlayıcıyı hızlandırmak için'], ans: 1, exp: 'K2 yıldız köprüsü ile K3 şebeke fazları aynı anda kapanırsa L1-L2-L3 doğrudan kısa devre olur.' },
+                { q: 'CNC eksenlerinde (NEMA-17 + A4988) güç açıldığında ilk olarak "Homing" (Limit Switch\'e gidip sıfırlama) neden yapılır?', opts: ['Motoru ısıtmak için', 'Step motor açık çevrimdir; açılışta fiziksel 0.0 mm referansını bilmez', 'Wi-Fi şifresi almak için', 'Akımı artırmak için'], ans: 1, exp: 'Enkodersiz step motor mutlak konum tutmadığı için limit switch ile mekanik sıfır noktası bulunur.' },
+                { q: 'ZPA (Zero Pressure Accumulation) akıllı konveyör hattının temel amacı nedir?', opts: ['Kolilerin birbirine çarpıp sıkışmadan bölge bölge (Zone) bağımsız taşınması', 'Hava basıncını sıfırlamak', 'Motoru sadece elle çevirmek', 'İnternet hızını ölçmek'], ans: 0, exp: 'Öndeki bölge doluysa arkadaki bölge fotoselle durur; böylece ürünler birbirini ezmez.' },
+                { q: 'Endüstriyel IIoT sistemlerinde MQTT protokolünün HTTP\'ye kıyasla tercih edilme sebebi nedir?', opts: ['Çok hafif paket başlığı (2 bayt) ve Publish/Subscribe gerçek zamanlı mimarisi', 'Sadece büyük video dosyaları için olması', 'İnternet gerektirmemesi', 'Sadece 220V ile çalışması'], ans: 0, exp: 'MQTT düşük bant genişliği, anlık telemetri ve Broker üzerinden binlerce cihaz ölçekleme sağlar.' }
+            ]
+        };
+
+        const QUIZ_STORAGE = 'teztekk_quiz_v1';
+        let qLevel = 'temel', qIdx = 0, qScore = 0, qAnswered = false;
+
+        function getQuizScores() {
+            try { return JSON.parse(localStorage.getItem(QUIZ_STORAGE) || '{}'); } catch { return {}; }
+        }
+        function saveQuizScore(lvl, pct) {
+            const s = getQuizScores();
+            s[lvl] = Math.max(s[lvl] || 0, pct);
+            try { localStorage.setItem(QUIZ_STORAGE, JSON.stringify(s)); } catch {}
+        }
+
+        function startQuiz(lvl) {
+            qLevel = lvl; qIdx = 0; qScore = 0; qAnswered = false;
+            ['temel', 'orta', 'ileri'].forEach(k => document.getElementById('qbtn-' + k).classList.toggle('active', k === lvl));
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const list = QUIZZES[qLevel];
+            const card = document.getElementById('quizCard');
+            if (qIdx >= list.length) {
+                const pct = Math.round((qScore / list.length) * 100);
+                saveQuizScore(qLevel, pct);
+                const passed = pct >= 70;
+                card.innerHTML = `
+                    <h2 style="color:${passed ? '#00e676' : '#ffab40'};font-size:1.4rem;">${passed ? '🎉 TEBRİKLER! SINAVI GEÇTİNİZ' : '⚠ SINAV TAMAMLANDI — TEKRAR DENEYEBİLİRSİNİZ'}</h2>
+                    <p style="font-size:1rem;color:#d4d4d4;">Seviye: <strong>${qLevel.toUpperCase()}</strong> | Doğru: <strong>${qScore} / ${list.length} (%${pct})</strong> ${passed ? '(Başarı barajı %70 aşıldı!)' : '(Sertifika rozeti için baraj: %70)'}</p>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:0.6rem;">
+                        <button class="btn btn-green" onclick="openMainTab('cert')">🏆 Sertifikamı Oluştur</button>
+                        <button class="btn" onclick="startQuiz('${qLevel}')">⟲ Tekrar Çöz</button>
+                    </div>
+                `;
+                document.getElementById('quizScoreBox').textContent = `SONUÇ: %${pct} (${qScore}/${list.length})`;
+                updateCertSummary();
+                drawCertificate();
+                return;
+            }
+            const item = list[qIdx];
+            qAnswered = false;
+            document.getElementById('quizScoreBox').textContent = `SORU ${qIdx + 1} / ${list.length} | DOĞRU: ${qScore}`;
+            card.innerHTML = `
+                <div style="font-family:monospace;font-size:0.78rem;color:#ff5252;font-weight:800;">${qLevel.toUpperCase()} SEVİYE // SORU ${qIdx + 1}</div>
+                <h3 style="font-size:1.15rem;line-height:1.45;">${item.q}</h3>
+                <div class="q-opts">
+                    ${item.opts.map((o, i) => `<button class="q-opt" id="qopt-${i}" onclick="answerQuiz(${i})"><strong>${String.fromCharCode(65 + i)})</strong> ${o}</button>`).join('')}
+                </div>
+                <div class="q-explain" id="qExplain"></div>
+                <div id="qNextWrap" style="display:none;justify-content:flex-end;">
+                    <button class="btn btn-red" onclick="nextQuestion()">Sonraki Soru →</button>
+                </div>
+            `;
+        }
+
+        function answerQuiz(choice) {
+            if (qAnswered) return;
+            qAnswered = true;
+            const item = QUIZZES[qLevel][qIdx];
+            if (choice === item.ans) qScore++;
+            document.getElementById(`qopt-${item.ans}`).classList.add('correct');
+            if (choice !== item.ans) document.getElementById(`qopt-${choice}`).classList.add('wrong');
+            const ex = document.getElementById('qExplain');
+            ex.style.display = 'block';
+            ex.innerHTML = `<strong>${choice === item.ans ? '✓ Doğru!' : '✕ Yanlış:'}</strong> ${item.exp}`;
+            document.getElementById('qNextWrap').style.display = 'flex';
+            document.getElementById('quizScoreBox').textContent = `SORU ${qIdx + 1} / ${QUIZZES[qLevel].length} | DOĞRU: ${qScore}`;
+        }
+        function nextQuestion() { qIdx++; renderQuestion(); }
+
+        // ========= 3. BAŞARI SERTİFİKASI CANVAS ÜRETİCİ =========
+        const certLogoImg = new Image();
+        certLogoImg.onload = () => drawCertificate();
+        certLogoImg.src = 'assets/logo-icon.png';
+
+        function countDoneLevel(lvl) {
+            try {
+                const prog = JSON.parse(localStorage.getItem('teztekk_progress_v1') || '{}');
+                let c = 0; for (let i = 1; i <= 15; i++) if (prog[`${lvl}-${i}`]) c++;
+                return c;
+            } catch { return 0; }
+        }
+
+        function updateCertSummary() {
+            const t = countDoneLevel('temel'), o = countDoneLevel('orta'), il = countDoneLevel('ileri');
+            const qs = getQuizScores();
+            document.getElementById('certProgSummary').innerHTML = `
+                <div><span style="color:#a3a3a3;">PROJE İLERLEMESİ:</span> <strong style="color:#00e676;">Temel ${t}/15</strong> · <strong style="color:#64b5f6;">Orta ${o}/15</strong> · <strong style="color:#ff5252;">İleri ${il}/15</strong></div>
+                <div><span style="color:#a3a3a3;">SINAV SKORLARI:</span> Temel <strong>%${qs.temel || 0}</strong> · Orta <strong>%${qs.orta || 0}</strong> · İleri <strong>%${qs.ileri || 0}</strong></div>
+            `;
+        }
+
+        function computeCertId(name, lvl) {
+            let h = 2166136261;
+            const s = (name + '|' + lvl + '|TEZTEKK2026').toUpperCase();
+            for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+            return 'TT-2026-' + (Math.abs(h) % 900000 + 100000);
+        }
+
+        function drawCertificate() {
+            const c = document.getElementById('certCanvas');
+            const ctx = c.getContext('2d');
+            const W = 1600, H = 1130;
+            const name = (document.getElementById('certName').value || 'TezTekk Mühendis Adayı').trim();
+            const lvl = document.getElementById('certLevel').value;
+            const titles = {
+                temel: 'TEMEL SEVİYE ELEKTRONİK & GÖMÜLÜ SİSTEMLER (15 PROJE)',
+                orta: 'ORTA SEVİYE GÜÇ SÜRÜCÜLERİ & HABERLEŞME (15 PROJE)',
+                ileri: 'İLERİ SEVİYE ENDÜSTRİYEL OTOMASYON & IIoT (15 PROJE)',
+                master: 'TEZTEKK MASTER — TAM OTOMASYON MÜFREDATI (45 PROJE)'
+            };
+
+            // Deep dark background
+            const bg = ctx.createRadialGradient(W / 2, H * 0.35, 80, W / 2, H / 2, 950);
+            bg.addColorStop(0, '#171c24'); bg.addColorStop(1, '#07080b');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+            // Subtle PCB grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+            for (let x = 0; x < W; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+            for (let y = 0; y < H; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+            // Industrial double border (Red + Gold metallic)
+            ctx.strokeStyle = '#e60000'; ctx.lineWidth = 8; ctx.strokeRect(36, 36, W - 72, H - 72);
+            ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2.5; ctx.strokeRect(56, 56, W - 112, H - 112);
+
+            // Corner accents
+            [[56,56,1,1],[W-56,56,-1,1],[56,H-56,1,-1],[W-56,H-56,-1,-1]].forEach(([x,y,dx,dy]) => {
+                ctx.strokeStyle = '#ff5252'; ctx.lineWidth = 6;
+                ctx.beginPath(); ctx.moveTo(x, y + dy * 54); ctx.lineTo(x, y); ctx.lineTo(x + dx * 54, y); ctx.stroke();
+            });
+
+            // Logo
+            if (certLogoImg.complete && certLogoImg.naturalWidth > 0) {
+                ctx.drawImage(certLogoImg, W / 2 - 74, 96, 148, 148);
+            }
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#e60000'; ctx.font = 'bold 26px Consolas, monospace';
+            ctx.fillText('TEZTEKK // ENDÜSTRİYEL OTOMASYON & GÖMÜLÜ SİSTEMLER LAB', W / 2, 294);
+
+            ctx.fillStyle = '#d4af37'; ctx.font = '900 66px Segoe UI, Arial, sans-serif';
+            ctx.fillText('BAŞARI SERTİFİKASI', W / 2, 378);
+
+            ctx.fillStyle = '#a3a3a3'; ctx.font = '26px Segoe UI, Arial, sans-serif';
+            ctx.fillText('Bu belge, aşağıdaki mühendislik simülasyon ve teknik değerlendirme programını başarıyla tamamlayan', W / 2, 448);
+
+            // Recipient Name
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 64px Segoe UI, Arial, sans-serif';
+            ctx.fillText(name, W / 2, 558);
+
+            ctx.strokeStyle = '#e60000'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(W / 2 - 340, 586); ctx.lineTo(W / 2 + 340, 586); ctx.stroke();
+
+            ctx.fillStyle = '#cfd8dc'; ctx.font = '24px Segoe UI, Arial, sans-serif';
+            ctx.fillText('adına düzenlenmiştir:', W / 2, 636);
+
+            // Program pill
+            ctx.fillStyle = 'rgba(230, 0, 0, 0.16)';
+            ctx.strokeStyle = '#e60000'; ctx.lineWidth = 2;
+            ctx.fillRect(W / 2 - 540, 672, 1080, 74);
+            ctx.strokeRect(W / 2 - 540, 672, 1080, 74);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px Consolas, monospace';
+            ctx.fillText(titles[lvl], W / 2, 718);
+
+            // Live stats ribbon
+            const doneCount = lvl === 'master' ? (countDoneLevel('temel') + countDoneLevel('orta') + countDoneLevel('ileri')) : countDoneLevel(lvl);
+            const totalReq = lvl === 'master' ? 45 : 15;
+            const qs = getQuizScores();
+            const qPct = lvl === 'master' ? Math.round(((qs.temel || 0) + (qs.orta || 0) + (qs.ileri || 0)) / 3) : (qs[lvl] || 0);
+            ctx.fillStyle = '#00e676'; ctx.font = 'bold 22px Consolas, monospace';
+            ctx.fillText(`3B SİMÜLASYON & PROTEUS KAYDI: ${doneCount}/${totalReq}  |  TEKNİK SINAV SKORU: %${qPct}`, W / 2, 804);
+
+            // Footer metadata
+            const dt = new Date().toLocaleDateString('tr-TR');
+            const certId = computeCertId(name, lvl);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#90a4ae'; ctx.font = '20px Consolas, monospace';
+            ctx.fillText(`TARİH: ${dt}`, 140, 960);
+            ctx.fillText(`DOĞRULAMA KODU: ${certId}`, 140, 996);
+            ctx.fillText('PLATFORM: https://teztekk.github.io', 140, 1032);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#d4af37'; ctx.font = 'italic bold 34px Georgia, serif';
+            ctx.fillText('TezTekk Lab', W - 150, 976);
+            ctx.strokeStyle = '#555'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(W - 430, 994); ctx.lineTo(W - 140, 994); ctx.stroke();
+            ctx.fillStyle = '#90a4ae'; ctx.font = '19px Consolas, monospace';
+            ctx.fillText('KONTROL VE OTOMASYON // @TezTekk', W - 140, 1028);
+        }
+
+        function downloadCertificate() {
+            drawCertificate();
+            const c = document.getElementById('certCanvas');
+            const a = document.createElement('a');
+            const safeName = (document.getElementById('certName').value || 'TezTekk').replace(/[^a-zA-Z0-9_-]/g, '_');
+            a.download = `TezTekk_Sertifika_${safeName}.png`;
+            a.href = c.toDataURL('image/png');
+            a.click();
+        }
+
+        function openMainTab(t) {
+            ['ts', 'quiz', 'cert'].forEach(k => {
+                document.getElementById('mtab-' + k).classList.toggle('active', k === t);
+                document.getElementById('pane-' + k).classList.toggle('active', k === t);
+            });
+            if (t === 'cert') { updateCertSummary(); drawCertificate(); }
+        }
+
+        renderTroubleshooting();
+        startQuiz('temel');
+        updateCertSummary();
+        drawCertificate();
+    </script>
+    <script src="assets/teztekk-kit.js"></script>
+</body>
+</html>

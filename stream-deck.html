@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TezTekk | Custom Stream Deck Özel Proje Sayfası & Web Serial Konfigüratör</title>
+    <meta name="description" content="TezTekk Custom Stream Deck (ESP32 + 2.8 TFT + 3x Mini OLED + C# .NET): Tarayıcıdan Web Serial ile canlı makro ve RGB renk programlama, bağlantı şeması, BOM ve .INO firmware.">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="assets/logo-icon.png">
+    <link rel="apple-touch-icon" href="assets/logo-icon.png">
+    <meta property="og:title" content="TezTekk Custom Stream Deck | Canlı Web Serial Konfigüratör">
+    <meta property="og:description" content="ESP32 tabanlı özel ekranlı makro kontrolcünün tuş makrolarını ve RGB şeridini doğrudan tarayıcıdan USB ile programlayın.">
+    <meta property="og:image" content="assets/logo.jpg">
+    <link rel="stylesheet" href="assets/teztekk-kit.css">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --bg-panel: #1c1c1c;
+            --text-white: #f5f5f5;
+            --text-gray: #a3a3a3;
+            --accent-red: #e60000;
+            --accent-green: #00c853;
+            --accent-blue: #2979ff;
+            --border-color: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background: var(--bg-dark); color: var(--text-white); line-height: 1.6; overflow-x: hidden; }
+        .top-bar { height: 4px; background: var(--accent-red); width: 100%; }
+
+        header { background: rgba(10,10,10,0.96); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+        .nav-container { max-width: 1320px; margin: 0 auto; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: 2px; color: var(--text-white); text-decoration: none; }
+        .logo span { color: var(--accent-red); }
+        .level-nav { display: flex; gap: 0.55rem; align-items: center; flex-wrap: wrap; }
+        .nav-pill { color: var(--text-gray); text-decoration: none; font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border-color); padding: 0.42rem 0.85rem; border-radius: 3px; text-transform: uppercase; transition: 0.2s; }
+        .nav-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
+        .nav-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
+
+        .wrap { max-width: 1320px; margin: 1.6rem auto 4rem; padding: 0 2rem; display: flex; flex-direction: column; gap: 1.6rem; }
+        .hero-bar { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-red); padding: 1.4rem 1.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .hero-bar h1 { font-size: 1.55rem; text-transform: uppercase; }
+        .hero-bar h1 span { color: var(--accent-red); }
+        .hero-bar p { color: var(--text-gray); font-size: 0.92rem; margin-top: 0.25rem; }
+
+        .btn { background: #1e1e1e; border: 1px solid #3c3c3c; color: #fff; padding: 0.6rem 1.05rem; border-radius: 3px; font-family: monospace; font-size: 0.8rem; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .btn:hover { border-color: var(--accent-red); color: #ff5252; }
+        .btn-red { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+        .btn-red:hover { background: #ff1a1a; color: #fff; }
+        .btn-green { background: var(--accent-green); border-color: var(--accent-green); color: #050505; }
+        .btn-green:hover { color: #050505; opacity: 0.92; }
+
+        .config-grid { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 1.6rem; }
+        .card { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); border-radius: 4px; overflow: hidden; }
+        .card.blue { border-top-color: var(--accent-blue); }
+        .card.green { border-top-color: var(--accent-green); }
+        .card-head { background: #101318; padding: 0.85rem 1.3rem; border-bottom: 1px solid var(--border-color); font-family: monospace; font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+        .deck-stage { padding: 2rem 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 1.3rem; background: radial-gradient(circle at 50% 35%, #1c2029 0%, #0d0f14 100%); }
+        .deck-chassis { width: 100%; max-width: 390px; background: #0c0d10; border: 2px solid #383c44; border-radius: 12px; padding: 18px; box-shadow: 0 24px 50px rgba(0,0,0,0.8); }
+        .tft-display { background: #09101a; border: 2px solid var(--accent-red); border-radius: 5px; padding: 12px; font-family: Consolas, monospace; min-height: 128px; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 16px; transition: border-color 0.25s; }
+        .key-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        .key-cap { width: 100%; height: 54px; background: linear-gradient(180deg, #2a2d34 0%, #191b20 100%); border: 1px solid #494f5c; border-radius: 6px; color: #fff; font-family: monospace; font-weight: 800; font-size: 0.8rem; cursor: pointer; transition: 0.12s; box-shadow: 0 4px 0 #090a0d; }
+        .key-cap:hover { border-color: #ff5252; }
+        .key-cap.active { background: var(--accent-red); border-color: #ff8a80; transform: translateY(3px); box-shadow: 0 1px 0 #090a0d; }
+        .oled-box { margin-top: 7px; height: 32px; background: #000; border: 1px solid #2979ff; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-family: Consolas, monospace; font-size: 0.72rem; color: #00e676; letter-spacing: 0.5px; }
+        .rgb-bar { height: 9px; border-radius: 5px; background: var(--accent-red); box-shadow: 0 0 16px var(--accent-red); transition: 0.25s; }
+
+        .usb-console { width: 100%; background: #06090e; border: 1px solid #222b38; border-radius: 4px; padding: 0.85rem 1rem; font-family: Consolas, monospace; font-size: 0.78rem; color: #80d8ff; }
+
+        .editor-body { padding: 1.4rem; display: flex; flex-direction: column; gap: 1.1rem; }
+        .prof-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+        .ptab { background: #1c1c1c; border: 1px solid #333; color: #a3a3a3; padding: 0.55rem 1rem; border-radius: 3px; font-family: monospace; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+        .ptab.active { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+        .field { display: flex; flex-direction: column; gap: 4px; }
+        .field label { font-family: monospace; font-size: 0.74rem; color: var(--text-gray); text-transform: uppercase; }
+        .field input, .field select { background: #0b0d12; border: 1px solid #323946; color: #fff; padding: 0.55rem 0.75rem; border-radius: 3px; font-family: monospace; font-size: 0.84rem; }
+        .field input:focus, .field select:focus { outline: none; border-color: var(--accent-red); }
+        .key-editor { background: #0e1117; border: 1px solid #242b36; border-left: 3px solid var(--accent-blue); padding: 0.85rem; border-radius: 4px; display: grid; grid-template-columns: 0.9fr 0.9fr 1.3fr; gap: 0.7rem; }
+
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+        table.spec-tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        table.spec-tbl th { text-align: left; padding: 0.65rem 0.9rem; background: #0d0f14; color: var(--text-gray); font-family: monospace; font-size: 0.75rem; border-bottom: 1px solid #2a2a2a; }
+        table.spec-tbl td { padding: 0.65rem 0.9rem; border-bottom: 1px solid #1e1e1e; }
+        table.spec-tbl td:first-child { font-family: monospace; color: #ffab40; font-weight: 700; }
+        pre { background: #06080c; padding: 1.2rem; font-family: Consolas, monospace; font-size: 0.8rem; color: #e2e8f0; overflow-x: auto; max-height: 310px; line-height: 1.55; }
+
+        footer { border-top: 1px solid var(--border-color); background: #050505; padding: 2rem; text-align: center; color: var(--text-gray); font-size: 0.85rem; }
+        @media (max-width: 960px) { .config-grid, .two-col, .key-editor, .form-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="top-bar"></div>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="assets/logo-icon.png" alt="TezTekk Logo" class="nav-logo-img">TEZ<span>TEKK</span></a>
+            <div class="level-nav">
+                <a href="index.html" class="nav-pill" data-en="← Home">← Ana Sayfa</a>
+                <a href="plc-lab.html" class="nav-pill">⚡ PLC Lab</a>
+                <a href="pinout.html" class="nav-pill">📌 Pinout</a>
+                <a href="stream-deck.html" class="nav-pill active">🎛️ Stream Deck</a>
+                <a href="serial-lab.html" class="nav-pill">📡 Serial & 3D</a>
+                <a href="rehber-sertifika.html" class="nav-pill">🏆 Test & Rehber</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <div class="hero-bar">
+            <div>
+                <h1 data-en="TezTekk Custom <span>Stream Deck</span> Configurator">TezTekk Custom <span>Stream Deck</span> Konfigüratör</h1>
+                <p data-en="Edit 3 profiles, mechanical key macros, mini OLED labels & RGB color — then push straight to your ESP32 over USB (Web Serial).">ESP32 + 2.8" TFT + 3× Mini OLED makro konsolunun 3 profilini, tuş komutlarını ve RGB rengini canlı düzenleyip doğrudan USB (Web Serial) ile cihaza yazın.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-red" id="btnUsbDeck" onclick="connectDeckSerial()">🔌 ESP32 USB Bağla</button>
+                <button class="btn btn-green" onclick="pushProfileToDevice()">⬆ Profili ESP32'ye Yaz</button>
+                <a class="btn" href="serial-lab.html">🧊 3D Kasa (.STL)</a>
+            </div>
+        </div>
+
+        <div class="config-grid">
+            <div class="card">
+                <div class="card-head">
+                    <span><strong style="color:#ff5252;">[CANLI DONANIM ÖNİZLEME]</strong> Tıklayarak Test Edin</span>
+                    <span id="usbStateBadge" style="color:#ffab40;">SİMÜLASYON MODU</span>
+                </div>
+                <div class="deck-stage">
+                    <div class="deck-chassis">
+                        <div class="tft-display" id="tftBox">
+                            <div style="display:flex;justify-content:space-between;">
+                                <strong id="tftBrand" style="color:#e60000;">TEZTEKK DECK v1.0</strong>
+                                <span style="color:#90caf9;">2.8" TFT</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;color:#90a4ae;font-size:0.78rem;">
+                                <span>CPU: 41°C</span><span>GPU: 47°C</span><span>115200</span>
+                            </div>
+                            <div id="tftProfile" style="color:#fff;font-weight:bold;border-top:1px solid #1e293b;padding-top:6px;">PROFİL 1: MÜHENDİSLİK & CAD</div>
+                            <div id="tftLastAction" style="color:#00e676;font-size:0.76rem;">SON KOMUT: HAZIR</div>
+                        </div>
+
+                        <div class="key-grid">
+                            <div>
+                                <button class="key-cap" id="kbtn0" onclick="triggerKey(0)">TUŞ 1</button>
+                                <div class="oled-box" id="koled0">[EXTRUDE]</div>
+                            </div>
+                            <div>
+                                <button class="key-cap" id="kbtn1" onclick="triggerKey(1)">TUŞ 2</button>
+                                <div class="oled-box" id="koled1">[SKETCH]</div>
+                            </div>
+                            <div>
+                                <button class="key-cap" id="kbtn2" onclick="triggerKey(2)">TUŞ 3</button>
+                                <div class="oled-box" id="koled2">[RENDER]</div>
+                            </div>
+                        </div>
+
+                        <div class="rgb-bar" id="deckRgbBar"></div>
+                    </div>
+
+                    <div class="usb-console">
+                        <div style="color:#a3a3a3;margin-bottom:4px;">CANLI JSON SERİ PAKETİ (TX → ESP32):</div>
+                        <div id="jsonPreview" style="word-break:break-all;">{"cmd":"SET_PROFILE","id":1}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card blue">
+                <div class="card-head">
+                    <span><strong style="color:#64b5f6;">[PROFİL & MAKRO DÜZENLEYİCİ]</strong> Otomatik Kayıtlı</span>
+                    <div style="display:flex;gap:6px;">
+                        <button class="tk-mini-btn" onclick="copyJsonPacket()">📋 JSON Kopyala</button>
+                        <button class="tk-mini-btn" onclick="resetDeckProfiles()">⟲ Varsayılan</button>
+                    </div>
+                </div>
+                <div class="editor-body">
+                    <div class="prof-tabs" id="profTabs">
+                        <button class="ptab active" onclick="selectProfile(0)">Profil 1</button>
+                        <button class="ptab" onclick="selectProfile(1)">Profil 2</button>
+                        <button class="ptab" onclick="selectProfile(2)">Profil 3</button>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label>Profil Adı (2.8" TFT Başlığı)</label>
+                            <input type="text" id="edProfName" maxlength="24" oninput="saveEdits()">
+                        </div>
+                        <div class="field">
+                            <label>RGB LED Şerit Rengi</label>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <input type="color" id="edColor" oninput="saveEdits()" style="height:36px;width:54px;padding:2px;cursor:pointer;">
+                                <button class="tk-mini-btn" type="button" onclick="setRgb('#e60000')">Kırmızı</button>
+                                <button class="tk-mini-btn" type="button" onclick="setRgb('#2979ff')">Mavi</button>
+                                <button class="tk-mini-btn" type="button" onclick="setRgb('#00c853')">Yeşil</button>
+                                <button class="tk-mini-btn" type="button" onclick="setRgb('#ffab40')">Amber</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="keyEditors"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div class="card green">
+                <div class="card-head">
+                    <span><strong style="color:#00e676;">[DONANIM BAĞLANTI & BOM TABLOSU]</strong> ESP32 Pin Haritası</span>
+                    <a href="pinout.html" style="color:#64b5f6;text-decoration:none;">📌 ESP32 Pinout →</a>
+                </div>
+                <table class="spec-tbl">
+                    <thead><tr><th>Bileşen</th><th>ESP32 Bağlantısı</th><th>Görev / Özellik</th></tr></thead>
+                    <tbody>
+                        <tr><td>2.8" ILI9341 TFT</td><td>VSPI: MOSI 23, SCK 18, CS 5, DC 16, RST 17</td><td>Sistem telemetrisi (CPU/GPU) ve aktif profil ekranı</td></tr>
+                        <tr><td>TCA9548A I2C Mux</td><td>SDA: GPIO 21 | SCL: GPIO 22 (0x70)</td><td>Aynı adresli (0x3C) 3 adet 0.96" OLED ekranı ayırır</td></tr>
+                        <tr><td>3× Mekanik Switch</td><td>GPIO 32, GPIO 33, GPIO 25 (INPUT_PULLUP)</td><td>Hot-swap mekanik klavye anahtarları (debounce'lu)</td></tr>
+                        <tr><td>WS2812B RGB Şerit</td><td>DIN: GPIO 27 (330Ω seri dirençli)</td><td>Profil rengini ve tuş basım geri bildirimini gösterir</td></tr>
+                        <tr><td>3D Baskı Kasa (.STL)</td><td>PLA / PETG — %20 dolgu, 0.2mm katman</td><td>145 × 95 × 34 mm eğimli masaüstü ergonomik kasa</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <span><strong style="color:#ff5252;">[ESP32 FİRMWARE]</strong> Web Serial JSON Alıcı (.INO)</span>
+                    <button class="tk-mini-btn" onclick="downloadDeckIno()">⬇ .INO İndir</button>
+                </div>
+                <pre id="deckInoCode">// TezTekk Custom Stream Deck v1.0 — Web Serial JSON Receiver (ESP32)
+// Kütüphaneler: ArduinoJson, Adafruit_NeoPixel, TFT_eSPI
+#include &lt;Arduino.h&gt;
+
+const int KEY_PINS[3] = {32, 33, 25};
+String rxLine = "";
+
+void setup() {
+  Serial.begin(115200);
+  for (int i = 0; i &lt; 3; i++) pinMode(KEY_PINS[i], INPUT_PULLUP);
+  Serial.println("{\"status\":\"TEZTEKK_DECK_READY\",\"fw\":\"1.0\"}");
+}
+
+void loop() {
+  // 1. Web Konfigüratörden gelen JSON profil paketini oku
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n') {
+      if (rxLine.indexOf("SET_PROFILE") &gt; 0) {
+        // EEPROM/Preferences'a kaydet, OLED &amp; RGB şeridi güncelle
+        Serial.print("{\"ack\":\"PROFILE_SAVED\",\"raw\":");
+        Serial.print(rxLine);
+        Serial.println("}");
+      }
+      rxLine = "";
+    } else if (c != '\r') rxLine += c;
+  }
+
+  // 2. Tuş basımlarını C# masaüstü uygulamasına JSON gönder
+  for (int i = 0; i &lt; 3; i++) {
+    if (digitalRead(KEY_PINS[i]) == LOW) {
+      Serial.printf("{\"event\":\"KEY_PRESS\",\"key\":%d}\n", i + 1);
+      delay(220);
+    }
+  }
+}</pre>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 TezTekk // Custom Stream Deck Açık Kaynak Donanım & Web Serial Konfigüratör
+    </footer>
+
+    <script>
+        const DECK_KEY = 'teztekk_streamdeck_v1';
+        const DEFAULT_PROFILES = [
+            {
+                name: 'MÜHENDİSLİK & CAD', color: '#e60000',
+                keys: [
+                    { label: 'EXTRUDE', type: 'KEY', cmd: 'CTRL+SHIFT+E' },
+                    { label: 'SKETCH',  type: 'KEY', cmd: 'CTRL+SHIFT+S' },
+                    { label: 'RENDER',  type: 'EXE', cmd: 'SolidWorks.exe' }
+                ]
+            },
+            {
+                name: 'PLC & TIA PORTAL', color: '#2979ff',
+                keys: [
+                    { label: 'COMPILE',  type: 'KEY', cmd: 'CTRL+B' },
+                    { label: 'ONLINE',   type: 'KEY', cmd: 'CTRL+K' },
+                    { label: 'DOWNLOAD', type: 'KEY', cmd: 'CTRL+L' }
+                ]
+            },
+            {
+                name: 'SCADA & C# PANEL', color: '#00c853',
+                keys: [
+                    { label: 'ALARM_ACK', type: 'SER', cmd: 'ACK_ALL' },
+                    { label: 'HAT1_CAM',  type: 'EXE', cmd: 'ScadaView.exe' },
+                    { label: 'LOG_CSV',   type: 'SER', cmd: 'DUMP_CSV' }
+                ]
+            }
+        ];
+
+        let profiles = loadProfiles();
+        let activeProf = 0;
+        let deckPort = null, deckWriter = null, deckWritableClosed = null;
+
+        function loadProfiles() {
+            try {
+                const raw = localStorage.getItem(DECK_KEY);
+                return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+            } catch { return JSON.parse(JSON.stringify(DEFAULT_PROFILES)); }
+        }
+        function persistProfiles() {
+            try { localStorage.setItem(DECK_KEY, JSON.stringify(profiles)); } catch {}
+        }
+
+        function renderEditor() {
+            const p = profiles[activeProf];
+            document.getElementById('edProfName').value = p.name;
+            document.getElementById('edColor').value = p.color;
+            document.querySelectorAll('.ptab').forEach((b, i) => b.classList.toggle('active', i === activeProf));
+
+            document.getElementById('keyEditors').innerHTML = p.keys.map((k, idx) => `
+                <div class="key-editor">
+                    <div class="field">
+                        <label>Tuş ${idx + 1} Mini OLED Yazısı</label>
+                        <input type="text" id="kl_${idx}" maxlength="10" value="${k.label}" oninput="saveEdits()">
+                    </div>
+                    <div class="field">
+                        <label>Aksiyon Türü</label>
+                        <select id="kt_${idx}" onchange="saveEdits()">
+                            <option value="KEY" ${k.type === 'KEY' ? 'selected' : ''}>Klavye Kısayolu</option>
+                            <option value="EXE" ${k.type === 'EXE' ? 'selected' : ''}>Uygulama (.EXE)</option>
+                            <option value="SER" ${k.type === 'SER' ? 'selected' : ''}>Seri Komut</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Komut / Hedef</label>
+                        <input type="text" id="kc_${idx}" value="${k.cmd}" oninput="saveEdits()">
+                    </div>
+                </div>
+            `).join('');
+            renderDeckVisual();
+        }
+
+        function renderDeckVisual() {
+            const p = profiles[activeProf];
+            document.getElementById('tftBox').style.borderColor = p.color;
+            document.getElementById('tftBrand').style.color = p.color;
+            document.getElementById('tftProfile').textContent = `PROFİL ${activeProf + 1}: ${p.name}`;
+            const bar = document.getElementById('deckRgbBar');
+            bar.style.background = p.color;
+            bar.style.boxShadow = `0 0 16px ${p.color}`;
+            p.keys.forEach((k, i) => {
+                document.getElementById(`koled${i}`).textContent = `[${k.label || 'TUŞ'}]`;
+            });
+            const pkt = buildPayload();
+            document.getElementById('jsonPreview').textContent = JSON.stringify(pkt);
+        }
+
+        function buildPayload() {
+            const p = profiles[activeProf];
+            return { cmd: 'SET_PROFILE', id: activeProf + 1, name: p.name, rgb: p.color, keys: p.keys };
+        }
+
+        function saveEdits() {
+            const p = profiles[activeProf];
+            p.name = document.getElementById('edProfName').value.toUpperCase();
+            p.color = document.getElementById('edColor').value;
+            for (let i = 0; i < 3; i++) {
+                p.keys[i].label = document.getElementById(`kl_${i}`).value.toUpperCase();
+                p.keys[i].type = document.getElementById(`kt_${i}`).value;
+                p.keys[i].cmd = document.getElementById(`kc_${i}`).value;
+            }
+            persistProfiles();
+            renderDeckVisual();
+        }
+
+        function setRgb(hex) {
+            document.getElementById('edColor').value = hex;
+            saveEdits();
+        }
+        function selectProfile(i) { activeProf = i; renderEditor(); }
+        function resetDeckProfiles() {
+            profiles = JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+            persistProfiles();
+            renderEditor();
+        }
+
+        function triggerKey(idx) {
+            const k = profiles[activeProf].keys[idx];
+            for (let i = 0; i < 3; i++) document.getElementById(`kbtn${i}`).classList.toggle('active', i === idx);
+            document.getElementById('tftLastAction').textContent = `TETİKLENDİ [K${idx + 1}]: ${k.type} → ${k.cmd}`;
+            setTimeout(() => document.getElementById(`kbtn${idx}`).classList.remove('active'), 260);
+        }
+
+        async function connectDeckSerial() {
+            const btn = document.getElementById('btnUsbDeck');
+            const badge = document.getElementById('usbStateBadge');
+            if (deckPort) {
+                try {
+                    if (deckWriter) { await deckWriter.close(); deckWriter = null; }
+                    if (deckWritableClosed) { await deckWritableClosed.catch(() => {}); deckWritableClosed = null; }
+                    await deckPort.close();
+                } catch {}
+                deckPort = null;
+                btn.textContent = '🔌 ESP32 USB Bağla';
+                badge.textContent = 'SİMÜLASYON MODU'; badge.style.color = '#ffab40';
+                return;
+            }
+            if (!('serial' in navigator)) {
+                badge.textContent = 'WEB SERIAL İÇİN CHROME/EDGE GEREKLİ'; badge.style.color = '#ff5252';
+                return;
+            }
+            try {
+                deckPort = await navigator.serial.requestPort();
+                await deckPort.open({ baudRate: 115200 });
+                const enc = new TextEncoderStream();
+                deckWritableClosed = enc.readable.pipeTo(deckPort.writable);
+                deckWriter = enc.writable.getWriter();
+                btn.textContent = '⛔ USB Bağlantıyı Kes';
+                badge.textContent = 'ESP32 BAĞLI (115200 BAUD)'; badge.style.color = '#00e676';
+            } catch {
+                deckPort = null;
+            }
+        }
+
+        async function pushProfileToDevice() {
+            const line = JSON.stringify(buildPayload());
+            const el = document.getElementById('tftLastAction');
+            if (deckWriter) {
+                try {
+                    await deckWriter.write(line + '\n');
+                    el.textContent = '✓ USB SERIAL İLE ESP32\'YE YAZILDI!';
+                } catch (e) { el.textContent = 'Hata: ' + e.message; }
+            } else {
+                el.textContent = '✓ SİMÜLASYON YAZIMI OK (Gerçek kart için USB bağlayın)';
+            }
+        }
+
+        function copyJsonPacket() {
+            navigator.clipboard.writeText(JSON.stringify(buildPayload())).catch(() => {});
+            document.getElementById('tftLastAction').textContent = '✓ JSON PAKETİ PANOYA KOPYALANDI';
+        }
+
+        function downloadDeckIno() {
+            const code = document.getElementById('deckInoCode').textContent;
+            const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'TezTekk_StreamDeck_ESP32.ino'; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 500);
+        }
+
+        renderEditor();
+    </script>
+    <script src="assets/teztekk-kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "TezTekk | Endüstriyel Otomasyon & Gömülü Sistemler Lab",
+  "short_name": "TezTekk Lab",
+  "description": "45 adet 360° 3B Arduino/ESP32 simülasyonu, PLC Ladder Lab, Pinout Rehberi, Mühendislik Araç Kutusu, Web Serial & 3D STL Lab.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0a0a",
+  "theme_color": "#e60000",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "assets/logo-icon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/logo.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "PLC Ladder Simülatörü",
+      "short_name": "PLC Lab",
+      "url": "./plc-lab.html",
+      "icons": [{ "src": "assets/logo-icon.png", "sizes": "256x256" }]
+    },
+    {
+      "name": "İnteraktif Kart Pinout",
+      "short_name": "Pinout",
+      "url": "./pinout.html",
+      "icons": [{ "src": "assets/logo-icon.png", "sizes": "256x256" }]
+    },
+    {
+      "name": "Mühendislik Araç Kutusu",
+      "short_name": "Araçlar",
+      "url": "./araclar.html",
+      "icons": [{ "src": "assets/logo-icon.png", "sizes": "256x256" }]
+    },
+    {
+      "name": "Web Serial & 3D STL Lab",
+      "short_name": "Serial Lab",
+      "url": "./serial-lab.html",
+      "icons": [{ "src": "assets/logo-icon.png", "sizes": "256x256" }]
+    }
+  ]
+}

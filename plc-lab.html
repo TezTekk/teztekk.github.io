@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TezTekk | İnteraktif PLC Ladder (Merdiven Diyagramı) Simülatörü</title>
+    <meta name="description" content="Siemens TIA Portal / IEC 61131-3 tarzı canlı PLC Ladder simülatörü: Mühürleme, Yıldız-Üçgen yol verme, İleri-Geri kilitleme, TON/TOF zamanlayıcı, CTU sayıcı ve Emniyet kilitleme.">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="assets/logo-icon.png">
+    <link rel="apple-touch-icon" href="assets/logo-icon.png">
+    <meta property="og:title" content="TezTekk | PLC Ladder Simülatörü (6 Endüstriyel Senaryo)">
+    <meta property="og:description" content="Tarayıcıda canlı güç baralı IEC 61131-3 PLC Ladder diyagramı, makine animasyonu ve SCL/Arduino eşdeğer kodu.">
+    <meta property="og:image" content="assets/logo.jpg">
+    <link rel="stylesheet" href="assets/teztekk-kit.css">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --bg-panel: #1c1c1c;
+            --text-white: #f5f5f5;
+            --text-gray: #a3a3a3;
+            --accent-red: #e60000;
+            --accent-green: #00c853;
+            --accent-blue: #2979ff;
+            --accent-amber: #ffab40;
+            --border-color: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background: var(--bg-dark); color: var(--text-white); line-height: 1.6; overflow-x: hidden; }
+        .top-bar { height: 4px; background: var(--accent-red); width: 100%; }
+
+        header { background: rgba(10,10,10,0.96); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+        .nav-container { max-width: 1320px; margin: 0 auto; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: 2px; color: var(--text-white); text-decoration: none; }
+        .logo span { color: var(--accent-red); }
+        .level-nav { display: flex; gap: 0.55rem; align-items: center; flex-wrap: wrap; }
+        .nav-pill { color: var(--text-gray); text-decoration: none; font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border-color); padding: 0.42rem 0.85rem; border-radius: 3px; text-transform: uppercase; transition: 0.2s; }
+        .nav-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
+        .nav-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
+
+        .wrap { max-width: 1320px; margin: 1.6rem auto 4rem; padding: 0 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .page-head { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-red); padding: 1.3rem 1.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .page-head h1 { font-size: 1.55rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .page-head h1 span { color: var(--accent-red); }
+        .page-head p { color: var(--text-gray); font-size: 0.92rem; margin-top: 0.25rem; }
+        .cpu-badge { font-family: monospace; font-size: 0.78rem; background: #0b1410; border: 1px solid #00c853; color: #00e676; padding: 0.5rem 0.9rem; border-radius: 4px; display: inline-flex; align-items: center; gap: 8px; }
+        .run-led { width: 9px; height: 9px; border-radius: 50%; background: #00e676; box-shadow: 0 0 10px #00e676; animation: blinkLed 1.3s infinite; }
+        @keyframes blinkLed { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+        .scenario-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.65rem; }
+        .sc-btn { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid transparent; color: var(--text-gray); padding: 0.75rem 0.7rem; text-align: left; cursor: pointer; border-radius: 4px; transition: 0.2s; font-family: monospace; }
+        .sc-btn:hover { border-color: #444; color: #fff; background: #191919; }
+        .sc-btn.active { border-color: var(--accent-red); border-top-color: var(--accent-red); background: #1a1212; color: #fff; }
+        .sc-btn small { display: block; color: var(--accent-red); font-size: 0.7rem; font-weight: 800; margin-bottom: 3px; }
+        .sc-btn strong { font-size: 0.8rem; line-height: 1.3; display: block; font-family: 'Segoe UI', sans-serif; }
+
+        .sim-main { display: grid; grid-template-columns: 1.45fr 0.85fr; gap: 1.5rem; align-items: start; }
+        .panel-card { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-blue); border-radius: 4px; overflow: hidden; }
+        .panel-card.red-top { border-top-color: var(--accent-red); }
+        .panel-card.green-top { border-top-color: var(--accent-green); }
+        .panel-head { background: #101318; padding: 0.85rem 1.3rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; font-family: monospace; font-size: 0.82rem; }
+        .panel-head strong { color: #64b5f6; }
+
+        #ladderCanvas { width: 100%; height: 430px; display: block; background: #070b11; }
+        #machineCanvas { width: 100%; height: 225px; display: block; background: #090c12; border-bottom: 1px solid var(--border-color); }
+
+        .io-area { padding: 1.2rem; display: flex; flex-direction: column; gap: 1rem; }
+        .io-title { font-family: monospace; font-size: 0.78rem; color: var(--accent-amber); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.35rem; }
+        .io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+        .plc-btn { background: #1b1f27; border: 1px solid #394252; color: #f5f5f5; padding: 0.7rem 0.75rem; border-radius: 4px; cursor: pointer; font-family: monospace; font-size: 0.78rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; transition: 0.15s; user-select: none; }
+        .plc-btn:hover { border-color: #64b5f6; }
+        .plc-btn.on-green { background: rgba(0, 200, 83, 0.2); border-color: #00e676; color: #00e676; }
+        .plc-btn.on-red { background: rgba(230, 0, 0, 0.22); border-color: #ff5252; color: #ff5252; }
+        .plc-btn.on-amber { background: rgba(255, 171, 64, 0.2); border-color: #ffab40; color: #ffab40; }
+        .addr-chip { font-size: 0.68rem; padding: 2px 5px; background: #0a0d12; border: 1px solid #333; border-radius: 3px; color: #90caf9; }
+
+        .q-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
+        .q-lamp { background: #0c0f14; border: 1px solid #262e3d; padding: 0.55rem 0.75rem; border-radius: 4px; font-family: monospace; font-size: 0.76rem; display: flex; align-items: center; gap: 8px; }
+        .q-dot { width: 11px; height: 11px; border-radius: 50%; background: #263238; border: 1px solid #455a64; flex-shrink: 0; }
+        .q-lamp.active .q-dot { background: #00e676; border-color: #b9f6ca; box-shadow: 0 0 10px #00e676; }
+        .q-lamp.fault .q-dot { background: #ff1744; border-color: #ff8a80; box-shadow: 0 0 10px #ff1744; }
+
+        .bottom-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.5rem; }
+        .explain-body { padding: 1.3rem 1.5rem; color: #cfcfcf; font-size: 0.92rem; display: flex; flex-direction: column; gap: 0.9rem; }
+        .explain-body ul { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+        .explain-body li { padding-left: 1.1rem; position: relative; font-size: 0.88rem; }
+        .explain-body li::before { content: "▸"; color: var(--accent-red); position: absolute; left: 0; font-weight: bold; }
+        .code-tabs { display: flex; gap: 6px; }
+        .ctab { background: #1a1f28; border: 1px solid #303a4a; color: #a3a3a3; padding: 4px 10px; font-family: monospace; font-size: 0.74rem; font-weight: 700; border-radius: 3px; cursor: pointer; }
+        .ctab.active { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+        pre { background: #06080c; padding: 1.2rem 1.4rem; font-family: 'Consolas', monospace; font-size: 0.83rem; color: #e2e8f0; overflow-x: auto; max-height: 310px; line-height: 1.6; }
+
+        footer { border-top: 1px solid var(--border-color); background: #050505; padding: 2rem; text-align: center; color: var(--text-gray); font-size: 0.85rem; }
+        @media (max-width: 1050px) {
+            .scenario-strip { grid-template-columns: repeat(3, 1fr); }
+            .sim-main, .bottom-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .scenario-strip { grid-template-columns: repeat(2, 1fr); }
+            .io-grid, .q-strip { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar"></div>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="assets/logo-icon.png" alt="TezTekk Logo" class="nav-logo-img">TEZ<span>TEKK</span></a>
+            <div class="level-nav">
+                <a href="index.html" class="nav-pill" data-en="← Home">← Ana Sayfa</a>
+                <a href="temel-seviye.html" class="nav-pill">01 // Temel</a>
+                <a href="orta-seviye.html" class="nav-pill">02 // Orta</a>
+                <a href="ileri-seviye.html" class="nav-pill">03 // İleri</a>
+                <a href="plc-lab.html" class="nav-pill active">⚡ PLC Lab</a>
+                <a href="pinout.html" class="nav-pill">📌 Pinout</a>
+                <a href="araclar.html" class="nav-pill">⚙ Araçlar</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <div class="page-head">
+            <div>
+                <h1 data-en="Interactive <span>PLC Ladder</span> Simulator">İnteraktif <span>PLC Ladder</span> Simülatörü</h1>
+                <p data-en="IEC 61131-3 / TIA Portal live power-rail simulation, industrial scenarios, machine view & SCL/Arduino code.">IEC 61131-3 / Siemens TIA Portal mantığıyla canlı güç baralı merdiven diyagramı, makine animasyonu ve SCL/Arduino eşdeğer kodu.</p>
+            </div>
+            <div class="cpu-badge">
+                <span class="run-led"></span>
+                <span>CPU 1214C // RUN</span>
+                <span id="scanTelemetry" style="color:#90caf9;">SCAN: 1.8 ms</span>
+            </div>
+        </div>
+
+        <div class="scenario-strip" id="scenarioStrip"></div>
+
+        <div class="sim-main">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <span><strong>[LADDER OB1]</strong> <span id="ladderTitle">Mühürleme Devresi</span></span>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <span style="color:#00e676;">■ Enerjili Hat (TRUE)</span>
+                        <span style="color:#607d8b;">■ Pasif (FALSE)</span>
+                        <button class="tk-mini-btn" type="button" onclick="resetScenario()">⟲ Sıfırla</button>
+                    </div>
+                </div>
+                <canvas id="ladderCanvas"></canvas>
+            </div>
+
+            <div class="panel-card red-top">
+                <div class="panel-head">
+                    <span><strong style="color:#ff5252;">[SAHA PANOSU & I/O]</strong> Canlı Makine & Butonlar</span>
+                    <span id="machineStatus" style="color:#ffab40;">BEKLEMEDE</span>
+                </div>
+                <canvas id="machineCanvas"></canvas>
+                <div class="io-area">
+                    <div>
+                        <div class="io-title">Girişler (Digital Inputs — Tıklayın / Basılı Tutun)</div>
+                        <div class="io-grid" id="inputsGrid"></div>
+                    </div>
+                    <div>
+                        <div class="io-title">Çıkışlar & Hafıza (Digital Outputs — Q0.x)</div>
+                        <div class="q-strip" id="outputsGrid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <div class="panel-card green-top">
+                <div class="panel-head">
+                    <span><strong style="color:#00e676;">[MÜHENDİSLİK AÇIKLAMASI]</strong> Devre Çalışma Mantığı</span>
+                    <span id="stdBadge" style="color:#a3a3a3;">IEC 61131-3</span>
+                </div>
+                <div class="explain-body">
+                    <p id="scDesc"></p>
+                    <ul id="scPoints"></ul>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-head">
+                    <span><strong>[KOD KARŞILIĞI]</strong> PLC SCL & Arduino/ESP32</span>
+                    <div class="code-tabs">
+                        <button class="ctab active" id="tabScl" onclick="setCodeTab('scl')">TIA Portal (SCL)</button>
+                        <button class="ctab" id="tabArd" onclick="setCodeTab('ard')">Arduino / ESP32</button>
+                        <button class="tk-mini-btn" onclick="copyPlcCode()">📋 Kopyala</button>
+                    </div>
+                </div>
+                <pre id="plcCodePre"></pre>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 TezTekk // Endüstriyel Otomasyon & PLC Ladder Laboratuvarı
+    </footer>
+
+    <script>
+        const SCENARIOS = [
+            {
+                id: 0, code: 'PLC 01', short: 'Start/Stop Mühürleme',
+                title: 'Start / Stop Mühürleme & Termik Koruma (Latching)',
+                desc: 'Endüstriyel otomasyonun temel taşıdır. Yaylı Start (I0.0) butonuna anlık basıldığında Q0.0 motor kontaktörü çeker ve kendi yardımcı NO kontağı üzerinden (paralel dal) enerjisini mühürler. Stop (I0.1 NC) veya Termik Röle (I0.2 NC) açıldığında mühürleme bozulur ve arıza lambası yanar.',
+                points: [
+                    'Stop ve Termik kontakları sahada Fail-Safe (kablo kopmasına karşı güvenli) olması için NC (Normalde Kapalı) bağlanır.',
+                    'Mühürleme dalı (Q0.0 NO), Start butonuna paralel bağlanarak buton bırakıldığında bile motorun çalışmasını sürdürür.',
+                    'Termik aşırı akım rölesi attığında motor anında durur ve Q0.1 Arıza İkaz Lambası devreye girer.'
+                ],
+                inputs: [
+                    { key: 'start', addr: 'I0.0', label: 'START (NO)', mode: 'momentary', color: 'on-green' },
+                    { key: 'stop', addr: 'I0.1', label: 'STOP (NC)', mode: 'momentary', color: 'on-red' },
+                    { key: 'thermal', addr: 'I0.2', label: 'TERMİK ARIZA', mode: 'toggle', color: 'on-amber' }
+                ],
+                outputs: [
+                    { key: 'qMotor', addr: 'Q0.0', label: 'KM1 Motor' },
+                    { key: 'qFault', addr: 'Q0.1', label: 'Arıza İkaz', fault: true }
+                ],
+                scl: `// Siemens TIA Portal — OB1 (Start/Stop Mühürleme)
+"KM1_Motor" := ("I0_0_Start" OR "KM1_Motor")
+               AND NOT "I0_1_Stop"
+               AND NOT "I0_2_Termik";
+
+"Q0_1_Ariza" := "I0_2_Termik";`,
+                ard: `// Arduino / ESP32 Eşdeğeri (Mühürleme Mantığı)
+bool startBtn = !digitalRead(2);   // INPUT_PULLUP
+bool stopBtn  = !digitalRead(3);
+bool termik   = !digitalRead(4);
+static bool motorRun = false;
+
+motorRun = (startBtn || motorRun) && !stopBtn && !termik;
+digitalWrite(13, motorRun);        // KM1 Röle
+digitalWrite(12, termik);          // Arıza LED`
+            },
+            {
+                id: 1, code: 'PLC 02', short: 'Yıldız-Üçgen (TON)',
+                title: 'Yıldız–Üçgen (Star–Delta) Yol Verme + 4s TON Zamanlayıcı',
+                desc: 'Yüksek güçlü 3 fazlı asenkron motorların kalkış akımını 1/3 oranına düşürmek için motor önce Yıldız (K1+K2) bağlanır. TON T1 zamanlayıcısı 4.0 saniyeyi doldurduğunda Yıldız (K2) düşer, elektriksel kilitleme (NC) kontrolüyle Üçgen (K3) devreye girer.',
+                points: [
+                    'Kalkış anında Yıldız bağlantısı sayesinde şebeke akımı 6×In yerine ~2×In seviyesinde tutulur.',
+                    'K2 (Yıldız) ve K3 (Üçgen) kontaktörleri aynı anda çekerse fazlar arası kısa devre oluşur; bu yüzden çapraz NC kilitleme şarttır.',
+                    'TON T1 süresi dolmadan Stop veya Termik gelirse tüm kontaktörler sıfırlanır.'
+                ],
+                inputs: [
+                    { key: 'start', addr: 'I0.0', label: 'START (NO)', mode: 'momentary', color: 'on-green' },
+                    { key: 'stop', addr: 'I0.1', label: 'STOP (NC)', mode: 'momentary', color: 'on-red' },
+                    { key: 'thermal', addr: 'I0.2', label: 'TERMİK ARIZA', mode: 'toggle', color: 'on-amber' }
+                ],
+                outputs: [
+                    { key: 'qMain', addr: 'Q0.0', label: 'K1 Ana Hat' },
+                    { key: 'qStar', addr: 'Q0.1', label: 'K2 Yıldız (Y)' },
+                    { key: 'qDelta', addr: 'Q0.2', label: 'K3 Üçgen (Δ)' },
+                    { key: 'qFault', addr: 'Q0.3', label: 'Termik Hata', fault: true }
+                ],
+                scl: `// Siemens TIA Portal — Yıldız-Üçgen (TON 4s)
+"K1_Ana" := ("I0_0_Start" OR "K1_Ana") AND NOT "I0_1_Stop" AND NOT "I0_2_Termik";
+"T1_Yildiz".TON(IN := "K1_Ana", PT := T#4S);
+
+"K2_Yildiz" := "K1_Ana" AND NOT "T1_Yildiz".Q AND NOT "K3_Ucgen";
+"K3_Ucgen"  := "K1_Ana" AND "T1_Yildiz".Q AND NOT "K2_Yildiz";`,
+                ard: `// Arduino / ESP32 Yıldız-Üçgen Zamanlayıcı
+if (k1Ana) {
+  if (millis() - startMs < 4000) {
+    k2Yildiz = true;  k3Ucgen = false;
+  } else {
+    k2Yildiz = false; k3Ucgen = true;  // 4 sn sonra Üçgen
+  }
+} else { k2Yildiz = false; k3Ucgen = false; }`
+            },
+            {
+                id: 2, code: 'PLC 03', short: 'İleri/Geri Kilit',
+                title: 'Çift Yönlü Motor (İleri / Geri) & Elektriksel Kilitleme',
+                desc: 'Vinç, konveyör ve kapı sistemlerinde motorun iki fazını yer değiştirerek dönüş yönü değiştirilir. KM1 (İleri) çalışırken Geri butonuna basılsa bile çapraz NC kilidi (NOT Q0.0) kısa devreyi engeller; yön değişimi için önce Stop gerekir.',
+                points: [
+                    'Rung 1 üzerinde Q0.1 (Geri) NC kontağı, Rung 2 üzerinde Q0.0 (İleri) NC kontağı elektriksel kilitleme (Interlock) sağlar.',
+                    'Her iki yönde de ayrı mühürleme bulunur; sadece Stop (I0.2) ile durdurulduğunda karşı yöne geçilebilir.',
+                    'Gerçek panolarda yazılımsal PLC kilidine ek olarak kontaktör yardımcı NC kontaklarıyla donanımsal kilit de yapılır.'
+                ],
+                inputs: [
+                    { key: 'fwd', addr: 'I0.0', label: 'İLERİ (CW)', mode: 'momentary', color: 'on-green' },
+                    { key: 'rev', addr: 'I0.1', label: 'GERİ (CCW)', mode: 'momentary', color: 'on-amber' },
+                    { key: 'stop', addr: 'I0.2', label: 'STOP (NC)', mode: 'momentary', color: 'on-red' }
+                ],
+                outputs: [
+                    { key: 'qFwd', addr: 'Q0.0', label: 'KM1 İleri' },
+                    { key: 'qRev', addr: 'Q0.1', label: 'KM2 Geri' }
+                ],
+                scl: `// Siemens TIA Portal — Çift Yönlü Kilitlemeli Motor
+"KM1_Ileri" := ("I0_0_Ileri" OR "KM1_Ileri")
+               AND NOT "I0_2_Stop" AND NOT "KM2_Geri";
+
+"KM2_Geri"  := ("I0_1_Geri" OR "KM2_Geri")
+               AND NOT "I0_2_Stop" AND NOT "KM1_Ileri";`,
+                ard: `// Arduino / ESP32 İleri-Geri Kilitleme
+qIleri = (btnIleri || qIleri) && !btnStop && !qGeri;
+qGeri  = (btnGeri  || qGeri)  && !btnStop && !qIleri;
+digitalWrite(8, qIleri);
+digitalWrite(9, qGeri);`
+            },
+            {
+                id: 3, code: 'PLC 04', short: 'TON / TOF Fan',
+                title: 'TON (Açma) & TOF (Kapama Gecikmeli) Makine + Soğutma Fanı',
+                desc: 'Start verildiğinde önce 2.5 sn ikaz sireni (TON ön uyarı) çalar, ardından Ana Makine (Q0.0) devreye girer. Stop basıldığında makine hemen durur ancak Soğutma Fanı (Q0.1) TOF zamanlayıcısı ile 5.0 sn daha çalışarak rezistansı/yağı soğutur.',
+                points: [
+                    'TON (Timer On-Delay): Giriş TRUE olduktan PT süresi sonra çıkışı aktif eder (güvenli kalkış uyarısı).',
+                    'TOF (Timer Off-Delay): Giriş FALSE olduktan sonra çıkışı PT süresi boyunca aktif tutar (makine sonrası fan soğutma).',
+                    'Endüstriyel fırınlar, lazer kesim makineleri ve hidrolik güç ünitelerinde standart koruma döngüsüdür.'
+                ],
+                inputs: [
+                    { key: 'start', addr: 'I0.0', label: 'MAKİNE START', mode: 'momentary', color: 'on-green' },
+                    { key: 'stop', addr: 'I0.1', label: 'MAKİNE STOP', mode: 'momentary', color: 'on-red' }
+                ],
+                outputs: [
+                    { key: 'qRun', addr: 'Q0.0', label: 'Ana Makine' },
+                    { key: 'qFan', addr: 'Q0.1', label: 'Soğutma Fanı' },
+                    { key: 'qHorn', addr: 'Q0.2', label: 'Kalkış Sireni' }
+                ],
+                scl: `// TON (2.5s Ön Uyarı) + TOF (5.0s Soğutma Fanı)
+"M0_Talep" := ("I0_0_Start" OR "M0_Talep") AND NOT "I0_1_Stop";
+"T1_OnUyari".TON(IN := "M0_Talep", PT := T#2500MS);
+"Q0_2_Siren"  := "M0_Talep" AND NOT "T1_OnUyari".Q;
+"Q0_0_Makine" := "T1_OnUyari".Q;
+
+"T2_Fan".TOF(IN := "Q0_0_Makine", PT := T#5S);
+"Q0_1_Fan" := "T2_Fan".Q;`,
+                ard: `// Arduino TON + TOF Zamanlayıcı Mantığı
+if (talep && !makine) {
+  siren = true;
+  if (millis() - tOn >= 2500) { makine = true; siren = false; }
+}
+if (makine) { fan = true; tOff = millis(); }
+else if (millis() - tOff >= 5000) { fan = false; }`
+            },
+            {
+                id: 4, code: 'PLC 05', short: 'CTU Paketleme',
+                title: 'CTU Yukarı Sayıcı ile 5\'li Koli Dolum & Pnömatik İtici',
+                desc: 'Konveyör çalışırken optik sensörden (I0.2) her ürün geçişinde CTU sayıcısı (C1) 1 artar. Sayı PV=5 değerine ulaştığında konveyör durur, koli doldu ikazı yanar ve pnömatik itici piston (Q0.1) koliyi iter. Yeni koli için Reset (I0.3) basılır.',
+                points: [
+                    'CTU (Count Up) bloğu yalnızca yükselen kenarda (Rising Edge — P_TRIG) sayım yapar, sensör önünde ürün dursa bile çift saymaz.',
+                    'CV >= PV (5/5) olduğunda C1.Q çıkışı TRUE olur; konveyörü durdurur ve pnömatik itici valfi tetikler.',
+                    'I0.3 Reset darbesi CV sayacını sıfırlar ve yeni parti üretimi başlatır.'
+                ],
+                inputs: [
+                    { key: 'start', addr: 'I0.0', label: 'HAT START', mode: 'momentary', color: 'on-green' },
+                    { key: 'stop', addr: 'I0.1', label: 'HAT STOP', mode: 'momentary', color: 'on-red' },
+                    { key: 'sensor', addr: 'I0.2', label: '+1 ÜRÜN SENSÖRÜ', mode: 'pulse', color: 'on-amber' },
+                    { key: 'reset', addr: 'I0.3', label: 'KOLI RESET', mode: 'momentary', color: 'on-green' }
+                ],
+                outputs: [
+                    { key: 'qBelt', addr: 'Q0.0', label: 'Konveyör Bant' },
+                    { key: 'qPusher', addr: 'Q0.1', label: 'İtici Piston' },
+                    { key: 'qFull', addr: 'Q0.2', label: 'Koli Doldu!' }
+                ],
+                scl: `// CTU Yukarı Sayıcı (PV = 5 Ürün / Koli)
+"C1_Koli".CTU(CU := "I0_2_Sensor", R := "I0_3_Reset", PV := 5);
+"M0_Hat" := ("I0_0_Start" OR "M0_Hat") AND NOT "I0_1_Stop";
+
+"Q0_0_Konveyor" := "M0_Hat" AND NOT "C1_Koli".Q;
+"Q0_1_Piston"   := "C1_Koli".Q;
+"Q0_2_Doldu"    := "C1_Koli".Q;`,
+                ard: `// Arduino Yükselen Kenar Sayıcı (PV = 5)
+bool sens = !digitalRead(4);
+if (sens && !prevSens && cv < 5) cv++;
+prevSens = sens;
+if (!digitalRead(5)) cv = 0; // Reset
+bool koliDoldu = (cv >= 5);
+digitalWrite(8, hatAktif && !koliDoldu);
+digitalWrite(9, koliDoldu);`
+            },
+            {
+                id: 5, code: 'PLC 06', short: 'SIL-3 Emniyet',
+                title: 'Çift Kanallı Acil Stop + Işık Perdesi + Manuel Reset Kilidi',
+                desc: 'ISO 13849-1 PLe / SIL-3 emniyet mimarisi: E-Stop CH1 (I0.0 NC), E-Stop CH2 (I0.1 NC) ve Işık Perdesi (I0.2 NC) hepsi sağlıklı olmalıdır. İhlal olduğunda K1/K2 kesilir; engel kalksa bile makine KENDİLİĞİNDEN başlamaz, operatörün Manuel Reset (I0.3) basması zorunludur!',
+                points: [
+                    'İki kanaldan (CH1/CH2) biri dahi koparsa veya ışık perdesi kesilirse Emniyet İzini (Q0.0) anında 0 olur.',
+                    'Engel kaldırıldığında makinenin otomatik çalışmaması (Anti-Restart) iş güvenliği yönetmeliğinin zorunlu kuralıdır.',
+                    'Tüm emniyet şartları yeşilken I0.3 Reset butonuna basıldığında sistem tekrar güvenli mühürlemeye geçer.'
+                ],
+                inputs: [
+                    { key: 'ch1', addr: 'I0.0', label: 'E-STOP CH1 (BAS)', mode: 'toggle', color: 'on-red' },
+                    { key: 'ch2', addr: 'I0.1', label: 'E-STOP CH2 KOPUK', mode: 'toggle', color: 'on-red' },
+                    { key: 'curtain', addr: 'I0.2', label: 'IŞIK PERDESİ İHLAL', mode: 'toggle', color: 'on-amber' },
+                    { key: 'reset', addr: 'I0.3', label: 'EMNİYET RESET', mode: 'momentary', color: 'on-green' }
+                ],
+                outputs: [
+                    { key: 'qSafe', addr: 'Q0.0', label: 'K1/K2 Emniyet OK' },
+                    { key: 'qAlarm', addr: 'Q0.1', label: 'Acil Duruş Alarm', fault: true }
+                ],
+                scl: `// ISO 13849-1 Çift Kanallı Emniyet + Manuel Reset
+"M0_EmniyetOK" := NOT "I0_0_EStop_CH1"
+                  AND NOT "I0_1_EStop_CH2"
+                  AND NOT "I0_2_IsikPerdesi";
+
+// Engel kalksa bile Reset basılmadan devreye girmez!
+"Q0_0_Emniyet_K1K2" := ("I0_3_Reset" OR "Q0_0_Emniyet_K1K2")
+                       AND "M0_EmniyetOK";
+"Q0_1_Alarm" := NOT "Q0_0_Emniyet_K1K2";`,
+                ard: `// ESP32 / Arduino Çift Kanallı Emniyet Kilidi
+bool ok = !estopCh1 && !estopCh2 && !isikPerdesi;
+if (!ok) {
+  emniyetKilit = false; // Anında kes
+} else if (resetBtn) {
+  emniyetKilit = true;  // Sadece manuel Reset ile aç
+}
+digitalWrite(13, emniyetKilit);
+digitalWrite(12, !emniyetKilit);`
+            }
+        ];
+
+        let activeSc = 0;
+        let codeTab = 'scl';
+        let plc = {};
+        let motorAngle = 0;
+        let beltOffset = 0;
+        let lastTs = performance.now();
+
+        function resetScenario() {
+            plc = {
+                start: false, stop: false, thermal: false, fwd: false, rev: false,
+                sensor: false, reset: false, ch1: false, ch2: false, curtain: false,
+                qMotor: false, qFault: false, qMain: false, qStar: false, qDelta: false,
+                qFwd: false, qRev: false, mReq: false, qRun: false, qFan: false, qHorn: false,
+                mBelt: false, qBelt: false, qPusher: false, qFull: false,
+                qSafe: true, qAlarm: false,
+                tonMs: 0, tofMs: 0, countVal: 0, countPv: 5
+            };
+            renderInputButtons();
+        }
+
+        function loadScenario(idx) {
+            activeSc = idx;
+            resetScenario();
+            const sc = SCENARIOS[idx];
+            document.getElementById('ladderTitle').textContent = sc.title;
+            document.getElementById('scDesc').textContent = sc.desc;
+            document.getElementById('scPoints').innerHTML = sc.points.map(p => `<li>${p}</li>`).join('');
+            document.querySelectorAll('.sc-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+            renderInputButtons();
+            renderOutputs();
+            updateCodeView();
+        }
+
+        function setCodeTab(t) {
+            codeTab = t;
+            document.getElementById('tabScl').classList.toggle('active', t === 'scl');
+            document.getElementById('tabArd').classList.toggle('active', t === 'ard');
+            updateCodeView();
+        }
+        function updateCodeView() {
+            const sc = SCENARIOS[activeSc];
+            document.getElementById('plcCodePre').textContent = codeTab === 'scl' ? sc.scl : sc.ard;
+        }
+        function copyPlcCode() {
+            navigator.clipboard.writeText(document.getElementById('plcCodePre').textContent).catch(() => {});
+        }
+
+        function renderInputButtons() {
+            const sc = SCENARIOS[activeSc];
+            const grid = document.getElementById('inputsGrid');
+            grid.innerHTML = sc.inputs.map(inp => {
+                const active = Boolean(plc[inp.key]);
+                const cls = active ? inp.color : '';
+                if (inp.mode === 'toggle') {
+                    return `<button class="plc-btn ${cls}" onclick="toggleInput('${inp.key}')"><span>${inp.label}</span><span class="addr-chip">${inp.addr} ${active ? 'ON' : 'OFF'}</span></button>`;
+                } else if (inp.mode === 'pulse') {
+                    return `<button class="plc-btn ${cls}" onclick="pulseSensor()"><span>${inp.label}</span><span class="addr-chip">${inp.addr}</span></button>`;
+                } else {
+                    return `<button class="plc-btn ${cls}" onmousedown="setMom('${inp.key}',true)" onmouseup="setMom('${inp.key}',false)" onmouseleave="setMom('${inp.key}',false)" ontouchstart="setMom('${inp.key}',true)" ontouchend="setMom('${inp.key}',false)"><span>${inp.label}</span><span class="addr-chip">${inp.addr}</span></button>`;
+                }
+            }).join('');
+        }
+
+        function toggleInput(key) { plc[key] = !plc[key]; renderInputButtons(); }
+        function setMom(key, v) { plc[key] = v; renderInputButtons(); }
+        function pulseSensor() {
+            plc.sensor = true;
+            if (plc.countVal < plc.countPv) plc.countVal++;
+            renderInputButtons();
+            setTimeout(() => { plc.sensor = false; renderInputButtons(); }, 220);
+        }
+
+        function renderOutputs() {
+            const sc = SCENARIOS[activeSc];
+            const g = document.getElementById('outputsGrid');
+            g.innerHTML = sc.outputs.map(o => {
+                const on = Boolean(plc[o.key]);
+                const cls = on ? (o.fault ? 'fault' : 'active') : '';
+                return `<div class="q-lamp ${cls}"><span class="q-dot"></span><span>${o.addr} — ${o.label}</span></div>`;
+            }).join('');
+        }
+
+        // --- PLC SCAN CYCLE (OB1 EXECUTION) ---
+        function executePlcScan(dtMs) {
+            if (activeSc === 0) {
+                plc.qMotor = (plc.start || plc.qMotor) && !plc.stop && !plc.thermal;
+                plc.qFault = plc.thermal;
+            } else if (activeSc === 1) {
+                plc.qMain = (plc.start || plc.qMain) && !plc.stop && !plc.thermal;
+                plc.qFault = plc.thermal;
+                if (plc.qMain) plc.tonMs = Math.min(4000, plc.tonMs + dtMs);
+                else plc.tonMs = 0;
+                const tDone = plc.tonMs >= 4000;
+                plc.qStar = plc.qMain && !tDone;
+                plc.qDelta = plc.qMain && tDone;
+            } else if (activeSc === 2) {
+                plc.qFwd = (plc.fwd || plc.qFwd) && !plc.stop && !plc.qRev;
+                plc.qRev = (plc.rev || plc.qRev) && !plc.stop && !plc.qFwd;
+            } else if (activeSc === 3) {
+                plc.mReq = (plc.start || plc.mReq) && !plc.stop;
+                if (plc.mReq) plc.tonMs = Math.min(2500, plc.tonMs + dtMs);
+                else plc.tonMs = 0;
+                plc.qRun = plc.tonMs >= 2500;
+                plc.qHorn = plc.mReq && !plc.qRun;
+                if (plc.qRun) { plc.tofMs = 5000; plc.qFan = true; }
+                else if (plc.tofMs > 0) { plc.tofMs = Math.max(0, plc.tofMs - dtMs); plc.qFan = plc.tofMs > 0; }
+                else { plc.qFan = false; }
+            } else if (activeSc === 4) {
+                if (plc.reset) plc.countVal = 0;
+                plc.mBelt = (plc.start || plc.mBelt) && !plc.stop;
+                const full = plc.countVal >= plc.countPv;
+                plc.qBelt = plc.mBelt && !full;
+                plc.qPusher = full;
+                plc.qFull = full;
+            } else if (activeSc === 5) {
+                const ok = !plc.ch1 && !plc.ch2 && !plc.curtain;
+                if (!ok) plc.qSafe = false;
+                else if (plc.reset) plc.qSafe = true;
+                plc.qAlarm = !plc.qSafe;
+            }
+        }
+
+        // --- LADDER DIAGRAM RENDERER ---
+        function drawContact(ctx, x, y, label, addr, isNC, active, flowIn) {
+            const pass = isNC ? !active : active;
+            const energized = flowIn && pass;
+            ctx.strokeStyle = flowIn ? '#00e676' : '#455a64';
+            ctx.lineWidth = flowIn ? 3 : 2;
+            ctx.beginPath(); ctx.moveTo(x - 28, y); ctx.lineTo(x - 10, y); ctx.stroke();
+
+            ctx.strokeStyle = energized ? '#00e676' : (active ? '#ffab40' : '#78909c');
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x - 10, y - 16); ctx.lineTo(x - 10, y + 16);
+            ctx.moveTo(x + 10, y - 16); ctx.lineTo(x + 10, y + 16);
+            if (isNC) { ctx.moveTo(x - 8, y + 13); ctx.lineTo(x + 8, y - 13); }
+            ctx.stroke();
+
+            ctx.strokeStyle = energized ? '#00e676' : '#455a64';
+            ctx.lineWidth = energized ? 3 : 2;
+            ctx.beginPath(); ctx.moveTo(x + 10, y); ctx.lineTo(x + 36, y); ctx.stroke();
+
+            ctx.fillStyle = energized ? '#00e676' : '#cfd8dc';
+            ctx.font = 'bold 11px Consolas, monospace'; ctx.textAlign = 'center';
+            ctx.fillText(addr, x, y - 24);
+            ctx.fillStyle = '#90a4ae'; ctx.font = '10px Segoe UI, sans-serif';
+            ctx.fillText(label, x, y + 29);
+            return energized;
+        }
+
+        function drawCoil(ctx, x, y, label, addr, energized, isFault) {
+            const col = energized ? (isFault ? '#ff1744' : '#00e676') : '#546e7a';
+            ctx.strokeStyle = col; ctx.lineWidth = energized ? 3 : 2;
+            ctx.beginPath(); ctx.arc(x - 8, y, 16, Math.PI * 0.65, Math.PI * 1.35); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x + 8, y, 16, -Math.PI * 0.35, Math.PI * 0.35); ctx.stroke();
+            if (energized) {
+                ctx.fillStyle = isFault ? 'rgba(255,23,68,0.22)' : 'rgba(0,230,118,0.22)';
+                ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = col; ctx.font = 'bold 11px Consolas, monospace'; ctx.textAlign = 'center';
+            ctx.fillText(addr, x, y - 24);
+            ctx.fillStyle = '#cfd8dc'; ctx.font = '10px Segoe UI, sans-serif';
+            ctx.fillText(label, x, y + 29);
+        }
+
+        function drawBlock(ctx, x, y, title, sub, pct, active) {
+            ctx.fillStyle = active ? '#0d2619' : '#101620';
+            ctx.strokeStyle = active ? '#00e676' : '#3d4f66';
+            ctx.lineWidth = 2;
+            ctx.fillRect(x - 42, y - 28, 84, 56);
+            ctx.strokeRect(x - 42, y - 28, 84, 56);
+            ctx.fillStyle = active ? '#00e676' : '#90caf9';
+            ctx.font = 'bold 11px Consolas, monospace'; ctx.textAlign = 'center';
+            ctx.fillText(title, x, y - 10);
+            ctx.fillStyle = '#fff'; ctx.font = '11px Consolas, monospace';
+            ctx.fillText(sub, x, y + 6);
+            ctx.fillStyle = '#1f2937'; ctx.fillRect(x - 34, y + 14, 68, 7);
+            ctx.fillStyle = active ? '#00e676' : '#2979ff';
+            ctx.fillRect(x - 34, y + 14, 68 * Math.max(0, Math.min(1, pct)), 7);
+        }
+
+        function drawWire(ctx, x1, y1, x2, y2, on) {
+            ctx.strokeStyle = on ? '#00e676' : '#37474f';
+            ctx.lineWidth = on ? 3 : 2;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+
+        function renderLadder() {
+            const c = document.getElementById('ladderCanvas');
+            const cssW = Math.max(520, c.parentElement.clientWidth);
+            const cssH = 430;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (c.width !== Math.round(cssW * dpr) || c.height !== Math.round(cssH * dpr)) {
+                c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
+            }
+            const ctx = c.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = '#070b11'; ctx.fillRect(0, 0, cssW, cssH);
+
+            // Subtle grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+            for (let gx = 0; gx < cssW; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cssH); ctx.stroke(); }
+            for (let gy = 0; gy < cssH; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cssW, gy); ctx.stroke(); }
+
+            const leftX = 36, rightX = cssW - 36;
+            // Left Live Power Rail (+24V) & Right Neutral Rail (0V)
+            ctx.strokeStyle = '#00e676'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(leftX, 24); ctx.lineTo(leftX, cssH - 24); ctx.stroke();
+            ctx.strokeStyle = '#455a64'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(rightX, 24); ctx.lineTo(rightX, cssH - 24); ctx.stroke();
+
+            ctx.fillStyle = '#00e676'; ctx.font = 'bold 11px Consolas, monospace'; ctx.textAlign = 'center';
+            ctx.fillText('L+ 24V', leftX, 16);
+            ctx.fillStyle = '#78909c'; ctx.fillText('M 0V', rightX, 16);
+
+            const col1 = leftX + (rightX - leftX) * 0.16;
+            const col2 = leftX + (rightX - leftX) * 0.38;
+            const col3 = leftX + (rightX - leftX) * 0.60;
+            const coilX = rightX - 68;
+
+            if (activeSc === 0) {
+                const y1 = 95, yLatch = 172, y2 = 300;
+                drawWire(ctx, leftX, y1, col1 - 28, y1, true);
+                const f1a = drawContact(ctx, col1, y1, 'Start', 'I0.0', false, plc.start, true);
+                drawWire(ctx, leftX, yLatch, col1 - 28, yLatch, true);
+                const f1b = drawContact(ctx, col1, yLatch, 'Mühürleme', 'Q0.0', false, plc.qMotor, true);
+                const merged = f1a || f1b;
+                drawWire(ctx, col1 + 36, y1, col1 + 36, yLatch, merged);
+                drawWire(ctx, col1 + 36, y1, col2 - 28, y1, merged);
+                const f2 = drawContact(ctx, col2, y1, 'Stop', 'I0.1', true, plc.stop, merged);
+                drawWire(ctx, col2 + 36, y1, col3 - 28, y1, f2);
+                const f3 = drawContact(ctx, col3, y1, 'Termik', 'I0.2', true, plc.thermal, f2);
+                drawWire(ctx, col3 + 36, y1, coilX - 24, y1, f3);
+                drawCoil(ctx, coilX, y1, 'KM1 Motor', 'Q0.0', plc.qMotor, false);
+                drawWire(ctx, coilX + 24, y1, rightX, y1, plc.qMotor);
+
+                // Rung 2: Fault Lamp
+                drawWire(ctx, leftX, y2, col1 - 28, y2, true);
+                const ff = drawContact(ctx, col1, y2, 'Termik', 'I0.2', false, plc.thermal, true);
+                drawWire(ctx, col1 + 36, y2, coilX - 24, y2, ff);
+                drawCoil(ctx, coilX, y2, 'Arıza LED', 'Q0.1', plc.qFault, true);
+                drawWire(ctx, coilX + 24, y2, rightX, y2, plc.qFault);
+            } else if (activeSc === 1) {
+                const y1 = 75, yL = 138, y2 = 228, y3 = 315, y4 = 385;
+                drawWire(ctx, leftX, y1, col1 - 28, y1, true);
+                const a1 = drawContact(ctx, col1, y1, 'Start', 'I0.0', false, plc.start, true);
+                drawWire(ctx, leftX, yL, col1 - 28, yL, true);
+                const a2 = drawContact(ctx, col1, yL, 'Mühür', 'Q0.0', false, plc.qMain, true);
+                const m = a1 || a2;
+                drawWire(ctx, col1 + 36, y1, col1 + 36, yL, m);
+                drawWire(ctx, col1 + 36, y1, col2 - 28, y1, m);
+                const b = drawContact(ctx, col2, y1, 'Stop', 'I0.1', true, plc.stop, m);
+                drawWire(ctx, col2 + 36, y1, col3 - 28, y1, b);
+                const cOk = drawContact(ctx, col3, y1, 'Termik', 'I0.2', true, plc.thermal, b);
+                drawWire(ctx, col3 + 36, y1, coilX - 24, y1, cOk);
+                drawCoil(ctx, coilX, y1, 'K1 Ana', 'Q0.0', plc.qMain, false);
+                drawWire(ctx, coilX + 24, y1, rightX, y1, plc.qMain);
+
+                // Rung 2: TON Timer
+                drawWire(ctx, leftX, y2, col1 - 28, y2, true);
+                const tIn = drawContact(ctx, col1, y2, 'K1 Ana', 'Q0.0', false, plc.qMain, true);
+                drawWire(ctx, col1 + 36, y2, col2 - 42, y2, tIn);
+                const tDone = plc.tonMs >= 4000;
+                drawBlock(ctx, col2, y2, 'TON T1', `${(plc.tonMs / 1000).toFixed(1)}s / 4.0s`, plc.tonMs / 4000, tDone);
+                drawWire(ctx, col2 + 42, y2, rightX, y2, tDone);
+
+                // Rung 3: Star (K2)
+                drawWire(ctx, leftX, y3, col1 - 28, y3, true);
+                const s1 = drawContact(ctx, col1, y3, 'K1 Ana', 'Q0.0', false, plc.qMain, true);
+                drawWire(ctx, col1 + 36, y3, col2 - 28, y3, s1);
+                const s2 = drawContact(ctx, col2, y3, 'T1 Süre', 'T1.Q', true, tDone, s1);
+                drawWire(ctx, col2 + 36, y3, col3 - 28, y3, s2);
+                const s3 = drawContact(ctx, col3, y3, 'K3 Kilit', 'Q0.2', true, plc.qDelta, s2);
+                drawWire(ctx, col3 + 36, y3, coilX - 24, y3, s3);
+                drawCoil(ctx, coilX, y3, 'K2 Yıldız', 'Q0.1', plc.qStar, false);
+                drawWire(ctx, coilX + 24, y3, rightX, y3, plc.qStar);
+
+                // Rung 4: Delta (K3)
+                drawWire(ctx, leftX, y4, col1 - 28, y4, true);
+                const d1 = drawContact(ctx, col1, y4, 'T1 Doldu', 'T1.Q', false, tDone, true);
+                drawWire(ctx, col1 + 36, y4, col2 - 28, y4, d1);
+                const d2 = drawContact(ctx, col2, y4, 'K2 Kilit', 'Q0.1', true, plc.qStar, d1);
+                drawWire(ctx, col2 + 36, y4, coilX - 24, y4, d2);
+                drawCoil(ctx, coilX, y4, 'K3 Üçgen', 'Q0.2', plc.qDelta, false);
+                drawWire(ctx, coilX + 24, y4, rightX, y4, plc.qDelta);
+            } else if (activeSc === 2) {
+                const y1 = 90, y1b = 158, y2 = 265, y2b = 335;
+                // Forward
+                drawWire(ctx, leftX, y1, col1 - 28, y1, true);
+                const f1 = drawContact(ctx, col1, y1, 'İleri', 'I0.0', false, plc.fwd, true);
+                drawWire(ctx, leftX, y1b, col1 - 28, y1b, true);
+                const f2 = drawContact(ctx, col1, y1b, 'Mühür', 'Q0.0', false, plc.qFwd, true);
+                const fm = f1 || f2;
+                drawWire(ctx, col1 + 36, y1, col1 + 36, y1b, fm);
+                drawWire(ctx, col1 + 36, y1, col2 - 28, y1, fm);
+                const fs = drawContact(ctx, col2, y1, 'Stop', 'I0.2', true, plc.stop, fm);
+                drawWire(ctx, col2 + 36, y1, col3 - 28, y1, fs);
+                const fl = drawContact(ctx, col3, y1, 'Geri Kilit', 'Q0.1', true, plc.qRev, fs);
+                drawWire(ctx, col3 + 36, y1, coilX - 24, y1, fl);
+                drawCoil(ctx, coilX, y1, 'KM1 İleri', 'Q0.0', plc.qFwd, false);
+                drawWire(ctx, coilX + 24, y1, rightX, y1, plc.qFwd);
+
+                // Reverse
+                drawWire(ctx, leftX, y2, col1 - 28, y2, true);
+                const r1 = drawContact(ctx, col1, y2, 'Geri', 'I0.1', false, plc.rev, true);
+                drawWire(ctx, leftX, y2b, col1 - 28, y2b, true);
+                const r2 = drawContact(ctx, col1, y2b, 'Mühür', 'Q0.1', false, plc.qRev, true);
+                const rm = r1 || r2;
+                drawWire(ctx, col1 + 36, y2, col1 + 36, y2b, rm);
+                drawWire(ctx, col1 + 36, y2, col2 - 28, y2, rm);
+                const rs = drawContact(ctx, col2, y2, 'Stop', 'I0.2', true, plc.stop, rm);
+                drawWire(ctx, col2 + 36, y2, col3 - 28, y2, rs);
+                const rl = drawContact(ctx, col3, y2, 'İleri Kilit', 'Q0.0', true, plc.qFwd, rs);
+                drawWire(ctx, col3 + 36, y2, coilX - 24, y2, rl);
+                drawCoil(ctx, coilX, y2, 'KM2 Geri', 'Q0.1', plc.qRev, false);
+                drawWire(ctx, coilX + 24, y2, rightX, y2, plc.qRev);
+            } else if (activeSc === 3) {
+                const y1 = 80, y1b = 142, y2 = 235, y3 = 345;
+                drawWire(ctx, leftX, y1, col1 - 28, y1, true);
+                const a = drawContact(ctx, col1, y1, 'Start', 'I0.0', false, plc.start, true);
+                drawWire(ctx, leftX, y1b, col1 - 28, y1b, true);
+                const b = drawContact(ctx, col1, y1b, 'Talep', 'M0.0', false, plc.mReq, true);
+                const m = a || b;
+                drawWire(ctx, col1 + 36, y1, col1 + 36, y1b, m);
+                drawWire(ctx, col1 + 36, y1, col2 - 28, y1, m);
+                const s = drawContact(ctx, col2, y1, 'Stop', 'I0.1', true, plc.stop, m);
+                drawWire(ctx, col2 + 36, y1, coilX - 24, y1, s);
+                drawCoil(ctx, coilX, y1, 'Talep M0', 'M0.0', plc.mReq, false);
+                drawWire(ctx, coilX + 24, y1, rightX, y1, plc.mReq);
+
+                drawWire(ctx, leftX, y2, col1 - 28, y2, true);
+                const tIn = drawContact(ctx, col1, y2, 'Talep', 'M0.0', false, plc.mReq, true);
+                drawWire(ctx, col1 + 36, y2, col2 - 42, y2, tIn);
+                drawBlock(ctx, col2, y2, 'TON 2.5s', `${(plc.tonMs / 1000).toFixed(1)}s`, plc.tonMs / 2500, plc.qRun);
+                drawWire(ctx, col2 + 42, y2, coilX - 24, y2, plc.qRun);
+                drawCoil(ctx, coilX, y2, 'Ana Makine', 'Q0.0', plc.qRun, false);
+                drawWire(ctx, coilX + 24, y2, rightX, y2, plc.qRun);
+
+                drawWire(ctx, leftX, y3, col1 - 28, y3, true);
+                const fIn = drawContact(ctx, col1, y3, 'Makine', 'Q0.0', false, plc.qRun, true);
+                drawWire(ctx, col1 + 36, y3, col2 - 42, y3, fIn);
+                drawBlock(ctx, col2, y3, 'TOF 5.0s', `${(plc.tofMs / 1000).toFixed(1)}s`, plc.tofMs / 5000, plc.qFan);
+                drawWire(ctx, col2 + 42, y3, coilX - 24, y3, plc.qFan);
+                drawCoil(ctx, coilX, y3, 'Soğutma Fan', 'Q0.1', plc.qFan, false);
+                drawWire(ctx, coilX + 24, y3, rightX, y3, plc.qFan);
+            } else if (activeSc === 4) {
+                const y1 = 90, y2 = 215, y3 = 335;
+                drawWire(ctx, leftX, y1, col1 - 28, y1, true);
+                const s = drawContact(ctx, col1, y1, 'Sensör ↑', 'I0.2', false, plc.sensor, true);
+                drawWire(ctx, col1 + 36, y1, col2 - 42, y1, s);
+                drawBlock(ctx, col2, y1, 'CTU C1', `CV: ${plc.countVal} / ${plc.countPv}`, plc.countVal / plc.countPv, plc.qFull);
+                drawWire(ctx, col2 + 42, y1, coilX - 24, y1, plc.qFull);
+                drawCoil(ctx, coilX, y1, 'İtici Piston', 'Q0.1', plc.qPusher, false);
+                drawWire(ctx, coilX + 24, y1, rightX, y1, plc.qPusher);
+
+                drawWire(ctx, leftX, y2, col1 - 28, y2, true);
+                const h = drawContact(ctx, col1, y2, 'Hat M0', 'M0.0', false, plc.mBelt, true);
+                drawWire(ctx, col1 + 36, y2, col2 - 28, y2, h);
+                const nf = drawContact(ctx, col2, y2, 'Dolmadı', 'C1.Q', true, plc.qFull, h);
+                drawWire(ctx, col2 + 36, y2, coilX - 24, y2, nf);
+                drawCoil(ctx, coilX, y2, 'Konveyör', 'Q0.0', plc.qBelt, false);
+                drawWire(ctx, coilX + 24, y2, rightX, y2, plc.qBelt);
+
+                drawWire(ctx, leftX, y3, col1 - 28, y3, true);
+                const r = drawContact(ctx, col1, y3, 'Reset', 'I0.3', false, plc.reset, true);
+                drawWire(ctx, col1 + 36, y3, coilX - 24, y3, r);
+                drawCoil(ctx, coilX, y3, 'C1.R Sıfırla', 'RST', plc.reset, false);
+                drawWire(ctx, coilX + 24, y3, rightX, y3, plc.reset);
+            } else if (activeSc === 5) {
+                const y1 = 95, y1b = 175, y2 = 305;
+                drawWire(ctx, leftX, y1, col1 - 28, y1, true);
+                const c1 = drawContact(ctx, col1, y1, 'E-Stop CH1', 'I0.0', true, plc.ch1, true);
+                drawWire(ctx, col1 + 36, y1, col2 - 28, y1, c1);
+                const c2 = drawContact(ctx, col2, y1, 'E-Stop CH2', 'I0.1', true, plc.ch2, c1);
+                drawWire(ctx, col2 + 36, y1, col3 - 28, y1, c2);
+                const lp = drawContact(ctx, col3, y1, 'Işık Perdesi', 'I0.2', true, plc.curtain, c2);
+                drawWire(ctx, col3 + 36, y1, coilX - 24, y1, lp && (plc.reset || plc.qSafe));
+                // Reset / Latch branch visual
+                drawWire(ctx, col3 + 36, y1, col3 + 36, y1b, lp);
+                ctx.fillStyle = lp ? '#00e676' : '#ff5252';
+                ctx.font = 'bold 10px Consolas, monospace'; ctx.textAlign = 'center';
+                ctx.fillText(lp ? (plc.qSafe ? 'MÜHÜRLÜ (OK)' : 'RESET BEKLENİYOR (I0.3)') : 'EMNİYET İHLALİ!', (col3 + coilX) / 2, y1b + 6);
+                drawCoil(ctx, coilX, y1, 'K1/K2 OK', 'Q0.0', plc.qSafe, false);
+                drawWire(ctx, coilX + 24, y1, rightX, y1, plc.qSafe);
+
+                drawWire(ctx, leftX, y2, col1 - 28, y2, true);
+                const al = drawContact(ctx, col1, y2, 'Emniyet Yok', 'Q0.0', true, plc.qSafe, true);
+                drawWire(ctx, col1 + 36, y2, coilX - 24, y2, al);
+                drawCoil(ctx, coilX, y2, 'Acil Alarm', 'Q0.1', plc.qAlarm, true);
+                drawWire(ctx, coilX + 24, y2, rightX, y2, plc.qAlarm);
+            }
+        }
+
+        // --- LIVE MACHINE ANIMATION ---
+        function renderMachine(dtMs) {
+            const c = document.getElementById('machineCanvas');
+            const cssW = Math.max(260, c.parentElement.clientWidth);
+            const cssH = 225;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (c.width !== Math.round(cssW * dpr) || c.height !== Math.round(cssH * dpr)) {
+                c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
+            }
+            const ctx = c.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = '#090c12'; ctx.fillRect(0, 0, cssW, cssH);
+
+            const statusEl = document.getElementById('machineStatus');
+            const cx = cssW / 2, cy = cssH / 2 + 4;
+
+            if (activeSc === 4) {
+                // Conveyor + Boxes + Pusher
+                if (plc.qBelt) beltOffset = (beltOffset + dtMs * 0.06) % 24;
+                ctx.fillStyle = '#1b222c'; ctx.fillRect(30, cy + 25, cssW - 60, 22);
+                ctx.strokeStyle = plc.qBelt ? '#00e676' : '#455a64'; ctx.lineWidth = 2;
+                ctx.strokeRect(30, cy + 25, cssW - 60, 22);
+                for (let bx = 42 + beltOffset; bx < cssW - 42; bx += 24) {
+                    ctx.fillStyle = '#37474f'; ctx.fillRect(bx, cy + 32, 10, 8);
+                }
+                // Boxes stacked in carton
+                for (let i = 0; i < plc.countVal; i++) {
+                    const xBox = 55 + i * 44;
+                    ctx.fillStyle = plc.qFull ? '#ff9100' : '#2979ff';
+                    ctx.fillRect(xBox, cy - 12, 34, 34);
+                    ctx.strokeStyle = '#fff'; ctx.strokeRect(xBox, cy - 12, 34, 34);
+                }
+                // Pusher Piston
+                const pushExt = plc.qPusher ? 52 : 10;
+                ctx.fillStyle = '#e60000'; ctx.fillRect(cssW - 58, cy - 35, 34, 22);
+                ctx.fillStyle = '#cfd8dc'; ctx.fillRect(cssW - 58 - pushExt, cy - 28, pushExt, 8);
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Consolas, monospace'; ctx.textAlign = 'center';
+                ctx.fillText(`KOLİ SAYACI: ${plc.countVal} / ${plc.countPv} ${plc.qFull ? '— İTİCİ AKTİF!' : ''}`, cx, 30);
+                statusEl.textContent = plc.qFull ? 'KOLİ DOLDU (RESET BEKLER)' : (plc.qBelt ? 'KONVEYÖR ÇALIŞIYOR' : 'DURDURULDU');
+                statusEl.style.color = plc.qFull ? '#ffab40' : (plc.qBelt ? '#00e676' : '#a3a3a3');
+            } else {
+                // Rotating Industrial Motor / Safety Rotor
+                let speed = 0, label = 'DURDU (0 RPM)', col = '#607d8b';
+                if (activeSc === 0) {
+                    if (plc.qMotor) { speed = 0.008; label = 'KM1 ÇALIŞIYOR — 1450 RPM'; col = '#00e676'; }
+                    else if (plc.qFault) { label = 'TERMİK AŞIRI AKIM ARIZASI!'; col = '#ff1744'; }
+                } else if (activeSc === 1) {
+                    if (plc.qStar) { speed = 0.0045; label = 'YILDIZ (Y) KALKIŞ — 2.1×In'; col = '#ffab40'; }
+                    else if (plc.qDelta) { speed = 0.011; label = 'ÜÇGEN (Δ) TAM DEVİR — 1.0×In'; col = '#00e676'; }
+                    else if (plc.qFault) { label = 'TERMİK ARIZA!'; col = '#ff1744'; }
+                } else if (activeSc === 2) {
+                    if (plc.qFwd) { speed = 0.009; label = 'İLERİ (SAAT YÖNÜ — CW)'; col = '#00e676'; }
+                    else if (plc.qRev) { speed = -0.009; label = 'GERİ (TERS YÖN — CCW)'; col = '#ffab40'; }
+                } else if (activeSc === 3) {
+                    if (plc.qRun) { speed = 0.01; label = 'ANA MAKİNE + SOĞUTMA FANI'; col = '#00e676'; }
+                    else if (plc.qHorn) { label = '⚠ KALKIŞ ÖN UYARI SİRENİ...'; col = '#ffab40'; }
+                    else if (plc.qFan) { speed = 0.005; label = `SOĞUTMA FANI AKTİF (${(plc.tofMs/1000).toFixed(1)}s)`; col = '#2979ff'; }
+                } else if (activeSc === 5) {
+                    if (plc.qSafe) { speed = 0.0085; label = 'SIL-3 EMNİYET OK — MAKİNE AKTİF'; col = '#00e676'; }
+                    else { label = (!plc.ch1 && !plc.ch2 && !plc.curtain) ? 'ENGEL KALKTI — MANUEL RESET BASIN' : '🛑 ACİL DURUŞ — K1/K2 KESİLDİ!'; col = '#ff1744'; }
+                }
+                motorAngle += speed * dtMs;
+                statusEl.textContent = label;
+                statusEl.style.color = col;
+
+                // Outer Stator Housing
+                ctx.strokeStyle = col; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.arc(cx, cy + 8, 56, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = '#111822'; ctx.beginPath(); ctx.arc(cx, cy + 8, 52, 0, Math.PI * 2); ctx.fill();
+
+                // Rotating Impeller / Rotor Blades
+                ctx.save(); ctx.translate(cx, cy + 8); ctx.rotate(motorAngle);
+                for (let k = 0; k < 6; k++) {
+                    ctx.rotate(Math.PI / 3);
+                    ctx.fillStyle = speed !== 0 ? col : '#455a64';
+                    ctx.fillRect(-5, -42, 10, 32);
+                }
+                ctx.fillStyle = '#f5f5f5'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+
+                ctx.fillStyle = col; ctx.font = 'bold 12px Consolas, monospace'; ctx.textAlign = 'center';
+                ctx.fillText(label, cx, 26);
+            }
+        }
+
+        function tick(now) {
+            const dt = Math.min(80, now - lastTs);
+            lastTs = now;
+            executePlcScan(dt);
+            renderLadder();
+            renderMachine(dt);
+            renderOutputs();
+            requestAnimationFrame(tick);
+        }
+
+        // Build Scenario Selector Strip
+        document.getElementById('scenarioStrip').innerHTML = SCENARIOS.map((s, idx) =>
+            `<button class="sc-btn ${idx === 0 ? 'active' : ''}" onclick="loadScenario(${idx})"><small>${s.code}</small><strong>${s.short}</strong></button>`
+        ).join('');
+
+        loadScenario(0);
+        requestAnimationFrame(tick);
+    </script>
+    <script src="assets/teztekk-kit.js"></script>
+</body>
+</html>

@@ -4,6 +4,10 @@
   <url><loc>https://teztekk.github.io/temel-seviye.html</loc><priority>0.9</priority></url>
   <url><loc>https://teztekk.github.io/orta-seviye.html</loc><priority>0.9</priority></url>
   <url><loc>https://teztekk.github.io/ileri-seviye.html</loc><priority>0.9</priority></url>
-  <url><loc>https://teztekk.github.io/araclar.html</loc><priority>0.85</priority></url>
-  <url><loc>https://teztekk.github.io/serial-lab.html</loc><priority>0.85</priority></url>
+  <url><loc>https://teztekk.github.io/plc-lab.html</loc><priority>0.9</priority></url>
+  <url><loc>https://teztekk.github.io/pinout.html</loc><priority>0.85</priority></url>
+  <url><loc>https://teztekk.github.io/stream-deck.html</loc><priority>0.85</priority></url>
+  <url><loc>https://teztekk.github.io/rehber-sertifika.html</loc><priority>0.85</priority></url>
+  <url><loc>https://teztekk.github.io/araclar.html</loc><priority>0.8</priority></url>
+  <url><loc>https://teztekk.github.io/serial-lab.html</loc><priority>0.8</priority></url>
 </urlset>

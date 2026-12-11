@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TezTekk | İnteraktif Kart Pinout Rehberi (ESP32, Arduino Uno/Nano, STM32)</title>
+    <meta name="description" content="ESP32 DevKit V1, Arduino Uno R3, Arduino Nano ve STM32 Blue Pill için interaktif SVG pin haritası: PWM, ADC, I2C, SPI, UART filtreleri ve kritik strapping/boot pin uyarıları.">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="assets/logo-icon.png">
+    <link rel="apple-touch-icon" href="assets/logo-icon.png">
+    <meta property="og:title" content="TezTekk | İnteraktif MCU Pinout Rehberi">
+    <meta property="og:description" content="ESP32, Arduino Uno/Nano ve STM32 pin görevleri, voltaj limitleri ve kritik saha uyarıları.">
+    <meta property="og:image" content="assets/logo.jpg">
+    <link rel="stylesheet" href="assets/teztekk-kit.css">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #141414;
+            --bg-panel: #1c1c1c;
+            --text-white: #f5f5f5;
+            --text-gray: #a3a3a3;
+            --accent-red: #e60000;
+            --accent-green: #00c853;
+            --accent-blue: #2979ff;
+            --accent-amber: #ffab40;
+            --border-color: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background: var(--bg-dark); color: var(--text-white); line-height: 1.6; overflow-x: hidden; }
+        .top-bar { height: 4px; background: var(--accent-red); width: 100%; }
+
+        header { background: rgba(10,10,10,0.96); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(8px); }
+        .nav-container { max-width: 1320px; margin: 0 auto; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.6rem; font-weight: 900; letter-spacing: 2px; color: var(--text-white); text-decoration: none; }
+        .logo span { color: var(--accent-red); }
+        .level-nav { display: flex; gap: 0.55rem; align-items: center; flex-wrap: wrap; }
+        .nav-pill { color: var(--text-gray); text-decoration: none; font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border-color); padding: 0.42rem 0.85rem; border-radius: 3px; text-transform: uppercase; transition: 0.2s; }
+        .nav-pill:hover { border-color: var(--accent-red); color: var(--text-white); }
+        .nav-pill.active { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-white); }
+
+        .wrap { max-width: 1320px; margin: 1.6rem auto 4rem; padding: 0 2rem; display: flex; flex-direction: column; gap: 1.4rem; }
+        .page-head { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-red); padding: 1.3rem 1.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .page-head h1 { font-size: 1.55rem; text-transform: uppercase; }
+        .page-head h1 span { color: var(--accent-red); }
+        .page-head p { color: var(--text-gray); font-size: 0.92rem; margin-top: 0.2rem; }
+
+        .board-tabs { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+        .board-btn { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-gray); padding: 0.65rem 1.2rem; font-family: monospace; font-size: 0.84rem; font-weight: 800; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+        .board-btn:hover { border-color: var(--accent-red); color: #fff; }
+        .board-btn.active { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+
+        .filter-bar { background: var(--bg-card); border: 1px solid var(--border-color); padding: 0.85rem 1.2rem; border-radius: 4px; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+        .filter-label { font-family: monospace; font-size: 0.78rem; color: var(--text-gray); margin-right: 6px; font-weight: 700; }
+        .f-btn { background: #1c1c1c; border: 1px solid #333; color: #d4d4d4; padding: 5px 11px; border-radius: 3px; font-family: monospace; font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: 0.15s; }
+        .f-btn:hover { border-color: #64b5f6; color: #fff; }
+        .f-btn.active { background: #2979ff; border-color: #2979ff; color: #fff; }
+        .f-btn.warn-f.active { background: #ff9100; border-color: #ff9100; color: #050505; }
+        .f-btn.safe-f.active { background: #00c853; border-color: #00c853; color: #050505; }
+
+        .pinout-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 1.5rem; align-items: start; }
+        .svg-box { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-blue); border-radius: 4px; padding: 1.2rem; overflow-x: auto; }
+        #boardSvg { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto; }
+
+        .inspector { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); border-radius: 4px; overflow: hidden; position: sticky; top: 82px; }
+        .insp-head { background: #101318; padding: 0.9rem 1.3rem; border-bottom: 1px solid var(--border-color); font-family: monospace; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+        .insp-body { padding: 1.4rem; display: flex; flex-direction: column; gap: 1rem; }
+        .pin-big { font-family: monospace; font-size: 1.5rem; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .pin-tag { font-size: 0.72rem; padding: 3px 8px; border-radius: 3px; font-weight: 800; font-family: monospace; }
+        .t-safe { background: rgba(0,200,83,0.18); color: #00e676; border: 1px solid rgba(0,200,83,0.5); }
+        .t-warn { background: rgba(255,145,0,0.2); color: #ffab40; border: 1px solid rgba(255,145,0,0.55); }
+        .t-pwr  { background: rgba(230,0,0,0.2); color: #ff5252; border: 1px solid rgba(230,0,0,0.5); }
+        .t-info { background: rgba(41,121,255,0.2); color: #64b5f6; border: 1px solid rgba(41,121,255,0.5); }
+
+        .spec-list { list-style: none; border-top: 1px solid #262626; padding-top: 0.8rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.86rem; }
+        .spec-list li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #1d1d1d; padding-bottom: 0.45rem; }
+        .spec-list li span { color: var(--text-gray); }
+        .spec-list li strong { font-family: monospace; color: #fff; text-align: right; }
+
+        .warn-callout { background: rgba(255, 145, 0, 0.1); border: 1px solid rgba(255, 145, 0, 0.45); border-left: 4px solid #ff9100; padding: 0.85rem 1rem; border-radius: 3px; font-size: 0.85rem; color: #ffe0b2; display: none; }
+        .board-specs-bar { background: #0c0f14; border: 1px solid #242b36; padding: 0.85rem 1.2rem; border-radius: 4px; font-family: monospace; font-size: 0.78rem; color: #b0bec5; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; }
+        .board-specs-bar strong { color: #00e676; }
+
+        .pin-node { cursor: pointer; transition: opacity 0.18s; }
+        .pin-node:hover rect.pill-bg { stroke: #fff; stroke-width: 2; }
+
+        footer { border-top: 1px solid var(--border-color); background: #050505; padding: 2rem; text-align: center; color: var(--text-gray); font-size: 0.85rem; }
+        @media (max-width: 960px) { .pinout-grid { grid-template-columns: 1fr; } .inspector { position: static; } }
+    </style>
+</head>
+<body>
+    <div class="top-bar"></div>
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="logo"><img src="assets/logo-icon.png" alt="TezTekk Logo" class="nav-logo-img">TEZ<span>TEKK</span></a>
+            <div class="level-nav">
+                <a href="index.html" class="nav-pill" data-en="← Home">← Ana Sayfa</a>
+                <a href="temel-seviye.html" class="nav-pill">01 // Temel</a>
+                <a href="orta-seviye.html" class="nav-pill">02 // Orta</a>
+                <a href="ileri-seviye.html" class="nav-pill">03 // İleri</a>
+                <a href="plc-lab.html" class="nav-pill">⚡ PLC Lab</a>
+                <a href="pinout.html" class="nav-pill active">📌 Pinout</a>
+                <a href="araclar.html" class="nav-pill">⚙ Araçlar</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <div class="page-head">
+            <div>
+                <h1 data-en="Interactive MCU <span>Pinout Explorer</span>">İnteraktif Kart <span>Pinout Rehberi</span></h1>
+                <p data-en="Click or hover any pin to see PWM, ADC, I2C, SPI, UART roles and critical field warnings (strapping / boot / 5V tolerance).">Herhangi bir pine tıklayın veya üzerine gelin: PWM, ADC, I2C, SPI, UART görevleri, akım limitleri ve kritik saha uyarıları anında görünsün.</p>
+            </div>
+            <div class="board-tabs" id="boardTabs">
+                <button class="board-btn active" onclick="selectBoard('esp32')">ESP32 DevKit V1</button>
+                <button class="board-btn" onclick="selectBoard('uno')">Arduino Uno R3</button>
+                <button class="board-btn" onclick="selectBoard('nano')">Arduino Nano</button>
+                <button class="board-btn" onclick="selectBoard('stm32')">STM32 Blue Pill</button>
+            </div>
+        </div>
+
+        <div class="board-specs-bar" id="boardSpecsBar"></div>
+
+        <div class="filter-bar">
+            <span class="filter-label">GÖREV FİLTRESİ:</span>
+            <button class="f-btn active" data-f="all" onclick="setFilter('all')">Tümü</button>
+            <button class="f-btn safe-f" data-f="safe" onclick="setFilter('safe')">✅ Güvenli I/O</button>
+            <button class="f-btn" data-f="pwm" onclick="setFilter('pwm')">PWM</button>
+            <button class="f-btn" data-f="adc" onclick="setFilter('adc')">ADC (Analog)</button>
+            <button class="f-btn" data-f="i2c" onclick="setFilter('i2c')">I2C</button>
+            <button class="f-btn" data-f="spi" onclick="setFilter('spi')">SPI</button>
+            <button class="f-btn" data-f="uart" onclick="setFilter('uart')">UART</button>
+            <button class="f-btn" data-f="int" onclick="setFilter('int')">Interrupt</button>
+            <button class="f-btn warn-f" data-f="warn" onclick="setFilter('warn')">⚠ Kritik Uyarılar</button>
+        </div>
+
+        <div class="pinout-grid">
+            <div class="svg-box">
+                <svg id="boardSvg" viewBox="0 0 760 660"></svg>
+            </div>
+
+            <div class="inspector">
+                <div class="insp-head">
+                    <span>📌 PİN İNCELEME KARTI</span>
+                    <span id="inspBoardName" style="color:#ff5252;">ESP32 DevKit V1</span>
+                </div>
+                <div class="insp-body">
+                    <div class="pin-big" id="inspTitle">GPIO 21 <span class="pin-tag t-safe">GÜVENLİ I/O</span></div>
+                    <p id="inspDesc" style="color:#cfd8dc;font-size:0.9rem;">Detayları görmek için diyagramdaki herhangi bir pine tıklayın.</p>
+                    <div class="warn-callout" id="inspWarn"></div>
+                    <ul class="spec-list" id="inspSpecs"></ul>
+                    <div id="inspProjects" style="font-size:0.82rem;color:#90caf9;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 TezTekk // Donanım Pinout & Gömülü Sistemler Saha Rehberi
+    </footer>
+
+    <script>
+        const BOARDS = {
+            esp32: {
+                name: 'ESP32 DevKit V1 (30-Pin)',
+                chip: 'ESP-WROOM-32',
+                pcbColor: '#161b24',
+                specs: '<span>Lojik: <strong>3.3V (5V TOLERANS YOK!)</strong></span><span>ADC: <strong>12-Bit (0–4095)</strong></span><span>Max Pin Akımı: <strong>12mA (Önerilen) / 40mA Max</strong></span><span>Çekirdek: <strong>Dual-Core 240MHz + Wi-Fi/BT</strong></span>',
+                left: [
+                    { name: 'EN', role: 'Reset / Enable', tags: ['pwr'], v: '3.3V', desc: 'Kartı sıfırlama (Reset) pini. GND çekildiğinde çip yeniden başlar.' },
+                    { name: 'GPIO 36', role: 'VP / ADC1_0 (Sadece Giriş)', tags: ['adc', 'warn', 'int'], v: '3.3V', desc: '12-bit ADC1 kanalı. Wi-Fi açıkken güvenle analog okuma yapar.', warn: 'SADECE GİRİŞTİR (Input-Only)! Çıkış (OUTPUT) olamaz ve dahili INPUT_PULLUP direnci yoktur.' },
+                    { name: 'GPIO 39', role: 'VN / ADC1_3 (Sadece Giriş)', tags: ['adc', 'warn', 'int'], v: '3.3V', desc: '12-bit ADC1 kanalı. Analog sensörler için idealdir.', warn: 'SADECE GİRİŞTİR (Input-Only)! Dahili pull-up direnci yoktur.' },
+                    { name: 'GPIO 34', role: 'ADC1_6 (Sadece Giriş)', tags: ['adc', 'warn', 'int'], v: '3.3V', desc: 'TezTekk projelerinde analog potansiyometre/sensör okuması için kullanılır.', warn: 'SADECE GİRİŞTİR (Input-Only)! LED veya röle süremez; dahili pull-up yoktur.', proj: 'Temel 04, Orta 01, İleri 01' },
+                    { name: 'GPIO 35', role: 'ADC1_7 (Sadece Giriş)', tags: ['adc', 'warn', 'int'], v: '3.3V', desc: '12-bit ADC1 analog giriş pini (Wi-Fi ile çakışmaz).', warn: 'SADECE GİRİŞTİR (Input-Only)! Dahili pull-up yoktur.' },
+                    { name: 'GPIO 32', role: 'ADC1_4 / PWM / Touch9', tags: ['safe', 'pwm', 'adc', 'int'], v: '3.3V', desc: 'Hem güvenli dijital I/O hem Wi-Fi uyumlu ADC1 pini.', proj: 'Orta 11 (Joystick X)' },
+                    { name: 'GPIO 33', role: 'ADC1_5 / PWM / Touch8', tags: ['safe', 'pwm', 'adc', 'int'], v: '3.3V', desc: 'Güvenli çift yönlü GPIO, PWM ve Wi-Fi uyumlu ADC1.', proj: 'Orta 11 (Joystick Y)' },
+                    { name: 'GPIO 25', role: 'DAC1 / PWM / ADC2_8', tags: ['safe', 'pwm', 'adc', 'int'], v: '3.3V', desc: 'Gerçek 8-bit analog çıkış (DAC1) ve PWM destekler.', warn: 'ADC2 kanalı Wi-Fi aktifken analog okuma yapamaz; dijital/PWM/DAC sorunsuz çalışır.' },
+                    { name: 'GPIO 26', role: 'DAC2 / PWM / ADC2_9', tags: ['safe', 'pwm', 'adc', 'int'], v: '3.3V', desc: 'Gerçek 8-bit DAC2 çıkışı ve güvenli dijital I/O.', warn: 'ADC2 kanalı Wi-Fi aktifken kullanılamaz.' },
+                    { name: 'GPIO 27', role: 'PWM / ADC2_7 / Touch7', tags: ['safe', 'pwm', 'adc', 'int'], v: '3.3V', desc: 'Genel amaçlı güvenli GPIO ve PWM çıkışı.', proj: 'İleri 05 (Enkoder)' },
+                    { name: 'GPIO 14', role: 'HSPI CLK / PWM / ADC2', tags: ['pwm', 'spi', 'adc', 'warn', 'int'], v: '3.3V', desc: 'HSPI saat pini ve PWM çıkışı.', warn: 'Boot sırasında kısa süreli PWM sinyali üretir; röleye direkt bağlamayın.' },
+                    { name: 'GPIO 12', role: 'MTDI / Strapping / HSPI', tags: ['pwm', 'spi', 'adc', 'warn'], v: '3.3V', desc: 'Flash voltajını seçen kritik strapping pini.', warn: 'KRİTİK BOOT PİNİ! Açılışta HIGH çekilirse ESP32 boot etmez (flash hatası). Röle/pull-up bağlamayın!' },
+                    { name: 'GPIO 13', role: 'HSPI MOSI / PWM / ADC2', tags: ['safe', 'pwm', 'spi', 'adc', 'int'], v: '3.3V', desc: 'Güvenli PWM, dijital I/O ve HSPI MOSI pini.' },
+                    { name: 'GND', role: 'Toprak (0V)', tags: ['pwr'], v: '0V', desc: 'Ortak referans toprak hattı.' },
+                    { name: 'VIN (5V)', role: '5V Güç Girişi / USB 5V', tags: ['pwr'], v: '5.0V', desc: 'USB bağlıyken 5V çıkış verir; harici regüleli 5V besleme girişidir.' }
+                ],
+                right: [
+                    { name: 'GPIO 23', role: 'VSPI MOSI / PWM', tags: ['safe', 'pwm', 'spi', 'int'], v: '3.3V', desc: 'Varsayılan VSPI MOSI ve güvenli genel amaçlı çıkış.', proj: 'İleri 02 (MCP2515 CAN)' },
+                    { name: 'GPIO 22', role: 'I2C SCL / PWM', tags: ['safe', 'pwm', 'i2c', 'int'], v: '3.3V', desc: 'Varsayılan donanımsal I2C Saat (SCL) hattı.', proj: 'Orta 01, 12, İleri 06, 08' },
+                    { name: 'TX0 (GPIO1)', role: 'UART0 TX (USB Debug)', tags: ['uart', 'warn'], v: '3.3V', desc: 'USB Seri Monitör gönderim pini.', warn: 'Kod yükleme ve Serial Monitor ile paylaşılır; açılışta veri basar, normal sensör bağlamayın.' },
+                    { name: 'RX0 (GPIO3)', role: 'UART0 RX (USB Debug)', tags: ['uart', 'warn'], v: '3.3V', desc: 'USB Seri Monitör alım pini.', warn: 'USB haberleşmesi ile ortak; harici cihaz bağlarsanız kod yükleme başarısız olabilir.' },
+                    { name: 'GPIO 21', role: 'I2C SDA / PWM', tags: ['safe', 'pwm', 'i2c', 'int'], v: '3.3V', desc: 'Varsayılan donanımsal I2C Veri (SDA) hattı.', proj: 'Orta 01, 12, İleri 06, 08' },
+                    { name: 'GPIO 19', role: 'VSPI MISO / PWM', tags: ['safe', 'pwm', 'spi', 'int'], v: '3.3V', desc: 'Varsayılan VSPI MISO ve güvenli genel amaçlı I/O.', proj: 'İleri 02 (CAN), İleri 04 (MAX6675)' },
+                    { name: 'GPIO 18', role: 'VSPI SCK / PWM', tags: ['safe', 'pwm', 'spi', 'int'], v: '3.3V', desc: 'Varsayılan VSPI Saat (SCK) ve güvenli PWM.', proj: 'İleri 02, İleri 04' },
+                    { name: 'GPIO 5', role: 'VSPI CS / Strapping', tags: ['pwm', 'spi', 'warn', 'int'], v: '3.3V', desc: 'Varsayılan VSPI Chip Select (CS) pini.', warn: 'Strapping pini: Boot sırasında kısa PWM darbesi verir, SPI CS olarak güvenlidir.' },
+                    { name: 'GPIO 17', role: 'UART2 TX / PWM', tags: ['safe', 'pwm', 'uart', 'int'], v: '3.3V', desc: '2. donanımsal seri port (RS485 MAX485 / Nextion HMI / Bluetooth için ideal!).', proj: 'İleri 01 (RS485), İleri 14 (Nextion)' },
+                    { name: 'GPIO 16', role: 'UART2 RX / PWM', tags: ['safe', 'pwm', 'uart', 'int'], v: '3.3V', desc: '2. donanımsal seri port alıcı (RX2) — USB ile çakışmaz!', proj: 'İleri 01, İleri 14' },
+                    { name: 'GPIO 4', role: 'PWM / ADC2_0 / Touch0', tags: ['safe', 'pwm', 'adc', 'int'], v: '3.3V', desc: 'Güvenli dijital giriş/çıkış ve PWM pini.', proj: 'İleri 01 (RS485 DE/RE)' },
+                    { name: 'GPIO 2', role: 'Dahili Mavi LED / Strapping', tags: ['pwm', 'adc', 'warn'], v: '3.3V', desc: 'Kart üzerindeki mavi LED bağlıdır (Temel Proje 01).', warn: 'Boot/Flashing pini! Kod yüklerken HIGH çekili kalırsa yükleme hata verir (Timed out).', proj: 'Temel 01' },
+                    { name: 'GPIO 15', role: 'Strapping / PWM / ADC2', tags: ['pwm', 'spi', 'adc', 'warn'], v: '3.3V', desc: 'Boot log kontrol pini.', warn: 'Açılışta kısa PWM sinyali üretir.' },
+                    { name: 'GND', role: 'Toprak (0V)', tags: ['pwr'], v: '0V', desc: 'Ortak toprak referansı.' },
+                    { name: '3V3', role: '3.3V Regüle Çıkış', tags: ['pwr'], v: '3.3V', desc: 'Sensör ve I2C modülleri için 3.3V besleme çıkışı (max ~500mA).' }
+                ]
+            },
+            uno: {
+                name: 'Arduino Uno R3 (ATmega328P)',
+                chip: 'ATmega328P',
+                pcbColor: '#0c3b4a',
+                specs: '<span>Lojik: <strong>5.0V</strong></span><span>ADC: <strong>10-Bit (0–1023)</strong></span><span>Max Pin Akımı: <strong>20mA (Önerilen) / 40mA Max</strong></span><span>Saat: <strong>16 MHz | 32 KB Flash</strong></span>',
+                left: [
+                    { name: 'IOREF', role: 'Referans Voltajı (5V)', tags: ['pwr'], v: '5V', desc: 'Shield kartlara çalışma mantık voltajını bildirir.' },
+                    { name: 'RESET', role: 'Sıfırlama (Active LOW)', tags: ['pwr'], v: '5V', desc: 'GND çekildiğinde mikrodenetleyiciyi baştan başlatır.' },
+                    { name: '3.3V', role: '3.3V Regüle Çıkış', tags: ['pwr', 'warn'], v: '3.3V', desc: 'Düşük akımlı 3.3V sensörler için çıkış.', warn: 'Maksimum 50mA! ESP8266 veya yüksek akımlı RF modül beslenemez.' },
+                    { name: '5V', role: '5V Ana Besleme', tags: ['pwr'], v: '5V', desc: 'Sensör ve küçük modüller için 5V çıkış (motorları doğrudan buradan beslemeyin!).' },
+                    { name: 'GND', role: 'Toprak (0V)', tags: ['pwr'], v: '0V', desc: 'Ortak toprak hattı.' },
+                    { name: 'VIN', role: 'Harici Besleme (7–12V)', tags: ['pwr', 'warn'], v: '7–12V', desc: 'DC jak yerine harici 9V/12V adaptör bağlama pini.', warn: '12V üzeri dahili regülatörü aşırı ısıtır.' },
+                    { name: 'A0', role: 'ADC0 / Dijital D14', tags: ['safe', 'adc'], v: '5V', desc: '10-bit analog giriş (0–5V = 0–1023).', proj: 'Temel 04, Orta 01, İleri 01' },
+                    { name: 'A1', role: 'ADC1 / Dijital D15', tags: ['safe', 'adc'], v: '5V', desc: '10-bit analog giriş veya dijital I/O.' },
+                    { name: 'A2', role: 'ADC2 / Dijital D16', tags: ['safe', 'adc'], v: '5V', desc: '10-bit analog giriş veya dijital I/O.' },
+                    { name: 'A3', role: 'ADC3 / Dijital D17', tags: ['safe', 'adc'], v: '5V', desc: '10-bit analog giriş veya dijital I/O.' },
+                    { name: 'A4', role: 'I2C SDA / ADC4', tags: ['safe', 'adc', 'i2c'], v: '5V', desc: 'Donanımsal I2C Veri (SDA) hattı.', proj: 'Orta 01 (LCD), 12 (RTC), İleri 06, 08' },
+                    { name: 'A5', role: 'I2C SCL / ADC5', tags: ['safe', 'adc', 'i2c'], v: '5V', desc: 'Donanımsal I2C Saat (SCL) hattı.', proj: 'Orta 01, 12, İleri 06, 08' }
+                ],
+                right: [
+                    { name: 'D13', role: 'SPI SCK / Dahili LED', tags: ['safe', 'spi'], v: '5V', desc: 'SPI Saat pini ve dahili sarı LED.', proj: 'Temel 01, İleri 02' },
+                    { name: 'D12', role: 'SPI MISO', tags: ['safe', 'spi'], v: '5V', desc: 'Donanımsal SPI MISO girişi.', proj: 'İleri 02 (MCP2515)' },
+                    { name: 'D11 ~', role: 'PWM / SPI MOSI', tags: ['safe', 'pwm', 'spi'], v: '5V', desc: '490Hz 8-bit PWM ve SPI MOSI.', proj: 'İleri 01, 02' },
+                    { name: 'D10 ~', role: 'PWM / SPI SS (CS)', tags: ['safe', 'pwm', 'spi'], v: '5V', desc: '490Hz PWM ve varsayılan SPI CS.', proj: 'Orta 03 (L298N), İleri 02' },
+                    { name: 'D9 ~', role: 'PWM (Timer1)', tags: ['safe', 'pwm'], v: '5V', desc: 'Servo ve motor PWM kontrolü için ideal.', proj: 'Temel 05, 09, Orta 03' },
+                    { name: 'D8', role: 'Dijital I/O', tags: ['safe'], v: '5V', desc: 'Genel amaçlı güvenli dijital pin.' },
+                    { name: 'D7', role: 'Dijital I/O', tags: ['safe'], v: '5V', desc: 'Genel amaçlı güvenli dijital pin.' },
+                    { name: 'D6 ~', role: 'PWM (980Hz Timer0)', tags: ['safe', 'pwm'], v: '5V', desc: '980Hz yüksek frekanslı PWM çıkışı.', proj: 'Temel 07 (RGB), İleri 05' },
+                    { name: 'D5 ~', role: 'PWM (980Hz Timer0)', tags: ['safe', 'pwm'], v: '5V', desc: '980Hz PWM çıkışı.', proj: 'Orta 03 (L298N ENA)' },
+                    { name: 'D4', role: 'Dijital I/O', tags: ['safe'], v: '5V', desc: 'Genel amaçlı dijital pin.', proj: 'İleri 01 (RS485 DE/RE)' },
+                    { name: 'D3 ~', role: 'INT1 (Kesme) / PWM', tags: ['safe', 'pwm', 'int'], v: '5V', desc: 'Donanımsal dış kesme (attachInterrupt) + PWM.', proj: 'Orta 10 (Enkoder), İleri 05' },
+                    { name: 'D2', role: 'INT0 (Kesme)', tags: ['safe', 'int'], v: '5V', desc: 'Donanımsal dış kesme (Acil Stop / Enkoder).', proj: 'Temel 14 (E-Stop), İleri 03, 05' },
+                    { name: 'D1 (TX)', role: 'UART TX (USB)', tags: ['uart', 'warn'], v: '5V', desc: 'Donanımsal Seri Port TX.', warn: 'USB çipine bağlıdır! Kod yüklerken buraya bağlı Bluetooth/sensör kablolarını sökün.' },
+                    { name: 'D0 (RX)', role: 'UART RX (USB)', tags: ['uart', 'warn'], v: '5V', desc: 'Donanımsal Seri Port RX.', warn: 'USB ile ortak; kod yükleme hatasına (stk500 not in sync) yol açabilir.' }
+                ]
+            },
+            nano: {
+                name: 'Arduino Nano (ATmega328P)',
+                chip: 'ATmega328P-AU',
+                pcbColor: '#0e3352',
+                specs: '<span>Lojik: <strong>5.0V</strong></span><span>ADC: <strong>8 Kanal (A0–A7)</strong></span><span>Kritik Fark: <strong>A6 & A7 Sadece Analog!</strong></span><span>Breadboard: <strong>Doğrudan Takılır</strong></span>',
+                left: [
+                    { name: 'D13', role: 'SPI SCK / Dahili LED', tags: ['safe', 'spi'], v: '5V', desc: 'SPI Saat ve dahili LED.' },
+                    { name: '3V3', role: '3.3V Çıkış (CH340/FTDI)', tags: ['pwr', 'warn'], v: '3.3V', desc: 'USB dönüştürücüden gelen düşük akımlı 3.3V.', warn: 'Sadece ~30–50mA akım verebilir.' },
+                    { name: 'REF', role: 'AREF Analog Referans', tags: ['adc'], v: '0–5V', desc: 'Harici hassas ADC referans voltajı girişi.' },
+                    { name: 'A0', role: 'ADC0 / Dijital', tags: ['safe', 'adc'], v: '5V', desc: '10-bit analog veya dijital pin.' },
+                    { name: 'A1', role: 'ADC1 / Dijital', tags: ['safe', 'adc'], v: '5V', desc: '10-bit analog veya dijital pin.' },
+                    { name: 'A2', role: 'ADC2 / Dijital', tags: ['safe', 'adc'], v: '5V', desc: '10-bit analog veya dijital pin.' },
+                    { name: 'A3', role: 'ADC3 / Dijital', tags: ['safe', 'adc'], v: '5V', desc: '10-bit analog veya dijital pin.' },
+                    { name: 'A4', role: 'I2C SDA / ADC4', tags: ['safe', 'adc', 'i2c'], v: '5V', desc: 'I2C Veri hattı.' },
+                    { name: 'A5', role: 'I2C SCL / ADC5', tags: ['safe', 'adc', 'i2c'], v: '5V', desc: 'I2C Saat hattı.' },
+                    { name: 'A6', role: 'ADC6 (SADECE ANALOG)', tags: ['adc', 'warn'], v: '5V', desc: 'Ekstra 10-bit analog giriş.', warn: 'DİJİTAL OLARAK KULLANILAMAZ! digitalWrite / digitalRead çalışmaz.' },
+                    { name: 'A7', role: 'ADC7 (SADECE ANALOG)', tags: ['adc', 'warn'], v: '5V', desc: 'Ekstra 10-bit analog giriş.', warn: 'DİJİTAL OLARAK KULLANILAMAZ! Sadece analogRead() destekler.' },
+                    { name: '5V', role: '5V Besleme', tags: ['pwr'], v: '5V', desc: 'Regüleli 5V hat.' },
+                    { name: 'VIN', role: '7–12V Harici Besleme', tags: ['pwr'], v: '7–12V', desc: 'Harici adaptör besleme pini.' }
+                ],
+                right: [
+                    { name: 'D12', role: 'SPI MISO', tags: ['safe', 'spi'], v: '5V', desc: 'SPI MISO hattı.' },
+                    { name: 'D11 ~', role: 'PWM / SPI MOSI', tags: ['safe', 'pwm', 'spi'], v: '5V', desc: 'PWM + SPI MOSI.' },
+                    { name: 'D10 ~', role: 'PWM / SPI SS', tags: ['safe', 'pwm', 'spi'], v: '5V', desc: 'PWM + SPI CS.' },
+                    { name: 'D9 ~', role: 'PWM (Timer1)', tags: ['safe', 'pwm'], v: '5V', desc: 'Servo ve motor PWM.' },
+                    { name: 'D8', role: 'Dijital I/O', tags: ['safe'], v: '5V', desc: 'Genel amaçlı I/O.' },
+                    { name: 'D7', role: 'Dijital I/O', tags: ['safe'], v: '5V', desc: 'Genel amaçlı I/O.' },
+                    { name: 'D6 ~', role: 'PWM (980Hz)', tags: ['safe', 'pwm'], v: '5V', desc: 'Yüksek frekanslı PWM.' },
+                    { name: 'D5 ~', role: 'PWM (980Hz)', tags: ['safe', 'pwm'], v: '5V', desc: 'Yüksek frekanslı PWM.' },
+                    { name: 'D4', role: 'Dijital I/O', tags: ['safe'], v: '5V', desc: 'Genel amaçlı I/O.' },
+                    { name: 'D3 ~', role: 'INT1 / PWM', tags: ['safe', 'pwm', 'int'], v: '5V', desc: 'Donanımsal kesme + PWM.' },
+                    { name: 'D2', role: 'INT0', tags: ['safe', 'int'], v: '5V', desc: 'Donanımsal dış kesme.' },
+                    { name: 'GND', role: 'Toprak (0V)', tags: ['pwr'], v: '0V', desc: 'Ortak toprak.' },
+                    { name: 'TX1 / RX0', role: 'UART0 (USB Ortak)', tags: ['uart', 'warn'], v: '5V', desc: 'USB Seri Port hattı.', warn: 'Kod yüklerken harici UART modülünü sökün (CH340 bootloader çakışması).' }
+                ]
+            },
+            stm32: {
+                name: 'STM32F103C8T6 (Blue Pill)',
+                chip: 'ARM Cortex-M3',
+                pcbColor: '#0b2c5c',
+                specs: '<span>Lojik: <strong>3.3V (FT Pinler 5V Toleranslı)</strong></span><span>ADC: <strong>12-Bit (10 Kanal)</strong></span><span>Saat: <strong>72 MHz</strong></span><span>Endüstri: <strong>Dahili CAN-Bus + 3×UART</strong></span>',
+                left: [
+                    { name: 'VBAT', role: 'RTC Pil Girişi (3V)', tags: ['pwr'], v: '1.8–3.6V', desc: 'Dahili RTC saati için CR2032 pil girişi.' },
+                    { name: 'PC13', role: 'Dahili Mavi LED', tags: ['warn'], v: '3.3V', desc: 'Kart üzerindeki LED (Active-LOW: LOW verince yanar).', warn: 'Maksimum 3mA akım kapasitesi! Röle veya harici yük sürmeyin.' },
+                    { name: 'PA0', role: 'ADC0 / TIM2_CH1 / WKUP', tags: ['safe', 'adc', 'pwm', 'int'], v: '3.3V', desc: '12-bit ADC ve PWM destekli giriş/çıkış (5V toleranslı DEĞİL!).' },
+                    { name: 'PA1', role: 'ADC1 / TIM2_CH2', tags: ['safe', 'adc', 'pwm', 'int'], v: '3.3V', desc: '12-bit ADC + PWM.' },
+                    { name: 'PA2', role: 'USART2_TX / ADC2 / PWM', tags: ['safe', 'uart', 'adc', 'pwm'], v: '3.3V', desc: '2. donanımsal seri port TX (RS485 için ideal).' },
+                    { name: 'PA3', role: 'USART2_RX / ADC3 / PWM', tags: ['safe', 'uart', 'adc', 'pwm'], v: '3.3V', desc: '2. donanımsal seri port RX.' },
+                    { name: 'PA4', role: 'SPI1_NSS / ADC4', tags: ['safe', 'spi', 'adc'], v: '3.3V', desc: 'SPI1 Chip Select + ADC.' },
+                    { name: 'PA5', role: 'SPI1_SCK / ADC5', tags: ['safe', 'spi', 'adc'], v: '3.3V', desc: 'SPI1 Saat hattı.' },
+                    { name: 'PA6', role: 'SPI1_MISO / PWM / ADC6', tags: ['safe', 'spi', 'pwm', 'adc'], v: '3.3V', desc: 'SPI1 MISO + TIM3 PWM.' },
+                    { name: 'PA7', role: 'SPI1_MOSI / PWM / ADC7', tags: ['safe', 'spi', 'pwm', 'adc'], v: '3.3V', desc: 'SPI1 MOSI + TIM3 PWM.' },
+                    { name: 'PB0', role: 'ADC8 / TIM3_CH3 (PWM)', tags: ['safe', 'adc', 'pwm'], v: '3.3V', desc: '12-bit ADC + PWM.' },
+                    { name: 'PB1', role: 'ADC9 / TIM3_CH4 (PWM)', tags: ['safe', 'adc', 'pwm'], v: '3.3V', desc: '12-bit ADC + PWM.' },
+                    { name: 'PB10 (FT)', role: 'I2C2_SCL / USART3_TX', tags: ['safe', 'i2c', 'uart'], v: '5V Tol.', desc: '5V toleranslı (FT) 3. seri port TX / I2C2 SCL.' },
+                    { name: 'PB11 (FT)', role: 'I2C2_SDA / USART3_RX', tags: ['safe', 'i2c', 'uart'], v: '5V Tol.', desc: '5V toleranslı (FT) 3. seri port RX / I2C2 SDA.' }
+                ],
+                right: [
+                    { name: 'PB12 (FT)', role: 'SPI2_NSS (5V Tol.)', tags: ['safe', 'spi'], v: '5V Tol.', desc: '2. SPI kanalı CS pini (5V toleranslı).' },
+                    { name: 'PB13 (FT)', role: 'SPI2_SCK (5V Tol.)', tags: ['safe', 'spi'], v: '5V Tol.', desc: 'SPI2 Saat pini.' },
+                    { name: 'PB14 (FT)', role: 'SPI2_MISO (5V Tol.)', tags: ['safe', 'spi'], v: '5V Tol.', desc: 'SPI2 MISO pini.' },
+                    { name: 'PB15 (FT)', role: 'SPI2_MOSI (5V Tol.)', tags: ['safe', 'spi'], v: '5V Tol.', desc: 'SPI2 MOSI pini.' },
+                    { name: 'PA8 (FT)', role: 'TIM1_CH1 PWM / MCO', tags: ['safe', 'pwm'], v: '5V Tol.', desc: 'İleri düzey TIM1 motor PWM çıkışı.' },
+                    { name: 'PA9 (FT)', role: 'USART1_TX / PWM', tags: ['safe', 'uart', 'pwm'], v: '5V Tol.', desc: 'Ana donanımsal UART1 TX (5V toleranslı).' },
+                    { name: 'PA10 (FT)', role: 'USART1_RX / PWM', tags: ['safe', 'uart', 'pwm'], v: '5V Tol.', desc: 'Ana donanımsal UART1 RX (5V toleranslı).' },
+                    { name: 'PA11 (FT)', role: 'CAN_RX / USB D-', tags: ['warn', 'pwm'], v: '5V Tol.', desc: 'Dahili CAN-Bus Alıcı pini.', warn: 'USB D- ile paylaşılır: Aynı anda hem USB hem dahili CAN-Bus kullanılamaz!' },
+                    { name: 'PA12 (FT)', role: 'CAN_TX / USB D+', tags: ['warn'], v: '5V Tol.', desc: 'Dahili CAN-Bus Verici pini.', warn: 'USB D+ ile paylaşılır; CAN kullanırken ST-Link üzerinden programlayın.' },
+                    { name: 'PB6 (FT)', role: 'I2C1_SCL / TIM4_CH1', tags: ['safe', 'i2c', 'pwm'], v: '5V Tol.', desc: 'Ana I2C1 Saat hattı (5V I2C modüllerle güvenli!).' },
+                    { name: 'PB7 (FT)', role: 'I2C1_SDA / TIM4_CH2', tags: ['safe', 'i2c', 'pwm'], v: '5V Tol.', desc: 'Ana I2C1 Veri hattı (5V toleranslı).' },
+                    { name: 'PB8 (FT)', role: 'TIM4_CH3 / Alt CAN_RX', tags: ['safe', 'pwm'], v: '5V Tol.', desc: 'Alternatif CAN_RX (remap ile USB çakışmadan CAN!).' },
+                    { name: 'PB9 (FT)', role: 'TIM4_CH4 / Alt CAN_TX', tags: ['safe', 'pwm'], v: '5V Tol.', desc: 'Alternatif CAN_TX + PWM.' },
+                    { name: '3V3 / 5V / GND', role: 'Güç Rayları', tags: ['pwr'], v: '3.3V / 5V', desc: 'Kart besleme ve toprak hatları.' }
+                ]
+            }
+        };
+
+        let curBoard = 'esp32';
+        let curFilter = 'all';
+
+        function pinColor(pin) {
+            if (pin.tags.includes('pwr')) return '#b71c1c';
+            if (pin.tags.includes('warn')) return '#e65100';
+            if (pin.tags.includes('i2c')) return '#1565c0';
+            if (pin.tags.includes('spi')) return '#6a1b9a';
+            if (pin.tags.includes('adc')) return '#00695c';
+            return '#1b5e20';
+        }
+
+        function matchesFilter(pin) {
+            if (curFilter === 'all') return true;
+            return pin.tags.includes(curFilter);
+        }
+
+        function showPinDetail(side, idx) {
+            const b = BOARDS[curBoard];
+            const pin = b[side][idx];
+            document.getElementById('inspBoardName').textContent = b.name;
+            const badge = pin.tags.includes('pwr')
+                ? '<span class="pin-tag t-pwr">GÜÇ / SİSTEM</span>'
+                : (pin.tags.includes('warn')
+                    ? '<span class="pin-tag t-warn">⚠ DİKKAT / UYARI</span>'
+                    : '<span class="pin-tag t-safe">✅ GÜVENLİ I/O</span>');
+            document.getElementById('inspTitle').innerHTML = `${pin.name} ${badge}`;
+            document.getElementById('inspDesc').textContent = pin.desc;
+
+            const wEl = document.getElementById('inspWarn');
+            if (pin.warn) { wEl.style.display = 'block'; wEl.innerHTML = `<strong>⚠ SAHA UYARISI:</strong> ${pin.warn}`; }
+            else { wEl.style.display = 'none'; }
+
+            const tagStr = pin.tags.filter(t => t !== 'safe' && t !== 'warn' && t !== 'pwr').map(t => t.toUpperCase()).join(', ') || 'Genel Dijital / Güç';
+            document.getElementById('inspSpecs').innerHTML = `
+                <li><span>Birincil Görev</span><strong>${pin.role}</strong></li>
+                <li><span>Voltaj Seviyesi</span><strong>${pin.v}</strong></li>
+                <li><span>Desteklenen Arayüzler</span><strong>${tagStr}</strong></li>
+                <li><span>Konum</span><strong>${side === 'left' ? 'Sol Header' : 'Sağ Header'} #${idx + 1}</strong></li>
+            `;
+            document.getElementById('inspProjects').innerHTML = pin.proj
+                ? `🔗 <strong>TezTekk Projelerinde Kullanım:</strong> ${pin.proj}`
+                : `💡 Tüm projelerde <code>Ctrl+K</code> ile bu pini kullanan devreleri arayabilirsiniz.`;
+        }
+
+        function renderBoard() {
+            const b = BOARDS[curBoard];
+            document.getElementById('boardSpecsBar').innerHTML = b.specs;
+            const svg = document.getElementById('boardSvg');
+            const rows = Math.max(b.left.length, b.right.length);
+            const rowH = 38;
+            const startY = 82;
+            const svgH = startY + rows * rowH + 36;
+            svg.setAttribute('viewBox', `0 0 760 ${svgH}`);
+
+            let html = '';
+            // PCB Body
+            html += `<rect x="260" y="34" width="240" height="${svgH - 64}" rx="14" fill="${b.pcbColor}" stroke="#39495c" stroke-width="3"/>`;
+            // USB Connector
+            html += `<rect x="336" y="16" width="88" height="32" rx="4" fill="#90a4ae" stroke="#cfd8dc" stroke-width="2"/>`;
+            html += `<text x="380" y="36" text-anchor="middle" fill="#111" font-family="Consolas" font-size="11" font-weight="bold">USB</text>`;
+            // MCU Chip Silicon Square
+            html += `<rect x="315" y="${Math.round(svgH * 0.36)}" width="130" height="120" rx="6" fill="#111" stroke="#e60000" stroke-width="2"/>`;
+            html += `<text x="380" y="${Math.round(svgH * 0.36) + 52}" text-anchor="middle" fill="#fff" font-family="Consolas" font-size="13" font-weight="bold">${b.chip}</text>`;
+            html += `<text x="380" y="${Math.round(svgH * 0.36) + 74}" text-anchor="middle" fill="#e60000" font-family="Consolas" font-size="11" font-weight="bold">TEZTEKK LAB</text>`;
+
+            // Left pins
+            b.left.forEach((p, i) => {
+                const y = startY + i * rowH;
+                const ok = matchesFilter(p);
+                const op = ok ? '1' : '0.22';
+                const col = pinColor(p);
+                html += `<g class="pin-node" opacity="${op}" onclick="showPinDetail('left',${i})" onmouseenter="showPinDetail('left',${i})">`;
+                html += `<line x1="234" y1="${y}" x2="274" y2="${y}" stroke="${ok ? '#90caf9' : '#333'}" stroke-width="2"/>`;
+                html += `<circle cx="276" cy="${y}" r="6" fill="#ffd54f" stroke="#222" stroke-width="2"/>`;
+                html += `<rect class="pill-bg" x="12" y="${y - 14}" width="222" height="28" rx="4" fill="${col}" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>`;
+                html += `<text x="22" y="${y + 4}" fill="#fff" font-family="Consolas" font-size="11.5" font-weight="bold">${p.name}</text>`;
+                html += `<text x="224" y="${y + 4}" text-anchor="end" fill="#e0e0e0" font-family="Segoe UI" font-size="10">${p.role.slice(0, 22)}</text>`;
+                html += `</g>`;
+            });
+
+            // Right pins
+            b.right.forEach((p, i) => {
+                const y = startY + i * rowH;
+                const ok = matchesFilter(p);
+                const op = ok ? '1' : '0.22';
+                const col = pinColor(p);
+                html += `<g class="pin-node" opacity="${op}" onclick="showPinDetail('right',${i})" onmouseenter="showPinDetail('right',${i})">`;
+                html += `<line x1="486" y1="${y}" x2="526" y2="${y}" stroke="${ok ? '#90caf9' : '#333'}" stroke-width="2"/>`;
+                html += `<circle cx="484" cy="${y}" r="6" fill="#ffd54f" stroke="#222" stroke-width="2"/>`;
+                html += `<rect class="pill-bg" x="526" y="${y - 14}" width="222" height="28" rx="4" fill="${col}" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>`;
+                html += `<text x="536" y="${y + 4}" fill="#fff" font-family="Consolas" font-size="11.5" font-weight="bold">${p.name}</text>`;
+                html += `<text x="738" y="${y + 4}" text-anchor="end" fill="#e0e0e0" font-family="Segoe UI" font-size="10">${p.role.slice(0, 22)}</text>`;
+                html += `</g>`;
+            });
+
+            svg.innerHTML = html;
+            showPinDetail('right', 0);
+        }
+
+        function selectBoard(key) {
+            curBoard = key;
+            const keys = ['esp32', 'uno', 'nano', 'stm32'];
+            document.querySelectorAll('.board-btn').forEach((b, i) => b.classList.toggle('active', keys[i] === key));
+            renderBoard();
+        }
+        function setFilter(f) {
+            curFilter = f;
+            document.querySelectorAll('.f-btn').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+            renderBoard();
+        }
+
+        renderBoard();
+    </script>
+    <script src="assets/teztekk-kit.js"></script>
+</body>
+</html>

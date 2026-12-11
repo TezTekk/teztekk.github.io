@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TezTekk | Endüstriyel Otomasyon & Donanım Projeleri</title>
-    <meta name="description" content="TezTekk: 45 interaktif 360° 3B Arduino/ESP32 simülasyonu, Proteus ISIS şemaları, mühendislik hesaplayıcıları, Web Serial Plotter ve açık kaynak donanım projeleri.">
+    <meta name="description" content="TezTekk: 45 interaktif 360° 3B Arduino/ESP32 simülasyonu, PLC Ladder Lab, Pinout Rehberi, mühendislik hesaplayıcıları, Web Serial Plotter ve açık kaynak donanım projeleri.">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="assets/logo-icon.png">
     <link rel="apple-touch-icon" href="assets/logo-icon.png">
     <meta property="og:type" content="website">
@@ -124,12 +126,26 @@
         .level-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 1rem; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-white); }
         .level-card:hover .level-footer { color: var(--accent-red); }
 
-        .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; margin-top: 1.8rem; }
-        .lab-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-green); padding: 1.8rem; text-decoration: none; color: inherit; display: flex; justify-content: space-between; align-items: center; gap: 1.2rem; transition: 0.2s; }
+        .lab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; margin-top: 1.8rem; }
+        .lab-card { background: var(--bg-card); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-green); padding: 1.55rem; text-decoration: none; color: inherit; display: flex; justify-content: space-between; align-items: center; gap: 1rem; transition: 0.2s; }
         .lab-card.blue { border-left-color: var(--accent-blue); }
+        .lab-card.red { border-left-color: var(--accent-red); }
+        .lab-card.amber { border-left-color: #ffab40; }
         .lab-card:hover { background: #191919; transform: translateY(-3px); }
-        .lab-card h3 { font-size: 1.2rem; text-transform: uppercase; margin-bottom: 0.4rem; }
-        .lab-card p { font-size: 0.88rem; color: var(--text-gray); }
+        .lab-card h3 { font-size: 1.08rem; text-transform: uppercase; margin-bottom: 0.35rem; }
+        .lab-card p { font-size: 0.85rem; color: var(--text-gray); }
+
+        /* Instagram Reels Vitrini */
+        .reels-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4rem; }
+        .reel-card { background: linear-gradient(160deg, #161820 0%, #0b0c10 100%); border: 1px solid var(--border-color); border-top: 3px solid var(--accent-red); border-radius: 6px; padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; min-height: 250px; transition: 0.22s; }
+        .reel-card:hover { transform: translateY(-4px); border-color: var(--accent-red); box-shadow: 0 14px 32px rgba(230,0,0,0.14); }
+        .reel-top { display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-size: 0.72rem; color: #ff5252; font-weight: 800; }
+        .reel-card h3 { font-size: 1.05rem; margin: 0.45rem 0; line-height: 1.35; }
+        .reel-card p { font-size: 0.84rem; color: var(--text-gray); }
+        .reel-actions { display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid #23262e; padding-top: 0.8rem; }
+        .reel-link { flex: 1; text-align: center; padding: 0.5rem 0.55rem; background: #191c22; border: 1px solid #2e3440; color: #f5f5f5; text-decoration: none; font-family: monospace; font-size: 0.72rem; font-weight: 700; border-radius: 3px; transition: 0.15s; }
+        .reel-link:hover { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+        .reel-link.ig { border-color: rgba(230,0,0,0.45); color: #ff8a80; }
 
         /* İletişim Formu */
         .contact-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 2rem; }
@@ -149,7 +165,7 @@
         .copyright { color: var(--text-gray); font-size: 0.85rem; }
 
         @media (max-width: 900px) {
-            .hero, .featured-project, .about-vision-grid, .levels-grid, .lab-grid, .contact-grid { grid-template-columns: 1fr; }
+            .hero, .featured-project, .about-vision-grid, .levels-grid, .lab-grid, .reels-grid, .contact-grid { grid-template-columns: 1fr; }
             .project-visual { border-right: none; border-bottom: 1px solid var(--border-color); }
             .download-grid, .cf-row { grid-template-columns: 1fr; }
             .hero h1 { font-size: 2.2rem; }
@@ -172,20 +188,31 @@
             <button class="menu-toggle" id="menuToggle" aria-label="Menüyü Aç">☰</button>
             <nav id="mainNav">
                 <ul>
-                    <li><a href="#hakkimda">Hakkımda</a></li>
-                    <li><a href="#projeler">Projeler</a></li>
+                    <li><a href="#hakkimda" data-en="About">Hakkımda</a></li>
+                    <li><a href="stream-deck.html" data-en="Stream Deck">Stream Deck</a></li>
                     <li class="dropdown">
-                        <button class="dropbtn" id="otomasyonBtn">Otomasyon (45) ▾</button>
+                        <button class="dropbtn" id="otomasyonBtn" data-en="Automation (45) ▾">Otomasyon (45) ▾</button>
                         <div class="dropdown-menu" id="otomasyonMenu">
                             <a href="temel-seviye.html"><span>Temel Seviye (15)</span><span class="cat-code">01 →</span></a>
                             <a href="orta-seviye.html"><span>Orta Seviye (15)</span><span class="cat-code">02 →</span></a>
                             <a href="ileri-seviye.html"><span>İleri Seviye (15)</span><span class="cat-code">03 →</span></a>
                         </div>
                     </li>
-                    <li><a href="araclar.html">Araç Kutusu</a></li>
-                    <li><a href="serial-lab.html">Serial & 3D Lab</a></li>
-                    <li><a href="#iletisim-form">İletişim</a></li>
-                    <li><button class="tk-toolbar-btn" type="button" onclick="openTezTekkSearch()">🔍 Ara <span style="opacity:0.6;font-size:0.7rem;">Ctrl+K</span></button></li>
+                    <li class="dropdown">
+                        <button class="dropbtn" id="labBtn" data-en="Labs & Tools (6) ▾">Lab & Araçlar (6) ▾</button>
+                        <div class="dropdown-menu" id="labMenu">
+                            <a href="plc-lab.html"><span>⚡ PLC Ladder Simülatörü</span><span class="cat-code">PLC →</span></a>
+                            <a href="pinout.html"><span>📌 Kart Pinout Rehberi</span><span class="cat-code">PIN →</span></a>
+                            <a href="stream-deck.html"><span>🎛️ Stream Deck Konfigüratör</span><span class="cat-code">USB →</span></a>
+                            <a href="rehber-sertifika.html"><span>🏆 Arıza Teşhis & Sertifika</span><span class="cat-code">PRO →</span></a>
+                            <a href="araclar.html"><span>⚙ Mühendislik Araç Kutusu</span><span class="cat-code">6× →</span></a>
+                            <a href="serial-lab.html"><span>📡 Web Serial & 3D STL Lab</span><span class="cat-code">3D →</span></a>
+                        </div>
+                    </li>
+                    <li><a href="#iletisim-form" data-en="Contact">İletişim</a></li>
+                    <li><button class="tk-toolbar-btn" type="button" onclick="openTezTekkSearch()">🔍 <span data-en="Search">Ara</span> <span style="opacity:0.6;font-size:0.7rem;">Ctrl+K</span></button></li>
+                    <li><button class="tk-toolbar-btn tk-lang-btn" type="button" onclick="toggleTezTekkLang()">🇬🇧 EN</button></li>
+                    <li><button class="tk-toolbar-btn tk-install-btn" type="button" style="display:none;" onclick="installTezTekkPwa()">📲 Kur</button></li>
                 </ul>
             </nav>
         </div>
@@ -193,13 +220,14 @@
 
     <div class="hero">
         <div>
-            <div class="hero-tag">Endüstriyel Otomasyon & Gömülü Sistemler</div>
-            <h1>Donanım ve Yazılımı <span>Tek Merkezde</span> Birleştir.</h1>
-            <p>Özgün ESP32/Arduino donanım tasarımları, C# masaüstü kontrol arayüzleri, 45 adet 360° 3B etkileşimli otomasyon simülasyonu, canlı osiloskop ve Web Serial laboratuvarı.</p>
+            <div class="hero-tag" data-en="Industrial Automation & Embedded Systems">Endüstriyel Otomasyon & Gömülü Sistemler</div>
+            <h1 data-en="Unite Hardware and Software in <span>One Hub</span>.">Donanım ve Yazılımı <span>Tek Merkezde</span> Birleştir.</h1>
+            <p data-en="Custom ESP32/Arduino hardware builds, C# desktop control apps, 45 interactive 360° 3D simulations, live PLC Ladder lab, MCU pinout guide, Web Serial plotter and offline PWA support.">Özgün ESP32/Arduino donanım tasarımları, C# masaüstü kontrol arayüzleri, 45 adet 360° 3B otomasyon simülasyonu, canlı PLC Ladder Lab, Pinout rehberi, sertifika sistemi ve Web Serial laboratuvarı.</p>
             <div class="btn-group">
-                <a href="#seviyeler" class="btn btn-primary">45 Simülasyonu Keşfet</a>
-                <a href="serial-lab.html" class="btn btn-outline">📡 USB Serial & 3D Lab</a>
-                <a href="araclar.html" class="btn btn-outline">⚙ Araç Kutusu</a>
+                <a href="#seviyeler" class="btn btn-primary" data-en="Explore 45 Simulations">45 Simülasyonu Keşfet</a>
+                <a href="plc-lab.html" class="btn btn-outline">⚡ PLC Ladder Lab</a>
+                <a href="pinout.html" class="btn btn-outline">📌 Pinout Rehberi</a>
+                <a href="stream-deck.html" class="btn btn-outline">🎛️ Stream Deck</a>
             </div>
         </div>
 
@@ -312,7 +340,7 @@
                 <div>
                     <p style="font-size: 0.78rem; font-weight: bold; text-transform: uppercase; color: var(--text-white); margin-bottom: 0.5rem;">Proje Dosyaları (GitHub):</p>
                     <div class="download-grid">
-                        <a href="https://github.com/TezTekk/teztekk.github.io/releases" target="_blank" class="dl-btn">⬇ C# Uygulama (.EXE)</a>
+                        <a href="stream-deck.html" class="dl-btn" style="background:var(--accent-red);border-color:var(--accent-red);">🎛️ Canlı Konfigüratör</a>
                         <a href="ileri-seviye.html?p=15" class="dl-btn">⚡ 3B Simülasyon & .INO</a>
                         <a href="serial-lab.html" class="dl-btn">🧊 3D Kasa (.STL)</a>
                     </div>
@@ -384,25 +412,119 @@
             </a>
         </div>
 
-        <!-- Araç Kutusu & Web Serial Lab Kartları -->
+        <!-- 6 Mühendislik Laboratuvarı & Araç Kartları -->
         <div class="lab-grid">
+            <a href="plc-lab.html" class="lab-card red">
+                <div>
+                    <span class="level-tag">IEC 61131-3 // 6 SENARYO</span>
+                    <h3>⚡ PLC Ladder Simülatörü</h3>
+                    <p>Mühürleme, Yıldız-Üçgen, İleri/Geri kilit, TON/TOF, CTU sayıcı ve SIL-3 emniyet canlı güç baralı simülasyon.</p>
+                </div>
+                <span style="font-size:1.5rem;color:var(--accent-red);font-weight:900;">→</span>
+            </a>
+
+            <a href="pinout.html" class="lab-card blue">
+                <div>
+                    <span class="level-tag" style="color:#64b5f6;">DONANIM // 4 KART</span>
+                    <h3>📌 İnteraktif Pinout Rehberi</h3>
+                    <p>ESP32, Arduino Uno/Nano ve STM32 için filtreli SVG pin haritası ve kritik strapping/boot pin uyarıları.</p>
+                </div>
+                <span style="font-size:1.5rem;color:#64b5f6;font-weight:900;">→</span>
+            </a>
+
+            <a href="stream-deck.html" class="lab-card amber">
+                <div>
+                    <span class="level-tag" style="color:#ffab40;">ÖZGÜN ÜRÜN // WEB SERIAL</span>
+                    <h3>🎛️ Stream Deck Konfigüratör</h3>
+                    <p>3 profil, mekanik tuş makroları, mini OLED etiketleri ve RGB rengini USB üzerinden doğrudan ESP32'ye yazın.</p>
+                </div>
+                <span style="font-size:1.5rem;color:#ffab40;font-weight:900;">→</span>
+            </a>
+
+            <a href="rehber-sertifika.html" class="lab-card">
+                <div>
+                    <span class="level-tag" style="color:var(--accent-green);">TEŞHİS + TEST + SERTİFİKA</span>
+                    <h3>🏆 Arıza Rehberi & Sertifika</h3>
+                    <p>16 saha arıza çözümü, 30 soruluk teknik sınav ve kendi adına indirilebilir TezTekk PNG Başarı Sertifikası.</p>
+                </div>
+                <span style="font-size:1.5rem;color:var(--accent-green);font-weight:900;">→</span>
+            </a>
+
             <a href="araclar.html" class="lab-card">
                 <div>
                     <span class="level-tag" style="color:var(--accent-green);">ARAÇLAR // 6 HESAPLAYICI</span>
                     <h3>⚙ Mühendislik Araç Kutusu</h3>
-                    <p>Direnç renk kodu, LED Ohm, Arduino/ESP32 ADC bölücü, Step motor adım/mm, Pnömatik kuvvet ve kablo kesiti hesaplayıcıları.</p>
+                    <p>Direnç renk kodu, LED Ohm, Arduino/ESP32 ADC bölücü, Step motor adım/mm, Pnömatik kuvvet ve kablo kesiti.</p>
                 </div>
-                <span style="font-size:1.6rem;color:var(--accent-green);font-weight:900;">→</span>
+                <span style="font-size:1.5rem;color:var(--accent-green);font-weight:900;">→</span>
             </a>
 
             <a href="serial-lab.html" class="lab-card blue">
                 <div>
                     <span class="level-tag" style="color:#64b5f6;">CANLI LAB // WEB SERIAL + 3D</span>
-                    <h3>📡 USB Serial Plotter & 3D STL</h3>
-                    <p>Tarayıcıdan gerçek Arduino/ESP32 bağlayıp canlı sensör grafiği çizin ve 3D baskı .STL kasalarını 360° inceleyin.</p>
+                    <h3>📡 USB Serial & 3D STL Lab</h3>
+                    <p>Tarayıcıdan gerçek Arduino/ESP32 bağlayıp canlı sensör grafiği çizin ve .STL kasalarını 360° inceleyin.</p>
                 </div>
-                <span style="font-size:1.6rem;color:#64b5f6;font-weight:900;">→</span>
+                <span style="font-size:1.5rem;color:#64b5f6;font-weight:900;">→</span>
             </a>
+        </div>
+    </section>
+
+    <!-- Instagram @TezTekk Reels & Kısa Video Vitrini -->
+    <section id="reels-vitrin">
+        <div class="section-header">
+            <h2 class="section-title" data-en="Instagram <span>@TezTekk Reels</span> Showcase">Instagram <span>@TezTekk Reels</span> Vitrini</h2>
+            <a href="https://instagram.com/TezTekk" target="_blank" style="color:var(--accent-red);font-family:monospace;font-size:0.86rem;font-weight:800;text-decoration:none;">@TezTekk Takip Et →</a>
+        </div>
+
+        <div class="reels-grid">
+            <div class="reel-card">
+                <div>
+                    <div class="reel-top"><span>▶ REELS 01</span><span>9:16 DİKEY</span></div>
+                    <h3>Yıldız–Üçgen PLC Yol Verme & TON Zamanlayıcı</h3>
+                    <p>Kalkış akımını 1/3'e düşüren elektriksel kilitlemeli PLC merdiven diyagramını 30 saniyede canlı izle ve dene.</p>
+                </div>
+                <div class="reel-actions">
+                    <a href="plc-lab.html" class="reel-link">⚡ Canlı Dene</a>
+                    <a href="https://instagram.com/TezTekk" target="_blank" class="reel-link ig">Instagram ↗</a>
+                </div>
+            </div>
+
+            <div class="reel-card">
+                <div>
+                    <div class="reel-top"><span>▶ REELS 02</span><span>9:16 DİKEY</span></div>
+                    <h3>ESP32 Custom Stream Deck Nasıl Çalışır?</h3>
+                    <p>2.8" TFT + 3 mekanik tuş + 3 mini OLED + C# arayüzü: Sıfırdan kendi makro konsolunu kur ve tarayıcıdan programla.</p>
+                </div>
+                <div class="reel-actions">
+                    <a href="stream-deck.html" class="reel-link">🎛️ Konfigüratör</a>
+                    <a href="https://instagram.com/TezTekk" target="_blank" class="reel-link ig">Instagram ↗</a>
+                </div>
+            </div>
+
+            <div class="reel-card">
+                <div>
+                    <div class="reel-top"><span>▶ REELS 03</span><span>9:16 DİKEY</span></div>
+                    <h3>Kapalı Çevrim PID Fırın & SSR Kontrolü</h3>
+                    <p>MAX6675 termokupl, SSR-25DA ve canlı osiloskop grafiğiyle PID kontrolörünün sıcaklığı nasıl sabitlediğini gör.</p>
+                </div>
+                <div class="reel-actions">
+                    <a href="ileri-seviye.html?p=4" class="reel-link">🔥 Simülasyon</a>
+                    <a href="https://instagram.com/TezTekk" target="_blank" class="reel-link ig">Instagram ↗</a>
+                </div>
+            </div>
+
+            <div class="reel-card">
+                <div>
+                    <div class="reel-top"><span>▶ REELS 04</span><span>9:16 DİKEY</span></div>
+                    <h3>ESP32'de Röleyi ASLA Bağlamaman Gereken Pinler!</h3>
+                    <p>GPIO 12, GPIO 2 strapping tuzakları ve input-only pinleri tek bakışta görerek kartını yanmaktan kurtar.</p>
+                </div>
+                <div class="reel-actions">
+                    <a href="pinout.html" class="reel-link">📌 Pinout Aç</a>
+                    <a href="https://instagram.com/TezTekk" target="_blank" class="reel-link ig">Instagram ↗</a>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -466,6 +588,10 @@
                 <p class="copyright" style="margin-top: 0.4rem;">© 2026 TezTekk. Endüstriyel Otomasyon & Özgün Donanım Projeleri.</p>
             </div>
             <div class="social-links">
+                <a href="plc-lab.html">PLC Lab</a>
+                <a href="pinout.html">Pinout</a>
+                <a href="stream-deck.html">Stream Deck</a>
+                <a href="rehber-sertifika.html">Rehber & Sertifika</a>
                 <a href="araclar.html">Araç Kutusu</a>
                 <a href="serial-lab.html">Serial & 3D Lab</a>
                 <a href="https://instagram.com/TezTekk" target="_blank">Instagram (@TezTekk)</a>
@@ -478,11 +604,14 @@
         // Navigasyon dropdown & mobil hamburger menü
         const btn = document.getElementById('otomasyonBtn');
         const menu = document.getElementById('otomasyonMenu');
+        const labBtn = document.getElementById('labBtn');
+        const labMenu = document.getElementById('labMenu');
         const menuToggle = document.getElementById('menuToggle');
         const mainNav = document.getElementById('mainNav');
 
-        btn.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('show'); });
-        document.addEventListener('click', () => menu.classList.remove('show'));
+        btn.addEventListener('click', (e) => { e.stopPropagation(); labMenu.classList.remove('show'); menu.classList.toggle('show'); });
+        labBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.remove('show'); labMenu.classList.toggle('show'); });
+        document.addEventListener('click', () => { menu.classList.remove('show'); labMenu.classList.remove('show'); });
         menuToggle.addEventListener('click', () => mainNav.classList.toggle('open'));
 
         // İnteraktif TezTekk Custom Stream Deck Önizleme
