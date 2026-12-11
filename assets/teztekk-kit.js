@@ -1,14 +1,26 @@
 /* TezTekk Ortak Platform Kiti:
-   - 45 Proje Global Arama (Ctrl+K) & URL ?p= yönlendirme
+   - 45 Proje + 6 Lab Global Arama (Ctrl+K) & URL ?p= yönlendirme
    - localStorage İlerleme Takibi (Tamamlandı rozetleri)
    - .INO Dosyası İndir + BOM CSV / Yazdır
-   - 60fps Canlı Osiloskop / Sinyal Grafiği
-   - Web Audio API Gerçek Buzzer & Röle Ses Efektleri
+   - 60fps Canlı Osiloskop / Sinyal Grafiği & Web Audio Ses Efektleri
+   - PWA Çevrimdışı Kurulum (sw.js), TR/EN Dil Desteği & Opsiyonel Analitik
 */
 (function () {
     const STORAGE_KEY = 'teztekk_progress_v1';
+    const LANG_KEY = 'teztekk_lang_v1';
+
+    // İsteğe bağlı ücretsiz gizlilik dostu analitik (boş bırakıldığında dış istek göndermez)
+    const GOATCOUNTER_SITE = '';        // Örn: 'teztekk' -> https://teztekk.goatcounter.com
+    const CF_WEB_ANALYTICS_TOKEN = '';  // Örn: Cloudflare Web Analytics token
 
     const ALL_PROJECTS = [
+        // MÜHENDİSLİK LABORATUVARLARI & ARAÇLAR (6)
+        { level: 'lab', file: 'plc-lab.html', id: 1, title: 'PLC Ladder (Merdiven Diyagramı) Simülatörü', tags: 'plc ladder tia portal mühürleme yıldız üçgen ton tof ctu emniyet sil-3' },
+        { level: 'lab', file: 'pinout.html', id: 2, title: 'İnteraktif Kart Pinout Rehberi (ESP32 / Uno / Nano / STM32)', tags: 'pinout esp32 arduino uno nano stm32 strapping boot pwm adc i2c spi uart' },
+        { level: 'lab', file: 'stream-deck.html', id: 3, title: 'TezTekk Custom Stream Deck & Web Serial Konfigüratör', tags: 'stream deck makro rgb oled tft esp32 c# web serial konfigüratör' },
+        { level: 'lab', file: 'rehber-sertifika.html', id: 4, title: 'Arıza Teşhis Rehberi (16), Seviye Sınavı (30) & Sertifika', tags: 'arıza teşhis troubleshooting quiz test sınav başarı sertifikası png' },
+        { level: 'lab', file: 'araclar.html', id: 5, title: 'Mühendislik Araç Kutusu (6 Canlı Hesaplayıcı)', tags: 'direnç renk kodu led ohm gerilim bölücü adc step cnc pnömatik piston kablo kesiti' },
+        { level: 'lab', file: 'serial-lab.html', id: 6, title: 'Web Serial API Donanım Konsolu & 3D (.STL) Görüntüleyici', tags: 'web serial usb plotter terminal csv 3d stl kasa görüntüleyici' },
         // TEMEL SEVİYE (1-15)
         { level: 'temel', file: 'temel-seviye.html', id: 1, title: 'LED Blink (Temel Çıkış Kontrolü)', tags: 'led blink output 220 ohm dijital çıkış' },
         { level: 'temel', file: 'temel-seviye.html', id: 2, title: 'Trafik Işığı Kontrol Sistemi', tags: 'trafik ışığı led kırmızı sarı yeşil zamanlama' },
@@ -158,7 +170,8 @@
                     <button class="tk-toolbar-btn" id="tkCloseSearch">ESC ✕</button>
                 </div>
                 <div class="tk-filter-pills">
-                    <button class="tk-fpill active" data-f="all">Tümü (45)</button>
+                    <button class="tk-fpill active" data-f="all">Tümü (51)</button>
+                    <button class="tk-fpill" data-f="lab">⚡ Lab (6)</button>
                     <button class="tk-fpill" data-f="temel">01 // Temel (15)</button>
                     <button class="tk-fpill" data-f="orta">02 // Orta (15)</button>
                     <button class="tk-fpill" data-f="ileri">03 // İleri (15)</button>
@@ -218,14 +231,15 @@
             box.innerHTML = `<div class="tk-empty">Aramanızla eşleşen proje bulunamadı.</div>`;
             return;
         }
-        const lvlLabel = { temel: 'TEMEL', orta: 'ORTA', ileri: 'İLERİ' };
+        const lvlLabel = { lab: 'LAB', temel: 'TEMEL', orta: 'ORTA', ileri: 'İLERİ' };
         box.innerHTML = list.map(item => {
-            const done = isProjectDone(item.level, item.id);
-            const href = `${item.file}?p=${item.id}`;
+            const done = item.level !== 'lab' && isProjectDone(item.level, item.id);
+            const href = item.level === 'lab' ? item.file : `${item.file}?p=${item.id}`;
+            const prefix = item.level === 'lab' ? 'LAB' : String(item.id).padStart(2,'0');
             return `
                 <a class="tk-result-item" href="${href}" data-lvl="${item.level}" data-id="${item.id}">
                     <div>
-                        <div class="tk-result-title">${String(item.id).padStart(2,'0')} // ${item.title} ${done ? '<span style="color:#00e676;">✓</span>' : ''}</div>
+                        <div class="tk-result-title">${prefix} // ${item.title} ${done ? '<span style="color:#00e676;">✓</span>' : ''}</div>
                         <div class="tk-result-tags">${item.tags}</div>
                     </div>
                     <span class="tk-result-lvl tk-lvl-${item.level}">${lvlLabel[item.level]}</span>
@@ -246,24 +260,106 @@
         });
     }
 
-    // --- HEADER ARAÇLARI (ARA + SES + EK LİNKLER) ---
+    // --- TR / EN DİL ANAHTARI ---
+    function getLang() {
+        try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'tr'; } catch { return 'tr'; }
+    }
+    function applyLanguage(lang) {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-en]').forEach(el => {
+            if (!el.dataset.tr) el.dataset.tr = el.innerHTML;
+            el.innerHTML = lang === 'en' ? el.dataset.en : el.dataset.tr;
+        });
+        document.querySelectorAll('[data-en-placeholder]').forEach(el => {
+            if (!el.dataset.trPlaceholder) el.dataset.trPlaceholder = el.placeholder;
+            el.placeholder = lang === 'en' ? el.dataset.enPlaceholder : el.dataset.trPlaceholder;
+        });
+        document.querySelectorAll('.tk-lang-btn').forEach(btn => {
+            btn.textContent = lang === 'en' ? '🇹🇷 TR' : '🇬🇧 EN';
+            btn.title = lang === 'en' ? 'Türkçeye geç' : 'Switch to English';
+        });
+        const sBtn = document.getElementById('tkSoundBtn');
+        if (sBtn) sBtn.textContent = lang === 'en'
+            ? (soundEnabled ? '🔊 Sound: On' : '🔇 Sound: Off')
+            : (soundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı');
+    }
+    function toggleLang() {
+        const next = getLang() === 'tr' ? 'en' : 'tr';
+        try { localStorage.setItem(LANG_KEY, next); } catch {}
+        applyLanguage(next);
+    }
+    window.toggleTezTekkLang = toggleLang;
+
+    // --- PWA SERVICE WORKER & UYGULAMA KURULUMU ---
+    let deferredInstallPrompt = null;
+    function setupPwa() {
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            document.querySelectorAll('.tk-install-btn').forEach(b => { b.style.display = 'inline-flex'; });
+        });
+    }
+    window.installTezTekkPwa = async function () {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch {}
+        deferredInstallPrompt = null;
+        document.querySelectorAll('.tk-install-btn').forEach(b => { b.style.display = 'none'; });
+    };
+
+    // --- GİZLİLİK DOSTU ANALİTİK KANCASI ---
+    function initAnalytics() {
+        if (GOATCOUNTER_SITE) {
+            const s = document.createElement('script');
+            s.async = true;
+            s.dataset.goatcounter = `https://${GOATCOUNTER_SITE}.goatcounter.com/count`;
+            s.src = 'https://gc.zgo.at/count.js';
+            document.head.appendChild(s);
+        }
+        if (CF_WEB_ANALYTICS_TOKEN) {
+            const s = document.createElement('script');
+            s.defer = true;
+            s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+            s.dataset.cfBeacon = JSON.stringify({ token: CF_WEB_ANALYTICS_TOKEN });
+            document.head.appendChild(s);
+        }
+    }
+
+    // --- HEADER ARAÇLARI (ARA + DİL + PWA KUR + SES + EK LİNKLER) ---
     function enhanceHeader() {
         const nav = document.querySelector('.level-nav');
         if (!nav) return;
 
+        if (!nav.querySelector('a[href="plc-lab.html"]')) {
+            const aPlc = document.createElement('a');
+            aPlc.href = 'plc-lab.html';
+            aPlc.className = 'nav-pill';
+            aPlc.textContent = '⚡ PLC Lab';
+            nav.appendChild(aPlc);
+        }
+        if (!nav.querySelector('a[href="pinout.html"]')) {
+            const aPin = document.createElement('a');
+            aPin.href = 'pinout.html';
+            aPin.className = 'nav-pill';
+            aPin.textContent = '📌 Pinout';
+            nav.appendChild(aPin);
+        }
         if (!nav.querySelector('a[href="araclar.html"]')) {
             const aTools = document.createElement('a');
             aTools.href = 'araclar.html';
             aTools.className = 'nav-pill';
-            aTools.textContent = '⚙ Araç Kutusu';
+            aTools.textContent = '⚙ Araçlar';
             nav.appendChild(aTools);
         }
-        if (!nav.querySelector('a[href="serial-lab.html"]')) {
-            const aLab = document.createElement('a');
-            aLab.href = 'serial-lab.html';
-            aLab.className = 'nav-pill';
-            aLab.textContent = '📡 Serial & 3D Lab';
-            nav.appendChild(aLab);
+        if (!nav.querySelector('a[href="rehber-sertifika.html"]')) {
+            const aCert = document.createElement('a');
+            aCert.href = 'rehber-sertifika.html';
+            aCert.className = 'nav-pill';
+            aCert.textContent = '🏆 Sertifika';
+            nav.appendChild(aCert);
         }
 
         const searchBtn = document.createElement('button');
@@ -273,6 +369,21 @@
         searchBtn.onclick = openSearch;
         nav.appendChild(searchBtn);
 
+        const langBtn = document.createElement('button');
+        langBtn.className = 'tk-toolbar-btn tk-lang-btn';
+        langBtn.type = 'button';
+        langBtn.textContent = '🇬🇧 EN';
+        langBtn.onclick = toggleLang;
+        nav.appendChild(langBtn);
+
+        const instBtn = document.createElement('button');
+        instBtn.className = 'tk-toolbar-btn tk-install-btn';
+        instBtn.type = 'button';
+        instBtn.style.display = 'none';
+        instBtn.textContent = '📲 Kur';
+        instBtn.onclick = window.installTezTekkPwa;
+        nav.appendChild(instBtn);
+
         if (PAGE_LEVEL !== 'other') {
             const sndBtn = document.createElement('button');
             sndBtn.className = 'tk-toolbar-btn';
@@ -281,7 +392,8 @@
             sndBtn.textContent = '🔇 Ses: Kapalı';
             sndBtn.onclick = () => {
                 soundEnabled = !soundEnabled;
-                sndBtn.textContent = soundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+                const en = getLang() === 'en';
+                sndBtn.textContent = en ? (soundEnabled ? '🔊 Sound: On' : '🔇 Sound: Off') : (soundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı');
                 sndBtn.classList.toggle('tk-on', soundEnabled);
                 if (soundEnabled) playClickSound(880);
             };
@@ -646,8 +758,11 @@
 
     // --- BAŞLATMA VE loadProject KANCASI ---
     function initKit() {
+        setupPwa();
+        initAnalytics();
         enhanceHeader();
         injectProgressBar();
+        applyLanguage(getLang());
 
         if (PAGE_LEVEL !== 'other' && typeof window.loadProject === 'function') {
             const origLoad = window.loadProject;
